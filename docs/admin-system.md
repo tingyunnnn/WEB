@@ -94,7 +94,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -A
 - 僅允許已登入管理員透過 GET 讀取，沿用同一 Session、授權與 `tidebites_pdo()`；POST 回 405，沒有修改訂單端點。
 - 列表依 `created_at DESC,id DESC`，每頁 20 筆，可用編號、姓名、電話或外送地點綜合搜尋。同一數字也可能命中電話／姓名，編號搜尋不是獨立的精確篩選。
 - View Details 顯示顧客資料、取餐時間（台北時間）、備註、餐點名稱、單價、數量、行小計、Subtotal、Student Discount、Total。金額以整數分計算行小計，訂單總額直接讀取已保存值，沒有重新套用折扣政策。
-- 學生折扣為顧客自選：`discount_amount > 0` 即代表顧客勾選「取餐時出示學生證」，明細的 Student ID 欄會提醒店家取餐時核對訂購人學生證；折扣為 0 則顯示不需核對。未新增資料表欄位。
+- 學生折扣為顧客自選：`discount_amount > 0` 即代表顧客勾選「取餐時出示學生證」，明細的 Student ID 欄會提醒店家取餐時核對訂購人學生證；折扣為 0 則顯示不需核對。訂單列表每張卡片標題旁也會直接顯示黃色「Check student ID」或灰色「No ID check」標籤（需核對的卡片頂端改為黃色），不必點進明細。未新增資料表欄位。
 - 餐點名稱與單價只取 `order_items.food_name/unit_price`，不 join 當前 `food_items`；餐點改價或刪除不改歷史畫面。
 - 將資料庫 UTC 明確轉為 Asia/Taipei（UTC+08:00）。姓名／電話為 NULL 或空白時顯示 Not provided；空備註顯示 No notes provided。
 - 無訂單顯示潛水艇主題 No orders yet；無搜尋結果顯示 No matching orders；非法或不存在 ID 回 404。

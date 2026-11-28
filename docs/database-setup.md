@@ -34,7 +34,7 @@ Install 會：
 
 1. 先驗證目標設定檔路徑位於專案與 document root 之外且尚未存在，不會因不合法路徑或安裝失敗在專案內留下空目錄。
 2. 確認 `tidebites` 不存在、`tidebites_app` 在任何 host 都不存在；若已存在即停止，不改密碼、不接管資料。
-3. 建立資料庫，執行 `database/tidebites.sql` 的四表與十道原始餐點。
+3. 建立資料庫，執行 `database/tidebites.sql` 的四表與二十道正式餐點。
 4. 建立 `tidebites_app@localhost`，逐表授予合約所列的最小權限，無全域權限。
 5. 透過共用 PDO 實際登入，再建立所需的外部設定目錄並以不可覆寫方式寫入設定檔。
 6. 若新安裝中途失敗，嘗試只清理本次成功建立的資料庫、帳號及空設定目錄（不刪除原有目錄或檔案）；若清理失敗，回報名稱供檢查，不隱藏問題。
@@ -98,9 +98,9 @@ SOURCE <專案根目錄>/database/tidebites.sql;
 直接 SOURCE 只建立 schema／seed，不建立 MySQL 帳號或本機設定；若先 SOURCE，Install 會因資料庫已存在而停止。
 此時先與 A 確認該資料庫用途與擁有者，再安排專用帳號／連線設定，不能刪除它只為讓 Install 通過。
 
-SQL 沒有 DROP、TRUNCATE、DELETE 或 UPDATE：表以 IF NOT EXISTS 建立；只有 `food_items` **整張表為空**時，一個 INSERT statement 才插入十道種子資料。
+SQL 沒有 DROP、TRUNCATE、DELETE 或 UPDATE：表以 IF NOT EXISTS 建立；只有 `food_items` **整張表為空**時，一個 INSERT statement 才插入二十道種子資料。
 重跑時若已有任何餐點，不插入新 seed、不覆寫修改，也不復原部分已刪除餐點。
-若全部餐點都被刻意刪除，重跑 bootstrap 會重新填入十道原始餐點；請不要把 bootstrap 當作日常同步或內容更新工具。
+若全部餐點都被刻意刪除，重跑 bootstrap 會重新填入二十道種子餐點；請不要把 bootstrap 當作日常同步或內容更新工具。
 IF NOT EXISTS **不會**修復或升級不相容的既有表。不要向用途不明的資料庫直接 SOURCE；schema 變更先備份並另做遷移。
 
 ## 隔離測試（不動正式餐點）

@@ -78,6 +78,11 @@ h1 { letter-spacing:-.035em; }
 .order-card-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 .order-card-heading h2 { font-size:20px; }
 .order-amount { color:#17654c; font-size:18px; font-weight:700; }
+/* Student-ID check visible on the list, without opening the order. */
+.id-check-badge { margin-right:auto; border-radius:999px; padding:5px 12px; font-size:13px; font-weight:700; background:#eef3f5; color:#5b6f78; white-space:nowrap; }
+.id-check-badge.is-required { background:#ffe8a3; color:#5c4400; border:1px solid #e0a100; }
+.id-check-badge.is-required::before { content:"\1F393\00A0"; }
+.order-card.needs-id-check, .order-card.needs-id-check:nth-child(n) { border-top-color:#e0a100; background:#fffdf5; }
 .order-facts { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:22px 0; }
 dt { font-size:12px; color:#526b77; margin-bottom:5px; }
 dd { margin:0; overflow-wrap:anywhere; }
