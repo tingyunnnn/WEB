@@ -102,8 +102,6 @@ FROM (
     SELECT 9, 'Mango Snow Ice', 'Delicate ribbons of shaved milk ice piled high with sweet mango pieces and a fruity drizzle. Bright, tropical, and irresistible.', 109.00, 'desserts', 'assets/images/mango-snow-ice.jpg', 'A bowl of yellow shaved milk ice topped with fresh mango chunks.', 9
     UNION ALL
     SELECT 10, 'Peanut Tang Yuan', 'Soft and chewy glutinous tang yuan topped with crushed peanut powder and served in a sweet sauce. A cozy Taiwanese dessert.', 79.00, 'desserts', 'assets/images/peanut-rice-dumplings.jpg', 'White glutinous tang yuan coated with peanut powder in a dark sweet sauce.', 10
-<<<<<<< Updated upstream
-=======
     UNION ALL    
     SELECT 11, 'Curry Omurice', 'Fluffy Japanese-style omelet folded over seasoned fried rice and generously smothered in rich, savory curry sauce. A satisfying classic that hits the spot.', 149.00, 'meals', 'assets/images/curry-omurice.jpg', 'Japanese omelet rice covered in rich curry sauce.', 11
     UNION ALL    
@@ -124,6 +122,5 @@ FROM (
     SELECT 19, 'Pork Udon Noodle Soup', 'Chewy, thick udon noodles and tender pork slices in a clear, savory dashi broth, topped with crisp green onions and fish cake. Simple, warm, and deeply soothing.', 139.00, 'meals', 'assets/images/pork-udon-noodle-soup.jpg', 'Thick udon noodles and sliced pork in clear broth with green onions and fish cake.', 19 
     UNION ALL    
     SELECT 20, 'Seafood Pasta', 'Al dente spaghetti loaded with plump shrimp, squid rings, and clams in a savory garlic-white wine tomato sauce. Fresh coastal flavors in every bite.', 189.00, 'meals', 'assets/images/seafood-pasta.jpg', 'Spaghetti tossed with shrimp, squid, and clams in a garlic tomato sauce.', 20
->>>>>>> Stashed changes
 ) AS seed
 WHERE NOT EXISTS (SELECT 1 FROM food_items LIMIT 1);
