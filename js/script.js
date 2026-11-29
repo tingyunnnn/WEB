@@ -88,8 +88,29 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       : '';
     return day + parts[0] + ' ' + parts[1];
   }
+  function updatePickupWarning() {
+    const warning = document.getElementById('pickup-time-warning');
+    const review = document.getElementById('review-order');
+    const available = pickupStatus === 'ready' && pickupSchedule && pickupSchedule.accepting &&
+      Array.isArray(pickupSchedule.slots) && pickupSchedule.slots.length > 0;
+    let message = '';
+    if (pickupStatus === 'failed') {
+      message = 'Pickup times are unavailable. Go back and try again.';
+    } else if (pickupStatus === 'ready' && pickupSchedule) {
+      if (!available) {
+        message = pickupSchedule.message || 'No pickup times are currently available.';
+      } else if (pickupSchedule.day === 'tomorrow') {
+        message = "Today's ordering hours have ended. Only pickup times for tomorrow are available.";
+      }
+    }
+    warning.querySelector('span').textContent = message;
+    warning.hidden = !message;
+    pickupTimeSelect.disabled = !available;
+    review.disabled = !available;
+  }
   function renderPickupTimes(schedule) {
     pickupSchedule = schedule;
+    updatePickupWarning();
     const previous = pickupTimeSelect.value;
     if (!schedule || !schedule.accepting || !Array.isArray(schedule.slots) || schedule.slots.length === 0) {
       pickupTimeSelect.replaceChildren(new Option((schedule && schedule.message) || 'No pickup times available', ''));
@@ -102,11 +123,16 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     pickupTimeSelect.replaceChildren(new Option('Choose a pickup time', ''), ...options);
     if (options.some(function (o) { return o.value === previous; })) pickupTimeSelect.value = previous;
   }
+  let optionsRequest = 0;
   async function loadOrderOptions() {
+    const request = ++optionsRequest;
+    pickupStatus = 'loading';
+    updatePickupWarning();
     try {
       const res = await fetch('api/orders/options.php');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
+      if (request !== optionsRequest) return;
       const list = data && Array.isArray(data.pickup_locations)
         ? data.pickup_locations.filter(function (v) { return typeof v === 'string' && v !== ''; })
         : [];
@@ -117,14 +143,16 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
         ...list.map(function (v) { return new Option(v, v); })
       );
       if (list.includes(previous)) pickupSelect.value = previous;
-      renderPickupTimes(data.pickup_schedule);
       pickupStatus = 'ready';
+      renderPickupTimes(data.pickup_schedule);
     } catch (err) {
+      if (request !== optionsRequest) return;
       console.error('Order options API failed:', err);
       if (pickupStatus !== 'ready') {
         pickupSelect.replaceChildren(new Option('Pickup locations unavailable — please reload the page', ''));
         pickupTimeSelect.replaceChildren(new Option('Pickup times unavailable — please reload the page', ''));
         pickupStatus = 'failed';
+        updatePickupWarning();
       }
     }
   }
@@ -213,6 +241,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   let reviewedItems = [];
   let reviewedStudentDiscount = false;
   let isPlacingOrder = false;
+  let checkoutStep = 0;
 
   // Load saved cart; drop items that are no longer active in the DB.
   try {
@@ -273,7 +302,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     placeButton.disabled = loading;
     backButton.disabled = loading;
     closeButton.disabled = loading;
-    placeButton.textContent = loading
+    placeButton.querySelector('span').textContent = loading
         ? 'Placing order…'
         : 'Place Order';
 }
@@ -406,12 +435,38 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     saveCart(); closeDialog(dishDialog); notify('Added to cart!');
   });
 
+  // ── Three-step checkout: keep the same fields and API contract ──
+  function setCheckoutStep(step) {
+    if (step > 0 && cartQuantity() === 0) step = 0;
+    checkoutStep = step;
+    document.getElementById('cart-title').textContent = step === 0 ? 'Your Cart' : 'Checkout';
+    document.getElementById('checkout-progress').hidden = step === 0;
+    document.getElementById('cart-items').hidden = step > 1;
+    document.getElementById('cart-actions').hidden = step !== 0;
+    document.getElementById('cart-checkout').hidden = step === 0;
+    for (let i = 1; i <= 3; i++) document.getElementById('checkout-step-' + i).hidden = step !== i;
+    cartDialog.classList.toggle('confirming-items', step === 1);
+    document.querySelectorAll('#checkout-progress .checkout-step').forEach(function (item) {
+      const n = Number(item.dataset.step);
+      item.classList.toggle('active', n === step);
+      item.classList.toggle('completed', n < step);
+      item.querySelector('.step-circle').textContent = n < step ? '✓' : String(n);
+      if (n === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    });
+    document.querySelector('#checkout-back span').textContent = step === 1 ? 'Back to Cart' : 'Back';
+    document.getElementById('checkout-next').hidden = step === 3;
+    document.getElementById('review-order').hidden = step !== 3;
+    updatePickupWarning();
+    cartDialog.scrollTop = 0;
+  }
   // ── Cart dialog ──
   function renderCart() {
     const container = document.getElementById('cart-items');
     container.replaceChildren();
     const entries = Object.entries(cart);
-    document.getElementById('cart-checkout').hidden = entries.length === 0;
+    document.getElementById('start-checkout').disabled = entries.length === 0;
+    if (entries.length === 0) setCheckoutStep(0);
     if (entries.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'tb-muted';
@@ -438,10 +493,13 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       info.append(name, price, controls); row.append(img, info); container.appendChild(row);
     });
     const amounts = cartAmounts();
+    document.getElementById('cart-preview-total').textContent = money(amounts.subtotal);
     document.getElementById('cart-subtotal').textContent = money(amounts.subtotal);
     document.getElementById('cart-discount').textContent = (amounts.discount ? '-' : '') + money(amounts.discount);
     document.getElementById('cart-total').textContent = money(amounts.total);
     setReminder('student-id-reminder', wantsStudentDiscount());
+    setReminder('student-name-reminder', wantsStudentDiscount());
+    document.getElementById('customer-name').placeholder = wantsStudentDiscount() ? 'Full name as shown on student ID' : 'Your full name';
   }
   if (studentDiscountBox) studentDiscountBox.addEventListener('change', renderCart);
   function changeCartQty(id, delta) {
@@ -452,7 +510,18 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   document.getElementById('open-cart').addEventListener('click', function () {
     if (window.innerWidth <= 992) w3_close();
     loadOrderOptions(); // pickup times depend on the current time; refresh them each time
-    renderCart(); openDialog(cartDialog);
+    renderCart(); setCheckoutStep(0); openDialog(cartDialog);
+  });
+  document.getElementById('start-checkout').addEventListener('click', function () {
+    if (cartQuantity() > 0 && !isPlacingOrder) setCheckoutStep(1);
+  });
+  document.getElementById('checkout-next').addEventListener('click', function () {
+    if (checkoutStep < 1 || checkoutStep >= 3 || isPlacingOrder) return;
+    setCheckoutStep(checkoutStep + 1);
+    if (checkoutStep === 3) loadOrderOptions();
+  });
+  document.getElementById('checkout-back').addEventListener('click', function () {
+    if (checkoutStep > 0 && !isPlacingOrder) setCheckoutStep(checkoutStep - 1);
   });
 
   // ── Phone validation (same rule as api/orders/place.php) ──
@@ -467,7 +536,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
 
   // ── Review Order: validate fields and build summary ──
   document.getElementById('review-order').addEventListener('click', function () {
-    if (cartQuantity() === 0) return;
+    if (checkoutStep !== 3 || cartQuantity() === 0 || isPlacingOrder) return;
 
     const nameInput = document.getElementById('customer-name');
     const phoneInput = phoneField;
@@ -526,7 +595,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   });
 
   document.getElementById('back-to-cart').addEventListener('click', function () {
-    if (isPlacingOrder) return; closeDialog(reviewDialog); renderCart(); openDialog(cartDialog);
+    if (isPlacingOrder) return; closeDialog(reviewDialog); renderCart(); setCheckoutStep(3); openDialog(cartDialog); loadOrderOptions();
   });
 
   // ── Place Order: POST to API (B: api/orders/place.php) ──
@@ -584,7 +653,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
             // The chosen slot expired while the customer was reviewing; show fresh times in the cart.
             if (data.pickup_schedule) renderPickupTimes(data.pickup_schedule);
             alert(data.error || 'The selected pickup time is no longer available. Please choose another pickup time.');
-            closeDialog(reviewDialog); renderCart(); openDialog(cartDialog);
+            closeDialog(reviewDialog); renderCart(); setCheckoutStep(3); openDialog(cartDialog);
             return;
         }
         alert((data && data.error) || 'The server could not process your order (HTTP ' + res.status + '). Please try again later.');
