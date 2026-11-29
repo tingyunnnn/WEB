@@ -155,12 +155,6 @@ header p{
   background-color: #E2EDF3;
 }
 
-#about h4 {
-  font-size: 2.3rem;
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-
 #about > p {
   font-size: 1rem;
   line-height: 1.8;
@@ -170,7 +164,7 @@ header p{
 
 /* ==Why Choose Us — 功能說明卡片== */
 #about .w3-grid > div {
-  padding: 24px 20px;
+  padding: 18px 14px;
   text-align: center;
 }
 
@@ -179,11 +173,12 @@ header p{
   margin-bottom: 14px;
 }
 
-#about .w3-grid > div h5 {
-  font-size: 1.3rem;
-  font-weight: 700;
-  margin: 0 0 10px;
-  line-height: 1.4;
+#about .content-card-title,
+#contact .content-card-title {
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin: 0 0 10px;
+    line-height: 1.4;
 }
 
 #about .w3-grid > div p {
@@ -193,11 +188,11 @@ header p{
 }
 
 /* ==Student Favorites — 推薦卡片== */
-#about .w3-grid + hr ~ .w3-grid > div,   
-#about h4 + .w3-grid > div {
-  padding: 20px;
-  text-align: left;
+#about .student-favorites-grid > div {
+    padding: 14px;
+    text-align: left;
 }
+
 #about .w3-white.w3-border.w3-padding-16 {
   padding: 20px 22px;
 }
@@ -215,11 +210,6 @@ header p{
 }
 
 /* ==Student Discount 區塊== */
-#contact h4 {
-  font-size: 2.3rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
 #contact > p {
   font-size: 1.05rem;
   line-height: 1.75;
@@ -231,12 +221,6 @@ header p{
 #contact .w3-grid > div i {
   display: block;
   margin-bottom: 12px;
-}
-#contact .w3-grid > div h4 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0 0 10px;
-  line-height: 1.4;
 }
 #contact .w3-grid > div p {
   font-size: 1rem;
@@ -273,10 +257,6 @@ header p{
   font-size: 0.95rem;
   line-height: 1.7;
   margin-bottom: 12px;
-}
-#portfolio h2 {
-  color: rgba(255,255,255,0.92);
-  font-weight: 700;
 }
 #portfolio .w3-section {
   border-color: rgba(255,255,255,0.35);
@@ -322,14 +302,23 @@ footer a:hover {
   justify-content: space-between; 
   position: relative;
 }
+#mySidebar .sidebar-logo {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
 #mySidebar h4 {
   font-size: 1.1rem;
   font-weight: 700;
   margin: 0 0 4px;
 }
 #mySidebar p {
-  font-size: 0.95rem;
+  font-size: 1rem;
   margin: 0;
+  text-align: center;
+  color: #527781 !important;
 }
 #mySidebar .w3-bar-item {
   font-size: 1rem;
@@ -931,10 +920,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
   background: linear-gradient(175deg, #e7fbff 0%, #d7f0fa 52%, #bce5eb 100%) !important;
   box-shadow: 5px 0 30px rgba(0, 76, 110, .13);
 }
-#mySidebar > .w3-container:first-child { flex: 0 0 auto; padding: 26px 24px 16px !important; }
-#mySidebar > .w3-bar-block { flex: 0 0 auto; margin: 4px 14px 0; display: flex; flex-direction: column; gap: 7px; }
+#mySidebar > .w3-container:first-child { flex: 0 0 auto; padding: 20px 18px 20px !important; }
+#mySidebar > .w3-bar-block { flex: 0 0 auto; margin: 4px 0 0; display: flex; flex-direction: column; gap: 0px; width: 100%; }
 #mySidebar .w3-bar-item {
-  border-radius: 13px; display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: 4px;
   background: rgba(255,255,255,.54); color: var(--tb-deep);
   transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
 }
@@ -952,10 +941,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 .mobile-menu-toggle { color: #fff !important; border-radius: 12px !important; margin: 12px 14px 4px; background: rgba(3,84,123,.33) !important; }
 
 /* Header: unified buttons & typography */
-#portfolio .w3-container { padding-left: clamp(18px,4vw,44px); padding-right: clamp(18px,4vw,44px); }
+#portfolio > .w3-container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 50px 0; box-sizing: border-box; }
 #portfolio h1 { color: #fff; text-shadow: 0 3px 15px rgba(0,72,109,.22); line-height: 1.14; }
-#portfolio h1 img { vertical-align: middle; max-width: 28vw; }
-#portfolio h2 { font-weight: 700; line-height: 1.55; max-width: 680px; }
 #portfolio .w3-section { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border: 0 !important; margin-bottom: 10px; }
 #portfolio .filter-button { border-radius: 999px !important; padding: 10px 18px !important; font-weight: 800; letter-spacing: .04em; box-shadow: 0 3px 10px rgba(13,93,129,.08); }
 #portfolio .filter-button.w3-black { background: var(--tb-deep) !important; }
@@ -963,16 +950,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 #portfolio .filter-button:hover { transform: translateY(-2px); }
 
 /* Menu cards & pagination share exactly the same centered content width */
-.menu-section-wrap { width: 100%; max-width: 960px; margin: 0 auto; }
-.menu-section-wrap .menu-grid { max-width: none; width: 100%; margin: 0; padding: 24px 60px; gap: 24px; }
+.menu-section-wrap { width: 100%; max-width: 1100px; margin: 0 auto; }
+.menu-section-wrap .menu-grid { max-width: none; width: 100%; margin: 0; padding: 24px 50px; gap: 24px; }
 .menu-grid article { border: 2px solid rgba(255,255,255,.67); border-radius: 20px; box-shadow: var(--tb-shadow); transition: transform .25s ease, box-shadow .25s ease; }
 .menu-grid article:hover { transform: translateY(-5px); box-shadow: 0 18px 34px rgba(5,83,112,.19); }
 .menu-grid article .w3-container { padding: 18px 20px 22px; }
 .menu-grid article .card-title { color: #613f4a; }
 .menu-grid article .card-meta { color: #087f67; font-weight: 800; }
 .pagination-wrap {
-  width: 100%; max-width: 960px; margin: 0 auto;
-  padding: 4px 60px 36px; display: flex; justify-content: center;
+  width: 100%; max-width: 1100px; margin: 0 auto;
+  padding: 4px 50px 36px; display: flex; justify-content: center;
   align-items: center; box-sizing: border-box;
 }
 .pagination-wrap .w3-bar { display: flex; width: fit-content; max-width: 100%; gap: 2px; justify-content: center; flex-wrap: wrap; }
@@ -981,10 +968,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 .pagination-wrap .w3-bar-item:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Section surfaces */
-#about, #contact { padding: 44px clamp(20px, 4vw, 48px) !important; }
+#about, #contact {padding: 44px max(40px, calc((100% - 1020px) / 2)) !important; }
 #about { background: #f1fbff !important; }
 #contact { background: linear-gradient(155deg,#d0f6f1 0%,#e7f7ff 52%,#fff3e9 100%) !important; }
-#about h4, #contact > h4, #question > h4{ color: #12617e; }
 #about .w3-grid > div { box-shadow: 0 7px 21px rgba(25,94,127,.09); }
 #contact .w3-grid:not(.faq-grid) > div { box-shadow: 0 7px 21px rgba(25,94,127,.09); }
 
@@ -1037,6 +1023,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 .floating-cart { background: linear-gradient(140deg, #087da6, #19aac0); box-shadow: 0 10px 30px rgba(3,94,123,.34); }
 
 @media (max-width: 800px) {
+  #about, #contact { padding-left: 24px !important; padding-right: 24px !important; }
   .menu-section-wrap .menu-grid { padding: 18px 24px; gap: 18px; }
   .pagination-wrap { padding: 4px 24px 28px; }
 }
@@ -1044,16 +1031,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
   #contact .faq-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
   #mySidebar { width: min(300px, 86vw) !important; }
   #mySidebar > .w3-container:first-child { padding: 18px 16px 8px !important; }
-  #mySidebar > .w3-bar-block { margin: 4px 12px 0; }
   #mySidebar .sidebar-close { width: 50px; height: 50px; }
-  #portfolio h1 { font-size: 2.5rem; }
-  #portfolio h1 img { width: 88px !important; margin-right: 12px !important; }
-  #portfolio .w3-section { gap: 7px; }
-  #portfolio .filter-button { padding: 9px 12px !important; font-size: .82rem; }
   .menu-section-wrap .menu-grid { grid-template-columns: 1fr; padding: 16px; gap: 17px; }
   .pagination-wrap { padding: 4px 16px 28px; }
   .pagination-wrap .w3-bar-item { min-width: 39px; height: 39px; padding: 8px 10px !important; }
-  #about, #contact { padding: 28px 17px !important; }
+  #about, #contact { padding: 28px 16px !important; }
   #contact .faq-question { padding: 15px 16px; min-height: 100px; }
   #contact .faq-answer p { padding-right: 30px; }
   .tb-dialog-body { padding: 19px; }
@@ -1193,37 +1175,95 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
     }
 }
 
-.nav-title,
-header .nav-title {
-    text-align: center;
-    font-weight: 700;
-    font-size: 2.3rem;
-
-    margin: 30px auto 20px;
-    background-color: rgba(255, 255, 255, 0.85);
-    color: #12252d !important;
-    padding: 4px;
-    width: 300px;
-    max-width: 100%;
-    box-sizing: border-box;
-
-    border-radius: 50px;
-    box-shadow: 0 4px 18px rgba(0, 100, 160, 0.18);
-}
-
 /* ===== TideBites final spacing, mobile cards, waves and footer ===== */
 /* Keep the existing title styling and filter buttons; adjust only spacing. */
+/* ===== Menu Toolbar ===== */
+
+.menu-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0 0 14px;
+}
+
+/* ===== Main Section Titles ===== */
+
+.nav-title {
+    position: relative;
+    width: auto;
+    margin: 0 0 24px;
+    padding: 0 0 12px;
+
+    font-family: 'Lato', sans-serif;
+    font-size: 2.3rem;
+    font-weight: 900;
+    line-height: 1.3;
+    text-align: left;
+
+    color: #12516d;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.nav-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 45px;
+    height: 4px;
+    border-radius: 4px;
+    background: currentColor;
+}
+
+/* ===== Section Subtitles ===== */
+
+.section-subtitle {
+    font-family: 'Lato', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    color: #28748b;
+    margin: 24px 0 14px;
+}
+
+/* Menu 使用白色標題 */
 #portfolio .nav-title {
-    margin-bottom: 8px;
-}
-#portfolio .filter-bar {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
-}
-#portfolio .filter-bar > p {
+    color: #ffffff;
+    font-weight: 900;
+    line-height: 1.3;
+    max-width: none;
     margin: 0;
+}
+
+/* 篩選器整組靠右 */
+#portfolio .filter-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: nowrap;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    gap: 10px;
+}
+
+#portfolio .filter-bar > p {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+}
+
+#portfolio .filter-button img {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: middle;
 }
 .menu-section-wrap .menu-grid {
     padding-top: 12px;
@@ -1337,13 +1377,121 @@ header .nav-title {
 }
 .tb-dish-zoom:focus-visible { outline: 3px solid #034c7c; outline-offset: 3px; }
 
-header #header-title{
-  display:flex;
-  margin-bottom:40px;
-  margin-top:10px;
+/* ===== Homepage Hero ===== */
 
+header #header-title {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow: hidden;
+    isolation: isolate;
+
+    background: transparent;
+    border-radius: 0;
+
+    padding: 24px 0 48px;
+    margin: 0 0 24px;
+    gap: 8px;
 }
 
+/* 小型英文眉標 */
+#portfolio .header-eyebrow {
+    position: relative;
+    z-index: 2;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    color: #17566b;
+    margin: 0;
+}
+
+/* 主標題 */
+#portfolio #header-title h1 {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(3rem, 6vw, 4.8rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    margin: 0;
+    color: #ffffff;
+}
+
+/* Slogan */
+#portfolio .header-slogan {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: none;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    font-weight: 400;
+    color: #ffffff;
+    margin: 0;
+}
+
+/* ===== Hero Bubbles ===== */
+
+.hero-bubbles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.hero-bubbles span {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* 大圓圈 */
+.hero-bubbles span:nth-child(1) {
+    width: 150px;
+    height: 150px;
+    right: 25px;
+    top: 35px;
+}
+
+/* 右上小圓圈 */
+.hero-bubbles span:nth-child(2) {
+    width: 45px;
+    height: 45px;
+    right: 10px;
+    top: 5px;
+}
+
+/* 左上小圓圈 */
+.hero-bubbles span:nth-child(3) {
+    width: 28px;
+    height: 28px;
+    right: 195px;
+    top: 20px;
+}
+
+/* 右下小圓圈 */
+.hero-bubbles span:nth-child(4) {
+    width: 35px;
+    height: 35px;
+    right: 15px;
+    bottom: 30px;
+}
+
+/* ===== Hero Filled Wave ===== */
+
+.hero-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 32px;
+    pointer-events: none;
+    z-index: 1;
+}
 
 /* 波浪容器 */
 .wave-divider {
@@ -1417,8 +1565,9 @@ header #header-title{
 /* ===== Colorful TideBites Sidebar ===== */
 
 #mySidebar .w3-bar-block .w3-bar-item {
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,.6);
+    width: 100%;
+    border-radius: 0;
+    border: none;
     font-weight: 700;
     transition: transform .25s ease,
                 box-shadow .25s ease,
@@ -1453,6 +1602,143 @@ header #header-title{
     filter: brightness(1.06);
 }
 
+/* 當前瀏覽區域：浮起效果 */
+#mySidebar .w3-bar-item.active {
+    position: relative;
+    z-index: 2;
+    transform: scale(1.02);
+    box-shadow: 0 6px 16px rgba(0,80,110,.25);
+    filter: brightness(1.12);
+}
+
+/* 左側深藍色線條 */
+#mySidebar .w3-bar-item.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 5px;
+    background-color: #002d72;
+    pointer-events: none;
+}
+
+/* 當前區域 Hover */
+#mySidebar .w3-bar-item.active:hover {
+    transform: scale(1.02);
+    filter: brightness(1.18);
+}
+
+/* ===== Homepage Responsive Layout ===== */
+
+@media (max-width: 992px) {
+    #portfolio > .w3-container {
+        padding-top: 75px;
+    }
+}
+
+@media (max-width: 800px) {
+    #portfolio > .w3-container {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .menu-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    #portfolio > .w3-container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+
+    #portfolio .header-eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+    }
+
+    
+    .hero-bubbles span:nth-child(1) {
+        width: 100px;
+        height: 100px;
+        right: -15px;
+    }
+
+    #portfolio #header-title {
+        align-items: flex-start;
+        text-align: left;
+        padding: 16px 0 30px;
+        margin: 0 0 16px;
+        gap: 5px;
+    }
+
+    #portfolio #header-title h1 {
+        font-size: clamp(2rem, 10vw, 3.5rem);
+    }
+
+    #portfolio .header-slogan {
+        font-size: 0.95rem;
+        line-height: 1.4;
+    }
+
+    .hero-wave {
+        height: 25px;
+    }
+
+    .nav-title {
+        font-size: 1.8rem;
+    }
+
+    .section-subtitle {
+        font-size: 1.35rem;
+        margin: 20px 0 12px;
+    }
+
+    #portfolio .filter-bar {
+        width: 100%;
+        justify-content: safe flex-end;
+        gap: 6px;
+        overflow-x: auto;
+    }
+
+    #portfolio .filter-bar > p {
+        flex-shrink: 0;
+        font-size: 0.85rem;
+    }
+
+    #portfolio .filter-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 8px 9px !important;
+        font-size: 11px !important;
+        white-space: nowrap;
+    }
+
+    #portfolio .filter-button img {
+        width: 12px;
+        height: 12px;
+        margin-right: 3px;
+    }
+}
+
+@media (max-width: 380px) {
+    #portfolio .filter-bar {
+        gap: 4px;
+    }
+
+    #portfolio .filter-button {
+        padding: 7px 6px !important;
+        font-size: 10px !important;
+    }
+}
 
 /* ===== Student Discount Purple Cards ===== */
 
@@ -1570,64 +1856,7 @@ header #header-title{
     color: #0b291b !important;
 }
 
-/* ===== Mobile Filter - Fixed Single Row ===== */
 
-@media (max-width: 600px) {
-
-    #portfolio .filter-bar {
-        display: grid !important;
-        grid-template-columns:
-            auto repeat(3, max-content);
-        justify-content: center;
-        align-items: center;
-        column-gap: 5px;
-        width: 100%;
-        padding: 8px 0 !important;
-        margin: 0 !important;
-    }
-
-    #portfolio .filter-bar > p {
-        margin: 0 !important;
-        font-size: 12px !important;
-        white-space: nowrap;
-    }
-
-    #portfolio .filter-bar .filter-button {
-        display: inline-flex !important;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0 !important;
-        width: auto !important;
-        min-width: 0 !important;
-        padding: 7px 8px !important;
-        font-size: 11px !important;
-        white-space: nowrap;
-        box-shadow: none;
-    }
-
-    #portfolio .filter-bar .filter-button.w3-hide-small {
-        display: inline-flex !important;
-    }
-
-    #portfolio .filter-bar .filter-button img {
-        width: 12px !important;
-        height: 12px !important;
-        margin-right: 3px !important;
-    }
-}
-
-/* Extra-small phones */
-@media (max-width: 380px) {
-
-    #portfolio .filter-bar {
-        column-gap: 3px;
-    }
-
-    #portfolio .filter-bar .filter-button {
-        padding: 7px 5px !important;
-        font-size: 10px !important;
-    }
-}
 
 
 /* ===== Mobile layout and sidebar corrections ===== */
@@ -1635,95 +1864,13 @@ header #header-title{
   #mySidebar { display: none; }
   #mySidebar.is-open { display: flex !important; }
 }
-@media (max-width: 660px) {
-  #portfolio #header-title { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin: 0px 0px 20px 0px; }
-  #portfolio #header-title > img { width: min(34vw, 120px) !important; max-width: 100%; height: auto; margin: 0 !important; flex: 0 0 auto; }
-  #portfolio #header-title > div { min-width: 0; width: 100%; }
-  #portfolio #header-title h1 { font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 1.2; overflow-wrap: break-word; }
-  #portfolio #header-title h1[style] { font-size: clamp(1rem, 4.2vw, 1.4rem) !important; line-height: 1.45; }
-  #portfolio .nav-title { width: min(300px, 100%); font-size: 2rem; margin: 14px auto 12px; }
-}
 
-/* ===== Final mobile Filter layout (one row, no squeezed buttons) ===== */
-@media (max-width: 600px) {
-  #portfolio .filter-bar {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 6px !important;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    padding: 10px 2px !important;
-  }
-  #portfolio .filter-bar > p {
-    display: inline-block;
-    flex: 0 0 auto !important;
-    margin: 0 3px 0 0 !important;
-    font-size: 12px !important;
-    white-space: nowrap;
-  }
-  #portfolio .filter-bar .filter-button,
-  #portfolio .filter-bar .filter-button.w3-hide-small {
-    display: inline-flex !important;
-    flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: max-content !important;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 9px !important;
-    font-size: 11px !important;
-    white-space: nowrap;
-    line-height: 1.3;
-  }
-  #portfolio .filter-bar .filter-button img {
-    display: inline-block;
-    flex: 0 0 auto;
-    width: 12px !important;
-    height: 12px !important;
-    margin-right: 3px !important;
-  }
-}
-@media (max-width: 380px) {
-  #portfolio .filter-bar { gap: 4px !important; }
-  #portfolio .filter-bar .filter-button,
-  #portfolio .filter-bar .filter-button.w3-hide-small {
-    padding: 7px 6px !important;
-    font-size: 10px !important;
-  }
-}
+
 
 #question{
   padding-top:20px;
 }
 
-
-/* ===== Mobile Menu Title Fix ===== */
-@media (max-width: 600px) {
-
-    #portfolio .nav-title {
-        display: block;
-        width: 85%;
-        max-width: 300px;
-        min-width: 0;
-
-        margin: 20px auto 15px;
-        padding: 8px 16px;
-
-        font-size: 2rem !important;
-        line-height: 1.4;
-        text-align: center;
-        white-space: nowrap;
-
-        box-sizing: border-box;
-        flex-shrink: 0;
-    }
-
-}
 
 
 
@@ -1915,7 +2062,7 @@ header #header-title{
         min-height: 170px;
     }
 
-    .why-choose-heading h4 {
+    .why-choose-heading .section-subtitle {
         margin-top: 0;
     }
 
@@ -1980,7 +2127,7 @@ header #header-title{
         min-height: 170px;
     }
 
-    .why-choose-heading h4 {
+    .why-choose-heading .section-subtitle {
         margin-top: 0;
     }
 

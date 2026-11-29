@@ -17,7 +17,7 @@
   <nav class="w3-sidebar w3-collapse w3-animate-left" style="z-index:3;width:300px" id="mySidebar">
   <div class="w3-container w3-padding-16">
     <button onclick="w3_close()" class="w3-button w3-hide-large w3-right w3-jumbo sidebar-close" title="Close menu">×</button>
-    <h4><b style="font-size: 2rem;">TideBites</b></h4>
+    <img src="assets/images/icon.png" alt="TideBites Logo" class="sidebar-logo">
     <p class="w3-text-grey">Catch a Wave of Flavor!</p>
   </div>
   <div class="w3-bar-block">
@@ -46,18 +46,39 @@
       </button>
       <div class="w3-container">
         <div id="header-title">
-          <img src="assets/images/icon.png" style="margin-right:2rem; width:150px; height:auto;">
-          <div>
-             <h1><b>Catch a Wave of Flavor!</b></h1>
-              <h1 style="font-size: 2rem;">Comforting meals, cool treats, and a splash of summer for your next study break.</h1>
+          <div class="hero-bubbles" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
           </div>
+          <p class="header-eyebrow">CAMPUS FOOD DELIVERY</p>
+          <h1>TIDEBITES</h1>
+          <p class="header-slogan">Comforting meals, cool treats, and a splash of summer for your next study break.</p>
+
+          <!-- 填色海浪 -->
+          <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+              <path fill="rgba(255,255,255,0.45)"
+                    d="M0,48
+                      C120,12 240,12 360,48
+                      C480,84 600,84 720,48
+                      C840,12 960,12 1080,48
+                      C1200,84 1320,84 1440,48
+                      L1440,80 L0,80 Z"/>
+          </svg>
         </div>
-        <h2 class="nav-title">Menu</h2>
-        <div class="w3-section w3-bottombar w3-padding-16 filter-bar">
-          <p>Filter:</p>
-          <button type="button" class="w3-button w3-black filter-button" data-category="all">ALL</button>
-          <button type="button" class="w3-button w3-white filter-button" data-category="meals"><img src="assets/icons/lunch.png" alt="Food" style="width:16px;height:16px;margin-right:6px;vertical-align:middle">MEALS</button>
-          <button type="button" class="w3-button w3-white filter-button" data-category="desserts"><img src="assets/icons/cupcake.png" alt="Dessert" style="width:16px;height:16px;margin-right:6px;vertical-align:middle">DESSERTS</button>
+        <div class="menu-toolbar">
+            <h2 class="nav-title">Our Menu</h2>
+            <div class="w3-section w3-bottombar w3-padding-16 filter-bar">
+                <p>Filter:</p>
+                <button type="button" class="w3-button w3-black filter-button" data-category="all">ALL</button>
+                <button type="button" class="w3-button w3-white filter-button" data-category="meals">
+                    <img src="assets/icons/lunch.png" alt="Food">MEALS
+                </button>
+                <button type="button" class="w3-button w3-white filter-button" data-category="desserts">
+                    <img src="assets/icons/cupcake.png" alt="Dessert">DESSERTS
+                </button>
+            </div>
         </div>
       </div>
     </header>
@@ -89,13 +110,13 @@
       <!-- 河豚 -->
       <img id="pufferfish" src="assets/images/pufferfish1.png" alt="Pufferfish" class="floating-pufferfish" onclick="togglePufferfish()">
 
-      <h4><b>About TideBites</b></h4>
+      <h3 class="section-subtitle">About TideBites</h3>
       <p>Welcome to TideBites, an online restaurant for campus life.<br> From hearty bowls to icy desserts, find a little happiness between classes.<br>Inspired by summer waves and carefree beach days, we bring a playful splash of energy to your study break. Pick a comforting meal, discover a cool treat, and Catch a Wave of Flavor!</p>
       <hr>
 
       <!-- Why Choose Us -->
       <div style="position: relative; display: inline-block; width: 100%;">
-      <h4>Why Choose Us</h4>
+      <h3 class="section-subtitle">Why Choose Us</h3>
       
         <!-- 章魚 -->
         <div class="octopus-container"
@@ -103,32 +124,28 @@
             <img src="assets/images/octopus.png" alt="Octopus" class="octopus-img">
         </div>
 
-        <div class="octopus-container" onclick="spawnRandomInk(event)">
-          <img src="assets/images/octopus.png" alt="Octopus" class="octopus-img">
-        </div>
-
         <div class="w3-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px">
           <div class="w3-center w3-padding-16 w3-border" style="background-color: #fde1dc; position: relative; overflow: hidden;">
             <i class="fa fa-leaf w3-xxlarge w3-text-teal"></i>
-            <h5><b>Comfort in Every Bite</b></h5>
+            <h4 class="content-card-title">Comfort in Every Bite</h4>
             <p class="w3-text-grey">Warm rice bowls and flavorful noodles bring familiar favorites to your study day.</p>
             <img src="assets/images/coral1.png" alt="coral" style="position: absolute; right: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
           </div>
           <div class="w3-center w3-padding-16 w3-border" style="background-color: #fbf0d8; position: relative; overflow: hidden;">
             <i class="fa fa-tag w3-xxlarge w3-text-teal"></i>
-            <h5><b>Student-Friendly Picks</b></h5>
+            <h4 class="content-card-title">Student-Friendly Picks</h4>
             <p class="w3-text-grey">Find your next study-break favorite among our satisfying meals and sweet treats.</p>
             <img src="assets/images/coral10.png" alt="coral" style="position: absolute; left: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
           </div>
           <div class="w3-center w3-padding-16 w3-border" style="background-color: #d9eef9; position: relative; overflow: hidden;">
             <i class="fa fa-bolt w3-xxlarge w3-text-teal"></i>
-            <h5><b>Made for Campus Life</b></h5>
+            <h4 class="content-card-title">Made for Campus Life</h4>
             <p class="w3-text-grey">Browse for lunch between lectures or a little reward after a long study session.</p>
             <img src="assets/images/coral7.png" alt="coral" style="position: absolute; left: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
           </div>
           <div class="w3-center w3-padding-16 w3-border" style="background-color: #eae6f2; position: relative; overflow: hidden;">
             <i class="fa fa-heart w3-xxlarge w3-text-teal"></i>
-            <h5><b>A Splash of Summer</b></h5>
+            <h4 class="content-card-title">A Splash of Summer</h4>
             <p class="w3-text-grey">Our playful, wave-inspired style brings sunshine, energy, and a little fun to campus food.</p>
             <img src="assets/images/coral2.png" alt="coral" style="position: absolute; right: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
           </div>
@@ -137,16 +154,16 @@
       <hr>
 
       <!-- Student Favorites -->
-      <h4>Student Favorites</h4>
+      <h3 class="section-subtitle">Student Favorites</h3>
       <div class="w3-grid student-favorites-grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:16px">
         <div class="w3-white w3-padding-16">
-          <p><b>Lunch Between Lectures</b></p><p>Thai Basil Pork Rice is a hearty pick to keep your afternoon rolling.</p>
+          <h4 class="content-card-title">Lunch Between Lectures</h4><p>Thai Basil Pork Rice is a hearty pick to keep your afternoon rolling.</p>
         </div>
         <div class="w3-white w3-padding-16">
-          <p><b>A Sweet Study Break</b></p><p>Cool down with Mango Snow Ice or Watermelon Snow Ice after class.</p>
+          <h4 class="content-card-title">A Sweet Study Break</h4><p>Cool down with Mango Snow Ice or Watermelon Snow Ice after class.</p>
         </div>
         <div class="w3-white w3-padding-16">
-          <p><b>A Cozy Bowl for Any Day</b></p><p>Take a comforting pause with Taiwanese Fish Ball Noodle Soup.</p>
+          <h4 class="content-card-title">A Cozy Bowl for Any Day</h4><p>Take a comforting pause with Taiwanese Fish Ball Noodle Soup.</p>
         </div>
       </div>
     </section>
@@ -165,7 +182,7 @@
     <section class="w3-container w3-padding-large w3-white" id="contact">
       <div id="contactFishContainer" class="section-fish-layer"></div>
       <h2 class="nav-title">Student Discount</h2>
-      <h4><b>Student Perks</b></h4>
+      <h3 class="section-subtitle">Student Perks</h3>
       <p class="w3-text-grey">Make your next study break a tasty one with comforting meals and refreshing desserts.</p>
 
       
@@ -181,17 +198,17 @@
       <div class="w3-grid w3-margin-top" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
         <div class="w3-center w3-padding-24 w3-teal w3-text-white">
           <i class="fa fa-percent w3-xxlarge"></i>
-          <h4><b>10% Student Discount</b></h4>
+          <h4 class="content-card-title">10% Student Discount</h4>
           <p>Students get 10% off every order. No account or promo code needed, just your student ID.</p>
         </div>
         <div class="w3-center w3-padding-24 w3-dark-grey w3-text-white">
           <i class="fa fa-id-card-o w3-xxlarge"></i>
-          <h4><b>How It Works</b></h4>
+          <h4 class="content-card-title">How It Works</h4>
           <p>At checkout, tick "I'll show my student ID at pickup". The 10% comes off your food subtotal; just bring the orderer's student ID when you collect your order.</p>
         </div>
         <div class="w3-center w3-padding-24 w3-teal w3-text-white">
           <i class="fa fa-calendar-check-o w3-xxlarge"></i>
-          <h4><b>Meals and Treats</b></h4>
+          <h4 class="content-card-title">Meals and Treats</h4>
           <p>All meals and desserts qualify, from rice bowls and noodles to snow ice and tang yuan.</p>
         </div>
       </div>
@@ -201,7 +218,7 @@
       <!-- FAQ -->
        <section id="question">
           <h2 class="nav-title">FAQ</h2>
-          <h4 >Frequently Asked Questions</h4>
+          <h3 class="section-subtitle">Frequently Asked Questions</h3>
           <div class="w3-grid faq-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px">
             <div class="w3-border w3-padding-16 faq-card" style="background-color: #f8e2ec; position: relative; overflow: hidden;">
               <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
