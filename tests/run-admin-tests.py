@@ -272,7 +272,7 @@ def main():
         check('login_limit_survives_new_cookie_and_case', blocked[0] == 429 and blocked[1]['Retry-After'] == '900')
         admin = login(Client(base))
         listing = admin.request('/admin/foods/index.php')
-        check('database_list', listing[0] == 200 and listing[2].count(b'data-food-id=') == 10)
+        check('database_list', listing[0] == 200 and listing[2].count(b'data-food-id=') == 20)
         token = field(listing[2], 'csrf')
         for endpoint in ['create.php', 'edit.php?id=1', 'delete.php', 'status.php']:
             for csrf_value in ['', 'wrong']:
@@ -328,7 +328,7 @@ def main():
         check('public_upload_mime', guest.request('/' + old_path)[1]['Content-Type'] == 'image/png')
         check('upload_post_forbidden', guest.request('/' + old_path, {})[0] == 405)
         check('create_replay_blocked', admin.request('/admin/foods/create.php', values, image)[0] == 409)
-        check('refresh_is_read_only', admin.request('/admin/foods/index.php')[0] == 200 and len(fixture('snapshot')['foods']) == 11)
+        check('refresh_is_read_only', admin.request('/admin/foods/index.php')[0] == 200 and len(fixture('snapshot')['foods']) == 21)
         fixture('order', {'id': food_id})
         history = fixture('snapshot')['items'][0]
         edited = dict(values, name='<script>alert("xss")</script> 海味', description="O'Reilly x'); DROP TABLE food_items; -- <img src=x onerror=alert(1)>",

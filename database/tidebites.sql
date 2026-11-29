@@ -1,6 +1,6 @@
 -- TideBites PR 1 candidate contract; MySQL 8.4 LTS, UTC timestamps.
 -- No DROP/TRUNCATE/UPDATE. Not a schema migration tool: see database-setup.md.
--- Seed the ten original dishes only when food_items is entirely empty.
+-- Seed the twenty official dishes (13 meals, 7 desserts) only when food_items is entirely empty.
 -- Keep the statement separators: the CLI importer executes one statement at a time.
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 -- statement
@@ -105,7 +105,7 @@ FROM (
     UNION ALL    
     SELECT 11, 'Curry Omurice', 'Fluffy Japanese-style omelet folded over seasoned fried rice and generously smothered in rich, savory curry sauce. A satisfying classic that hits the spot.', 149.00, 'meals', 'assets/images/curry-omurice.jpg', 'Japanese omelet rice covered in rich curry sauce.', 11
     UNION ALL    
-    SELECT 12, 'Curry Omurice', 'Al dente spaghetti tossed in a bright, slow-simmered tomato and herb sauce, finished with a sprinkle of grated cheese. Light, tangy, and always comforting.', 139.00, 'meals', 'assets/images/tomato-pasta.jpg', 'Spaghetti in tangy tomato herb sauce topped with grated cheese.', 12
+    SELECT 12, 'Tomato Pasta', 'Al dente spaghetti tossed in a bright, slow-simmered tomato and herb sauce, finished with a sprinkle of grated cheese. Light, tangy, and always comforting.', 139.00, 'meals', 'assets/images/tomato-pasta.jpg', 'Spaghetti in tangy tomato herb sauce topped with grated cheese.', 12
     UNION ALL    
     SELECT 13, 'Classic Taiwanese Combo', 'Braised minced pork over steamed rice, paired with a bowl of fresh, delicate fish soup and blanched seasonal greens. An authentic taste of home-style Taiwanese comfort.', 129.00, 'meals', 'assets/images/classic-taiwanese-combo.jpg', 'Taiwanese braised pork rice served with clear fish soup and blanched greens.', 13
     UNION ALL    
@@ -122,6 +122,5 @@ FROM (
     SELECT 19, 'Pork Udon Noodle Soup', 'Chewy, thick udon noodles and tender pork slices in a clear, savory dashi broth, topped with crisp green onions and fish cake. Simple, warm, and deeply soothing.', 139.00, 'meals', 'assets/images/pork-udon-noodle-soup.jpg', 'Thick udon noodles and sliced pork in clear broth with green onions and fish cake.', 19 
     UNION ALL    
     SELECT 20, 'Seafood Pasta', 'Al dente spaghetti loaded with plump shrimp, squid rings, and clams in a savory garlic-white wine tomato sauce. Fresh coastal flavors in every bite.', 189.00, 'meals', 'assets/images/seafood-pasta.jpg', 'Spaghetti tossed with shrimp, squid, and clams in a garlic tomato sauce.', 20
-    UNION ALL    
 ) AS seed
 WHERE NOT EXISTS (SELECT 1 FROM food_items LIMIT 1);

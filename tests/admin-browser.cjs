@@ -42,7 +42,7 @@ const assert = require('node:assert/strict');
       await page.getByLabel('Password', {exact: true}).fill(input.password);
       await page.getByRole('button', {name: 'Sign In'}).click();
       await page.waitForURL('**/admin/foods/index.php');
-      check('ten real seed foods rendered', await page.locator('.food-row').count() === 10);
+      check('twenty real seed foods rendered', await page.locator('.food-row').count() === 20);
       await screenshot('food-management');
       await page.goto(input.base + '/admin/orders/index.php');
       check('orders list renders', await page.locator('.order-card').count() === 3);
@@ -96,7 +96,7 @@ const assert = require('node:assert/strict');
       await page.getByRole('checkbox').check();
       await page.getByRole('button', {name: 'Delete Food Item', exact: true}).click();
       await page.waitForURL('**/admin/foods/index.php');
-      check('delete works', await page.locator('.food-row').count() === 10);
+      check('delete works', await page.locator('.food-row').count() === 20);
       const storage = await context.storageState();
       if (width === 375) {
         const nojs = await browser.newContext({javaScriptEnabled: false, viewport: {width, height: 812}, storageState: storage});
