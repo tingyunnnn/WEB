@@ -31,6 +31,53 @@ window.addEventListener("resize", () => {
   }
 });
 
+// ========== Sidebar Scroll Spy ==========
+
+const sidebarLinks = document.querySelectorAll(
+    '#mySidebar .w3-bar-block a'
+);
+
+function updateSidebarActive() {
+    let currentSection = 'portfolio';
+
+    sidebarLinks.forEach(function (link) {
+
+        const section = document.querySelector(
+            link.getAttribute('href')
+        );
+
+        if (
+            section &&
+            section.getBoundingClientRect().top <= 150
+        ) {
+            currentSection = section.id;
+        }
+    });
+
+    sidebarLinks.forEach(function (link) {
+
+        const isActive =
+            link.getAttribute('href') === '#' + currentSection;
+
+        link.classList.toggle('active', isActive);
+
+        if (isActive) {
+            link.setAttribute('aria-current', 'location');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+}
+
+window.addEventListener('scroll', updateSidebarActive, {
+    passive: true
+});
+
+window.addEventListener('resize', updateSidebarActive);
+window.addEventListener('load', updateSidebarActive);
+
+updateSidebarActive();
+
 // ========== FAQ 卡片點擊展開 ========= 
 document.querySelectorAll('.faq-card').forEach(function (card) {
   const trigger = card.querySelector('.faq-question');
@@ -207,7 +254,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     article.setAttribute('aria-label', 'View dish details');
     const categoryLabel = item.category === 'meals' ? 'Meals' : 'Desserts';
     article.innerHTML =
-      '<img src="' + escHtml(item.image_path) + '" alt="' + escHtml(item.image_alt) + '" class="w3-hover-opacity" style="width:100%">' +
+      '<img src="' + escHtml(item.image_path) + '" alt="' + escHtml(item.image_alt) + '" class="menu-dish-image" style="width:100%">' +
       '<div class="w3-container w3-white">' +
       '<p class="card-title">' + escHtml(item.name) + '</p>' +
       '<p class="card-meta">' + categoryLabel + ' · NT$' + Math.round(item.price) + '</p>' +
