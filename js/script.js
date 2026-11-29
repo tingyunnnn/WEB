@@ -232,6 +232,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     retry.addEventListener('click', function () { window.location.reload(); });
     box.append(message, retry);
     grid.replaceChildren(box);
+    document.getElementById('favorites-grid').textContent = 'Recommendations are unavailable right now.';
     bar.parentElement.style.display = 'none';
     document.getElementById('open-cart').addEventListener('click', function () {
       if (window.innerWidth <= 992) w3_close();
@@ -242,6 +243,36 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   // Remove the loading placeholder once menu data is ready.
   const loadingEl = document.getElementById('menu-loading');
   if (loadingEl) loadingEl.remove();
+
+  // Card-only summaries: preserve the full live description in the detail dialog.
+  const shortDescriptions = new Map(Object.entries({
+  "Savory minced pork with fragrant basil and vegetables, served over fluffy rice and topped with two sunny-side-up eggs. A hearty pick for a busy day.": "Basil minced pork and vegetables with rice and two fried eggs.",
+  "A comforting rice bowl with tender chicken, egg, and sweet onions, finished with a sprinkle of green onions and sesame.": "Tender chicken, egg and sweet onions over rice.",
+  "Springy fish balls, sliced chicken, noodles, and fresh greens in a light, savory broth. A warm bowl of comfort between classes.": "Fish balls, sliced chicken and greens in a light noodle broth.",
+  "A golden roasted chicken leg served with steamed rice, vegetables, and tasty sides. Everything you need in one satisfying plate.": "Roasted chicken leg with rice, vegetables and sides.",
+  "Thick udon noodles in a tangy tomato broth with sliced meat, egg, and green onions. Bright, savory, and wonderfully comforting.": "Udon with sliced meat, egg and green onions in tomato broth.",
+  "Juicy beef slices and a sunny-side-up egg over a bowl of noodles. A filling favorite when you need an energy boost.": "Beef slices and a sunny-side-up egg over noodles.",
+  "A colorful bowl of chilled noodles with sliced pork, edamame, cucumber, lotus root, and sweet corn, finished with a savory sauce.": "Chilled noodles with pork, edamame, cucumber, lotus root and corn.",
+  "Light, fluffy shaved milk ice topped with juicy watermelon cubes. A refreshing little escape on a sunny afternoon.": "Fluffy shaved milk ice topped with juicy watermelon.",
+  "Delicate ribbons of shaved milk ice piled high with sweet mango pieces and a fruity drizzle. Bright, tropical, and irresistible.": "Shaved milk ice with sweet mango and fruity drizzle.",
+  "Soft and chewy glutinous tang yuan topped with crushed peanut powder and served in a sweet sauce. A cozy Taiwanese dessert.": "Chewy tang yuan with peanut powder and sweet sauce.",
+  "Fluffy Japanese-style omelet folded over seasoned fried rice and generously smothered in rich, savory curry sauce. A satisfying classic that hits the spot.": "Japanese omelet over seasoned fried rice with savory curry.",
+  "Al dente spaghetti tossed in a bright, slow-simmered tomato and herb sauce, finished with a sprinkle of grated cheese. Light, tangy, and always comforting.": "Spaghetti with slow-simmered tomato herb sauce and grated cheese.",
+  "Braised minced pork over steamed rice, paired with a bowl of fresh, delicate fish soup and blanched seasonal greens. An authentic taste of home-style Taiwanese comfort.": "Braised pork rice with fish soup and seasonal greens.",
+  "Silky-smooth baked egg pudding infused with vanilla and crowned with a bittersweet golden caramel glaze. Melt-in-your-mouth sweetness in every spoonful.": "Vanilla egg custard with golden caramel glaze.",
+  "Finely shaved ice topped with chewy brown sugar tapioca pearls and a drizzle of sweet condensed milk. The ultimate cool-down treat on a warm day.": "Shaved ice with brown sugar tapioca and condensed milk.",
+  "Airy, cloud-like Japanese soufflé pancakes layered with lightly sweetened whipped cream and vibrant seasonal fruits. Soft, jiggly, and picture-perfect.": "Fluffy soufflé pancakes with whipped cream and seasonal fruits.",
+  "Moist, decadent dark chocolate sponge layered with velvety chocolate ganache. Deeply cocoa-rich for true chocolate lovers.": "Dark chocolate sponge layered with chocolate ganache.",
+  "Spicy, tangy fermented kimchi simmered with silky soft tofu, sliced pork, and vegetables in a bubbling broth, served with steamed rice. Bold and warming.": "Spicy kimchi stew with soft tofu, pork, vegetables and rice.",
+  "Chewy, thick udon noodles and tender pork slices in a clear, savory dashi broth, topped with crisp green onions and fish cake. Simple, warm, and deeply soothing.": "Thick udon and pork in dashi broth with green onions and fish cake.",
+  "Al dente spaghetti loaded with plump shrimp, squid rings, and clams in a savory garlic-white wine tomato sauce. Fresh coastal flavors in every bite.": "Spaghetti with shrimp, squid and clams in garlic-white wine tomato sauce."
+}));
+  function shortDescription(description) {
+    const text = String(description || '').trim();
+    if (shortDescriptions.has(text)) return shortDescriptions.get(text);
+    const words = text.split(/\s+/);
+    return words.length > 15 ? words.slice(0, 15).join(' ') + '…' : text;
+  }
 
   // ── Render article cards into #menu-grid ──
   grid.replaceChildren();
@@ -258,7 +289,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       '<div class="w3-container w3-white">' +
       '<p class="card-title">' + escHtml(item.name) + '</p>' +
       '<p class="card-meta">' + categoryLabel + ' · NT$' + Math.round(item.price) + '</p>' +
-      '<p class="card-desc">' + escHtml(item.description) + '</p>' +
+      '<p class="card-desc">' + escHtml(shortDescription(item.description)) + '</p>' +
       '</div>';
     grid.appendChild(article);
   });
@@ -467,6 +498,175 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDish(article.dataset.id); }
     });
   });
+  // Curated recommendations use live menu IDs, not hard-coded prices or photos.
+  let favoritesTimer = null;
+
+function renderFavorites() {
+  const target = document.getElementById('favorites-grid');
+  if (!target) return;
+
+  if (favoritesTimer) {
+    clearInterval(favoritesTimer);
+    favoritesTimer = null;
+  }
+
+  target.replaceChildren();
+
+// 取得目前所有餐點
+const meals = Array.from(byId.values()).filter(
+    item => item.category === 'meals'
+);
+
+const desserts = Array.from(byId.values()).filter(
+    item => item.category === 'desserts'
+);
+
+// 隨機抽選餐點，並從候選清單移除，避免重複
+function randomPick(items) {
+    if (items.length === 0) return null;
+
+    const index = Math.floor(Math.random() * items.length);
+    return items.splice(index, 1)[0];
+}
+
+// 隨機推薦兩道主餐及一道甜點
+const picks = [
+    { dish: randomPick(meals), label: 'LUNCH BREAK', category: 'meals' },
+    { dish: randomPick(desserts), label: 'SWEET BREAK', category: 'desserts' },
+    { dish: randomPick(meals), label: 'COMFORT FOOD', category: 'meals' }
+]
+.filter(pick => pick.dish !== null)
+.map(pick => ({
+    id: pick.dish.id,
+    label: pick.label,
+    category: pick.category
+}));
+
+  const reserved = new Set(
+    picks.filter(function (p) { return byId.has(p.id); }).map(function (p) { return p.id; })
+  );
+
+  const used = new Set();
+  const slides = [];
+
+  picks.forEach(function (pick) {
+    const dish = byId.get(pick.id) || Array.from(byId.values()).find(function (item) {
+      return item.category === pick.category && !used.has(item.id) && !reserved.has(item.id);
+    });
+
+    if (!dish || used.has(dish.id)) return;
+
+    used.add(dish.id);
+    slides.push({ dish: dish, label: pick.label });
+  });
+
+  if (!slides.length) {
+    target.textContent = 'No recommendations are currently available.';
+    return;
+  }
+
+  const carousel = document.createElement('div');
+  carousel.className = 'favorites-carousel';
+
+  const viewport = document.createElement('div');
+  viewport.className = 'favorites-viewport';
+
+  const track = document.createElement('div');
+  track.className = 'favorites-track';
+
+  const dots = document.createElement('div');
+  dots.className = 'favorites-dots';
+  dots.setAttribute('aria-label', 'Favorite dishes slider');
+
+  slides.forEach(function (slide, index) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'favorite-slide';
+    button.setAttribute('aria-label', 'View ' + slide.dish.name);
+
+    button.innerHTML =
+      '<span class="favorite-slide-media">' +
+        '<img loading="lazy" src="' + escHtml(slide.dish.image) + '" alt="' + escHtml(slide.dish.alt) + '">' +
+      '</span>' +
+      '<span class="favorite-slide-copy">' +
+        '<span class="favorite-label">' + escHtml(slide.label) + '</span>' +
+        '<span class="favorite-name">' + escHtml(slide.dish.name) + '</span>' +
+        '<span class="favorite-desc">' + escHtml(shortDescription(slide.dish.description)) + '</span>' +
+        '<span class="favorite-price">' + escHtml(money(slide.dish.price)) + '</span>' +
+        '<span class="favorite-link">View Dish <i class="fa fa-arrow-right" aria-hidden="true"></i></span>' +
+      '</span>';
+
+    button.addEventListener('click', function () {
+      openDish(slide.dish.id);
+    });
+
+    track.appendChild(button);
+
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'favorite-dot';
+    dot.setAttribute('aria-label', 'Go to recommendation ' + (index + 1));
+    dot.addEventListener('click', function () {
+      goTo(index, true);
+    });
+
+    dots.appendChild(dot);
+  });
+
+  viewport.appendChild(track);
+  carousel.appendChild(viewport);
+  carousel.appendChild(dots);
+  target.appendChild(carousel);
+
+  const dotButtons = Array.from(dots.querySelectorAll('.favorite-dot'));
+  let current = 0;
+
+  function goTo(index, restartAuto) {
+    current = (index + slides.length) % slides.length;
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+
+    dotButtons.forEach(function (dot, i) {
+      dot.classList.toggle('is-active', i === current);
+      if (i === current) {
+        dot.setAttribute('aria-current', 'true');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+
+    if (restartAuto) startAuto();
+  }
+
+  function stopAuto() {
+    if (favoritesTimer) {
+      clearInterval(favoritesTimer);
+      favoritesTimer = null;
+    }
+  }
+
+  function startAuto() {
+    stopAuto();
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    favoritesTimer = setInterval(function () {
+      if (!document.hidden) {
+        goTo(current + 1, false);
+      }
+    }, 7000);
+  }
+
+  carousel.addEventListener('mouseenter', stopAuto);
+  carousel.addEventListener('mouseleave', startAuto);
+  carousel.addEventListener('focusin', stopAuto);
+  carousel.addEventListener('focusout', startAuto);
+
+  goTo(0, false);
+  startAuto();
+  updateSidebarActive();
+}
+
+renderFavorites();
   document.getElementById('dish-minus').addEventListener('click', function () {
     quantityInput.value = Math.max(1, clampQty(quantityInput.value) - 1); updateDishSubtotal();
   });
@@ -927,11 +1127,11 @@ function spawnRandomInk(event) {
   ink.src = 'assets/images/ink.png';
   ink.alt = 'Ink';
   ink.className = 'dynamic-ink';
-  const randomX = (Math.random() - 0.5) * 140;
-  const randomY = (Math.random() - 0.5) * 120;
+  const randomX = (Math.random() - 0.5) * 155;
+  const randomY = (Math.random() - 0.5) * 133;
   const randomRotate = Math.floor(Math.random() * 360);
-  ink.style.left = `calc(50% + ${randomX}px)`;
-  ink.style.top = `calc(50% + ${randomY}px)`;
+  ink.style.left = `${50 + randomX}%`;
+  ink.style.top = `${50 + randomY}%`;
   ink.style.transform = `translate(-50%, -50%) rotate(${randomRotate}deg) scale(0.6)`;
   container.appendChild(ink);
   requestAnimationFrame(() => {

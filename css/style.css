@@ -4,7 +4,7 @@ html, body, h1, h2, h3, h4, h5, h6, p, td, th, span, label, a, button,
 input, select, textarea, .w3-bar-item, .w3-button {font-family: 'Lato', 'Segoe UI', Arial, sans-serif;}
 h1 {font-size: 2.8rem; margin: 0.5rem 0rem 0rem 0rem;}
 h4 {font-size: 1.3rem; font-weight: 700; line-height: 1.4;}
-p {font-size: 1rem; line-height: 1.8;}
+p {font-size: 1.15rem; line-height: 1.8;}
 
 body.w3-light-grey {
   background-color: #66B6BD!important;
@@ -12,13 +12,13 @@ body.w3-light-grey {
 #about {
   background-color: #e2edf3;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 #contact{
-  background-color: #66b6bd!important;
+  background-color: #66b6bd !important;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 header p{
@@ -31,7 +31,8 @@ header p{
 }
 .wave-divider {
   position: relative;
-  z-index: 5; 
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* == Menu Grid == */
@@ -94,7 +95,7 @@ header p{
 /* 類別 · 價格 */
 .menu-grid article .card-meta {
   margin: 0 0 4px;
-  font-size: 1rem;
+  font-size: 1.15rem;
   letter-spacing: 0.05em;
   color: #15955c;
 }
@@ -102,9 +103,9 @@ header p{
 /* 說明文字 */
 .menu-grid article .card-desc {
   word-break: break-word;
-  font-size: 1rem;
+  font-size: 1.15rem;
   line-height: 1.75;
-  font-weight: 700;
+  font-weight: 400;
   color: #38271f;
 }
 
@@ -184,28 +185,6 @@ header p{
 #about .w3-grid > div p {
   font-size: 1rem;
   line-height: 1.7;
-  margin: 0;
-}
-
-/* ==Student Favorites — 推薦卡片== */
-#about .student-favorites-grid > div {
-    padding: 14px;
-    text-align: left;
-}
-
-#about .w3-white.w3-border.w3-padding-16 {
-  padding: 20px 22px;
-}
-#about .w3-white.w3-border.w3-padding-16 p:first-child {
-  font-size: 1.05rem;
-  font-weight: 700;
-  margin: 0 0 6px;
-  line-height: 1.3;
-}
-#about .w3-white.w3-border.w3-padding-16 p:last-child {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: #555;
   margin: 0;
 }
 
@@ -300,7 +279,6 @@ footer a:hover {
   display: flex;
   flex-direction: column;
   justify-content: space-between; 
-  position: relative;
 }
 #mySidebar .sidebar-logo {
     display: block;
@@ -315,29 +293,30 @@ footer a:hover {
   margin: 0 0 4px;
 }
 #mySidebar p {
-  font-size: 1rem;
+  font-size: 1.1rem;
   margin: 0;
   text-align: center;
   color: #527781 !important;
 }
 #mySidebar .w3-bar-item {
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 14px 16px;
 }
 .sidebar-seaweed-container {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
-  padding: 0 8px 8px;
-  box-sizing: border-box;
-  pointer-events: none;
-  z-index: 10;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 0 8px 8px;
+    box-sizing: border-box;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 10;
 }
 .sidebar-seaweed-container img {
   width: 35%;
@@ -382,12 +361,12 @@ footer h3 {
   margin-bottom: 14px;
 }
 footer td {
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 1.8;
   padding: 4px 8px 4px 0;
 }
 footer a {
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 2;
   display: block;
 }
@@ -509,17 +488,22 @@ hr {
   position: relative; 
   z-index: 2;
 }
-.submarine-container:hover .submarine-img {
-  transform: scale(1.1);
+.submarine-container {
+    scale: 1;
+    transition: scale 0.2s ease;
+}
+
+.submarine-container:hover {
+    scale: 1.1;
 }
 .submarine-container::before {
   content: "";
   position: absolute;
-  top: 7%;      
-  right: 73%;     
+  top: 7%;
+  right: 73%;
   transform: translateY(-50%);
-  width: 170px;  
-  height: 120px; 
+  width: 130%;
+  height: 92%;
   background: 
     radial-gradient(ellipse at right center, rgba(255, 255, 220, 1) 0%, rgba(255, 230, 100, 0.9) 35%, rgba(255, 200, 50, 0) 80%),
     conic-gradient(from 245deg at 100% 50%, rgba(255, 255, 200, 0.9) 0deg, rgba(255, 215, 0, 0.7) 30deg, transparent 45deg);
@@ -544,10 +528,10 @@ hr {
     transform: translateY(-50%);     
   }
   .submarine-container::before{       
-    top: 3%;      
-    right: 88%;   
-    width: 130px;   
-    height: 90px;
+    top: 20%;
+    right: 73%;
+    width: 130%;
+    height: 92%;
   }
 }
 
@@ -560,17 +544,19 @@ hr {
 
 .octopus-container {
   position: absolute;
-  right: 400px;
-  top: 0%;
-  transform: translateY(-50%);
+  top: 90px;
+  right: 15%;
+  width: 90px;
+  height: 90px;
   cursor: pointer;
   display: inline-block;
-  z-index: 10;
+  z-index: 11;
   animation: octopusFloat 4s ease-in-out infinite;
 }
 .octopus-img {
-  width: 95px;
-  height: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
   transition: transform 0.2s ease;
 }
@@ -578,31 +564,25 @@ hr {
   transform: scale(1.1);
 }
 .dynamic-ink {
-  position: absolute;
-  width: 80px;          
-  height: auto;
-  pointer-events: none;  
-  z-index: 15;
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+    position: absolute;
+    width: 89%;
+    height: auto;
+    pointer-events: none;
+    z-index: 15;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.3s ease, transform 0.3s ease;
 }
 .dynamic-ink.fade-in {
   opacity: 1;
   transform: scale(1);
 }
-@media screen and (max-width: 390px) {
-  .octopus-container {
-    right: 20px; 
-  }
-  .octopus-img {
-    width: 70px;
-  }
+/* @media screen and (max-width: 390px) {
   .dynamic-ink {
   width: 40px;           
   z-index: 15;
   }
-}
+} */
 
 @keyframes swimLeftToRight {
   0% {
@@ -623,13 +603,13 @@ hr {
 }
 .fish-background-layer {
   position: absolute;
-  top: 0;
+  top: -24px;
   left: 0;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none; 
-  z-index: 1;
+  height: calc(100% + 24px);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
 }
 .bg-swimming-fish {
   position: absolute;
@@ -702,13 +682,18 @@ hr {
 
 .section-fish-layer {
   position: absolute;
-  top: 0;
+  top: -28px;
   left: 0;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  height: calc(100% + 28px);
+  overflow: visible;
   pointer-events: none;
-  z-index: 1; 
+  z-index: 0;
+}
+#about > *:not(.fish-background-layer),
+#contact > *:not(.section-fish-layer) {
+  position: relative;
+  z-index: 1;
 }
 .background-swimming-fish {
   position: absolute;
@@ -909,8 +894,14 @@ hr {
   --tb-ink: #223d4b;
   --tb-shadow: 0 12px 32px rgba(14, 77, 112, .14);
 }
-html { scroll-behavior: smooth; }
-body.w3-light-grey { color: var(--tb-ink); background: linear-gradient(165deg, #67b9c5 0%, #83d1ce 46%, #a8dce5 100%) !important; }
+html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+}
+
+body {
+    overflow-x: clip;
+}body.w3-light-grey { color: var(--tb-ink); background: linear-gradient(165deg, #67b9c5 0%, #83d1ce 46%, #a8dce5 100%) !important; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offset: 3px; }
 
@@ -968,7 +959,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 .pagination-wrap .w3-bar-item:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Section surfaces */
-#about, #contact {padding: 44px max(40px, calc((100% - 1020px) / 2)) !important; }
+#about, #contact, #favorites {padding: 36px max(50px, calc((100% - 1000px) / 2)) !important; }
 #about { background: #f1fbff !important; }
 #contact { background: linear-gradient(155deg,#d0f6f1 0%,#e7f7ff 52%,#fff3e9 100%) !important; }
 #about .w3-grid > div { box-shadow: 0 7px 21px rgba(25,94,127,.09); }
@@ -1023,7 +1014,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 .floating-cart { background: linear-gradient(140deg, #087da6, #19aac0); box-shadow: 0 10px 30px rgba(3,94,123,.34); }
 
 @media (max-width: 800px) {
-  #about, #contact { padding-left: 24px !important; padding-right: 24px !important; }
+  #about, #contact, #favorites { padding-left: 24px !important; padding-right: 24px !important; }
   .menu-section-wrap .menu-grid { padding: 18px 24px; gap: 18px; }
   .pagination-wrap { padding: 4px 24px 28px; }
 }
@@ -1035,15 +1026,23 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
   .menu-section-wrap .menu-grid { grid-template-columns: 1fr; padding: 16px; gap: 17px; }
   .pagination-wrap { padding: 4px 16px 28px; }
   .pagination-wrap .w3-bar-item { min-width: 39px; height: 39px; padding: 8px 10px !important; }
-  #about, #contact { padding: 28px 16px !important; }
+  #about, #contact, #favorites { padding: 28px 16px !important; }
   #contact .faq-question { padding: 15px 16px; min-height: 100px; }
   #contact .faq-answer p { padding-right: 30px; }
   .tb-dialog-body { padding: 19px; }
 }
 @media (prefers-reduced-motion: reduce) { .menu-grid article, #contact .faq-card, .floating-cart { transition:none !important; } }
 /* Keep W3.CSS sidebar fixed so responsive navigation stays independent of page scroll */
-#mySidebar { position: fixed !important; top: 0; bottom: 0; height: 100vh; overflow-y: auto; overflow-x: hidden; }
-#mySidebar .sidebar-seaweed-container { position: absolute; }
+#mySidebar {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}#mySidebar .sidebar-seaweed-container { position: absolute; }
 
 
 /* ===== Update: whole menu article hover + compact FAQ ===== */
@@ -1136,8 +1135,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 }
 
 /* 滑鼠移入時觸發 */
-#about .w3-grid > div:hover,
-#contact .w3-grid:not(.faq-grid) > div:hover {
+#about .why-choose-grid > div:hover,
+#contact .student-offer:hover {
     animation: shake 0.5s ease-in-out;
 }
 
@@ -1399,7 +1398,7 @@ header #header-title {
 #portfolio .header-eyebrow {
     position: relative;
     z-index: 2;
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 900;
     letter-spacing: 0.2em;
     color: #17566b;
@@ -1530,19 +1529,25 @@ header #header-title {
 /* ===== Seamless ocean waves + shared Student Discount gradient ===== */
 /* Same gradient covers the upper transition, #contact and footer transition. */
 .contact-background {
+  position: relative;
+  overflow: visible;
   background: linear-gradient(155deg, #d0f6f1 0%, #e7f7ff 52%, #fff3e9 100%);
 }
-/* Override original section gradient; otherwise it restarts below the wave. */
+
 .contact-background #contact {
   background: transparent !important;
 }
+
 .wave-divider {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  line-height: 0;
-  height: 80px;
+    display: block;
+    position: relative;
+    overflow: hidden;
+    line-height: 0;
+    height: 80px;
+    z-index: 0;
+    pointer-events: none;
 }
+
 .wave-divider svg {
   display: block;
   width: 200%;
@@ -1550,9 +1555,16 @@ header #header-title {
   max-width: none;
   animation: waveMove 20s linear infinite;
 }
-/* The first transition reveals the common gradient below the curved upper fill. */
-.wave-before-contact { background: transparent !important; }
-.wave-before-footer { background: transparent !important; }
+
+.wave-before-contact {
+  background: transparent !important;
+  z-index: 0;
+  margin-bottom: -1px;
+}
+.wave-before-footer {
+    background: transparent !important;
+    margin-bottom: -2px;
+}
 @keyframes waveMove {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
@@ -1586,14 +1598,17 @@ header #header-title {
 }
 
 #mySidebar .w3-bar-item:nth-child(3) {
-    background: #89d1ed !important;
+    background: #a2ddf2 !important;
     color: #12516d !important;
 }
 
 #mySidebar .w3-bar-item:nth-child(4) {
-    background: #4fa8cf !important;
-    color: #083a56 !important;
+    background: #89d1ed !important;
+    color: #12516d !important;
 }
+
+#mySidebar .w3-bar-item:nth-child(5) { background: #4fa8cf !important; color: #083a56 !important; }
+#mySidebar .w3-bar-item .fa-star { width:16px; margin-right:8px; text-align:center; }
 
 /* Hover */
 #mySidebar .w3-bar-item:hover {
@@ -1740,39 +1755,6 @@ header #header-title {
     }
 }
 
-/* ===== Student Discount Purple Cards ===== */
-
-/* Only the three discount cards */
-#contact > .w3-grid.w3-margin-top > div {
-    border: 1px solid rgba(255,255,255,.65);
-    box-shadow: 0 8px 24px rgba(80,55,140,.15);
-    color: white !important;
-}
-
-/* Light purple */
-#contact > .w3-grid.w3-margin-top > div:nth-child(1) {
-    background: #beb0ed !important;
-}
-
-/* Medium purple */
-#contact > .w3-grid.w3-margin-top > div:nth-child(2) {
-    background: #a08de0 !important;
-}
-
-/* Deep purple */
-#contact > .w3-grid.w3-margin-top > div:nth-child(3) {
-    background: #7864b9 !important;
-}
-
-/* Ensure text contrast */
-#contact > .w3-grid.w3-margin-top > div h4,
-#contact > .w3-grid.w3-margin-top > div p,
-#contact > .w3-grid.w3-margin-top > div i {
-    color: #ffffff !important;
-    text-shadow: 0 1px 3px rgba(30,15,65,.22);
-}
-
-
 /* ===== Double-layer Ocean Wave ===== */
 
 .wave-before-contact {
@@ -1827,38 +1809,6 @@ header #header-title {
 
 
 
-/* ===== Student Favorites Peach Cards ===== */
-
-#about .student-favorites-grid > div {
-    border: 1px solid rgba(197, 230, 207, 0.75);
-    box-shadow: 0 7px 20px rgba(160,90,60,.12);
-    transition: transform .25s ease,
-                box-shadow .25s ease;
-}
-
-/* 第一張：淺綠色 */
-#about .student-favorites-grid > div:nth-child(1) {
-    background-color: #E2F0E5 !important;
-}
-
-/* 第二張：柔和珊瑚橘 */
-#about .student-favorites-grid > div:nth-child(2) {
-    background-color: #C5E2D0 !important;
-}
-
-/* 第三張：暖蜜桃橘 */
-#about .student-favorites-grid > div:nth-child(3) {
-    background-color: #A4CFB8 !important;
-}
-
-/* 標題與文字 */
-#about .student-favorites-grid > div p {
-    color: #0b291b !important;
-}
-
-
-
-
 /* ===== Mobile layout and sidebar corrections ===== */
 @media (max-width: 992px) {
   #mySidebar { display: none; }
@@ -1887,6 +1837,7 @@ header #header-title {
     position: absolute;
     z-index: 20 !important;
     pointer-events: none;
+    left: 10px;
 }
 
 /* FAQ 問題與箭頭位於圖片下方 */
@@ -1945,28 +1896,6 @@ header #header-title {
     animation: fishFloat 4s ease-in-out infinite;
 }
 
-/* 章魚 */
-#about .octopus-container {
-    position: absolute;
-    top: 25px;
-    right: 29%;
-    bottom: auto;
-    left: auto;
-
-    width: 95px;
-    height: 95px;
-
-    z-index: 11;
-    cursor: pointer;
-    animation: octopusFloat 4s ease-in-out infinite;
-}
-
-#about .octopus-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
 
 /* 潛水艇 */
 #contact .submarine-container {
@@ -2027,13 +1956,6 @@ header #header-title {
         height: 110px;
     }
 
-    #about .octopus-container {
-        top: 25px;
-        right: 30%;
-        width: 80px;
-        height: 80px;
-    }
-
     .discount-decor-anchor {
         height: 55px;
     }
@@ -2075,17 +1997,6 @@ header #header-title {
 
         width: 95px;
         height: 95px;
-    }
-
-    /* 章魚與河豚分開 */
-    #about .octopus-container {
-        top: 20px;
-        right: 20%;
-        bottom: auto;
-        left: auto;
-
-        width: 70px;
-        height: 70px;
     }
 
     /* 潛水艇保留獨立空間 */
@@ -2140,17 +2051,6 @@ header #header-title {
 
         width: 85px;
         height: 85px;
-    }
-
-    /* 章魚與河豚分開 */
-    #about .octopus-container {
-        top: 20px;
-        right: 10%;
-        bottom: auto;
-        left: auto;
-
-        width: 70px;
-        height: 70px;
     }
 
     /* 潛水艇保留獨立空間 */
@@ -2279,6 +2179,314 @@ html, body { font-size: 16px; }
 .tb-footer .w3-tag, .tb-footer .w3-tag.w3-small { font-size: 0.95rem !important; }
 .pagination-wrap .w3-bar-item { font-size: 1rem; }
 #mySidebar p { font-size: 1rem; }
-footer p { font-size: 1rem; }/* Larger footer text made the hours table reach the treasure chest; keep room for it. */
+footer p { font-size: 1.1rem; }/* Larger footer text made the hours table reach the treasure chest; keep room for it. */
 @media (min-width: 601px) { .tb-footer { padding-bottom: 110px !important; } }
 @media (max-width: 600px) { .tb-footer { padding-bottom: 90px !important; } }
+/* ===== Compact homepage: recommendations, brand and student offer ===== */
+#favorites { position: relative; isolation: isolate; overflow: hidden; }
+#favorites {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.favorites-intro {
+  margin: -10px 0 18px;
+  color: #426a72;
+}
+
+.favorites-grid {
+  position: relative;
+  margin-top: 16px;
+}
+
+.favorites-carousel {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #edf7ff 0%, #fdf7ef 100%);
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 14px 30px rgba(11,90,130,.12);
+    transition: transform .25s ease,
+                box-shadow .25s ease,
+                border-color .25s ease;
+}
+.favorites-carousel:hover {
+    transform: translateY(-7px);
+    border-color: #54bfd7;
+    box-shadow: 0 20px 38px rgba(4,79,112,.25);
+}
+.favorites-viewport {
+  overflow: hidden;
+}
+
+.favorites-track {
+  display: flex;
+  transition: transform .55s ease;
+}
+
+.favorite-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  height: 340px;
+  display: grid;
+  grid-template-columns: minmax(300px, 42%) 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #12516d;
+  cursor: pointer;
+  text-align: left;
+}
+
+.favorite-slide-media {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.favorite-slide-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform .25s ease;
+}
+
+.favorite-slide-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 34px;
+  background-color: #d0f2ea;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.favorite-label {
+  font-size: .9rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  color: #2a677a;
+}
+
+.favorite-name {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #12516d;
+  margin: 0;
+}
+
+.favorite-desc {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: #4b6770;
+  margin: 0;
+  max-width: 32rem;
+}
+
+.favorite-price {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #08735a;
+}
+
+.favorite-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #12516d;
+}
+
+.favorite-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 0 20px;
+}
+
+.favorite-dot {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: #b8e0cc;
+  cursor: pointer;
+  transition: transform .2s ease, background-color .2s ease;
+  position: relative;
+  left: 30px;
+  margin:2px;
+}
+
+.favorite-dot.is-active {
+  background: #08a637;
+  transform: scale(1.25);
+}
+
+.favorite-slide:focus-visible,
+.favorite-dot:focus-visible {
+  outline: 3px solid #034c7c;
+  outline-offset: 3px;
+}
+.about-intro { max-width:75%; }
+.about-intro p { margin:0; }
+#about .why-choose-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+#about .why-choose-grid > div {padding: 20px 14px 56px;min-height: 180px;}
+#about .why-choose-grid .content-card-title {font-size: 1.05rem;font-weight: 700;margin: 10px 0 6px;position: relative;z-index: 1;}
+#about .why-choose-grid .content-card-copy {margin: 0;font-size: 1.1rem;line-height: 1.65;color: #4d6670;position: relative;z-index: 1;}
+#about .why-choose-block { padding-top:12px; }
+/* 平板 */
+@media (min-width: 601px) and (max-width: 992px) {
+    #about .floating-pufferfish {
+        top: 25px;
+        right: 5%;
+    }
+
+    #contact .discount-decor-anchor > .submarine-container {
+        top: -45px;
+        right: 5%;
+    }
+
+    #favorites .octopus-container {
+        top: 75px;
+        right: 5%;
+        width: 75px;
+        height: 75px;
+    }
+}
+
+/* 手機 */
+@media (max-width: 600px) {
+    #about .floating-pufferfish {
+        top: 20px;
+        right: 16px;
+    }
+
+    #about > .nav-title {
+        padding-right: 85px;
+    }
+
+    #about .about-intro {
+        max-width: 100%;
+        padding-right: 80px;
+    }
+
+    #contact .discount-decor-anchor {
+        height: 40px;
+    }
+
+    #contact .discount-decor-anchor > .submarine-container {
+        top: 0;
+        right: 0;
+    }
+}
+/* 河豚 RWD */
+#about .floating-pufferfish {
+    position: absolute;
+    top: 32px;
+    right: 10%;
+    width: clamp(65px, 12vw, 140px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+}
+
+/* 潛水艇定位基準 */
+#contact .discount-decor-anchor {
+    position: relative;
+    height: 5px;
+}
+
+/* 潛水艇 RWD */
+#contact .discount-decor-anchor > .submarine-container {
+    position: absolute;
+    top: -65px;
+    bottom: auto;
+    right: 10%;
+    width: clamp(65px, 12vw, 130px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+}
+.student-offer { background:#a091cd; color:#fff; padding:24px 30px; box-shadow:0 8px 24px rgba(80,55,140,.15); }
+.offer-top { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.offer-top p { margin:0; }
+.offer-eyebrow { font-size:.85rem; letter-spacing:.12em; font-weight:700; color:#f0eaff; }
+.offer-amount { font-size:clamp(3rem,8vw,5.5rem); font-weight:900; line-height:1.15; }
+.offer-amount span { font-size:.48em; }
+.offer-icon { font-size:clamp(3rem,9vw,7rem); color:#e7dcff; }
+.offer-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; border-top:1px solid rgba(255,255,255,.4); padding-top:18px; margin-top:20px; }
+.offer-steps div { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; font-weight:700; }
+.offer-steps i { font-size:1.65rem; }
+.offer-note { color:#53417f; font-size:1.1rem; margin:12px 0 0; }
+#contact .faq-question { padding-bottom:17px !important; }
+.tb-footer > .w3-container {
+    padding-left: 40px;
+}
+@media (max-width: 800px) {
+    .favorite-slide {
+        height: 540px;
+        grid-template-columns: 1fr;
+        grid-template-rows: 260px minmax(0, 1fr);
+    }
+
+    .favorite-slide-media {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .favorite-slide-copy {
+        padding: 22px 20px 18px;
+    }
+}
+
+@media (max-width: 600px) {
+  #favorites .octopus-container {
+    top: 58px;
+    right: 14px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .favorite-slide {
+      height: 480px;
+      grid-template-rows: 210px minmax(0, 1fr);
+  }
+
+  #favorites .nav-title,
+  .favorites-intro {
+    padding-right: 70px;
+  }
+
+  .favorite-name {
+    font-size: 1.45rem;
+  }
+
+  .favorite-desc {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .favorite-dots {
+    padding: 14px 0 18px;
+  }
+
+  .favorite-dot {
+    position: relative;
+    left: 30px;
+    margin:2px;
+  }
+
+  .tb-footer > .w3-container {
+    padding-left: 20px;
+  }
+}
+@media (prefers-reduced-motion:reduce) { .favorite-card { transition:none; } }
