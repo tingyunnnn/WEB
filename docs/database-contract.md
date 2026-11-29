@@ -8,7 +8,7 @@
 
 - MySQL 8.4 LTS；本次實測 8.4.9。PHP 8.4；本次實測 8.4.28，使用 PDO/pdo_mysql。
 - 正式本機資料庫預設 `tidebites`，各組員各自安裝，**不共用遠端伺服器或個人密碼**。
-- 結構及十道原始餐點的唯一初始化來源：`database/tidebites.sql`。
+- 結構及二十道正式餐點的唯一初始化來源：`database/tidebites.sql`。
 - 設定與初始化：見 [database-setup.md](database-setup.md)。CLI 的 `Install` 拒絕接管既有資料庫、同名帳號及設定檔。
 - 共用入口：`require_once .../config/database.php`，呼叫 `tidebites_pdo(): PDO`；同一 PHP 請求重用一個連線。
 - `tidebites_connect(array $config): PDO` 提供明確設定的同一連線實作，主要供工具及隔離測試使用。
@@ -107,7 +107,7 @@ erDiagram
 | 9 | desserts | Mango Snow Ice | 109.00 | 9 | mango-snow-ice.jpg |
 | 10 | desserts | Peanut Tang Yuan | 79.00 | 10 | peanut-rice-dumplings.jpg |
 
-10 道餐點、7 meals／3 desserts，仍缺 C 提供的 10 道正式餐點才能滿足教授至少 20 道的要求。
+20 道餐點、13 meals／7 desserts（第 11–20 道於 Phase II 加入），已滿足教授至少 20 道的要求。
 名稱、完整描述、alt、價格、圖片及排序直接取自 HTML，未改寫。每道目前只有一張餐點圖，符合每道至少一張的資料結構需求。
 
 原 JS 的 id 是字串，`tidebites_demo_cart_v1` 的儲存格式為 `{ "1": 2 }`。
@@ -178,7 +178,7 @@ A 維護 SQL、共用 PDO 與資料結構；B 維護顧客端查詢與訂單寫�
 - [ ] B 確認金額維持整元、10% 折扣的取整規則、後端總額驗證與鎖定策略。
 - [ ] B 確認 id 字串轉換、舊購物車遷移、`is_active`、分類與排序。
 - [ ] A/B 確認實體刪除餐點與歷史明細 SET NULL、UTC 時間、最小帳號權限。
-- [ ] C 提供剩餘 10 道正式餐點、圖片、描述及資料權利確認；不要為湊數製造內容。
+- [x] 第 11–20 道餐點、圖片及描述已加入 SQL 與 `database/seed-fixture.php`（資料權利確認仍待 C 確認）。
 
 ### 可直接轉交 B 的摘要
 
