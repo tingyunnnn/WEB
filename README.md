@@ -12,7 +12,8 @@ TideBites is an ocean-themed campus dining website for students, featuring comfo
 - ALL / MEALS / DESSERTS filters and up to six dishes per page.
 - Dish details, quantity selection, subtotals, and enlarged photos.
 - A browser-local cart with quantity controls, removal, customer name, phone, notes, and campus pickup location.
-- Order review, then **Place Order** submits to `api/orders/place.php`. The server re-checks prices, recalculates totals, saves the order, and returns an order number shown on the completion screen.
+- Optional free Member System (`api/members/*`, `js/member.js`, `css/member.css`): ocean-themed Guest / Member entry modal on Menu entry (suppressed for the browser session once Guest is chosen, never shown to signed-in members), email + password registration/login/logout, Member Center (profile, personal order history & order details, reserved B-3 Rewards preview), and checkout contact autofill without overwriting member profiles.
+- Order review, then **Place Order** submits to `api/orders/place.php`. The server re-checks prices, recalculates totals, associates logged-in member sessions server-side, saves the order, and returns an order number shown on the completion screen.
 - Expandable FAQs, responsive navigation, and mobile menu.
 - Sea-life animations and silent click bubbles (no opening screen, background music, or sound effects).
 
@@ -20,7 +21,7 @@ TideBites is an ocean-themed campus dining website for students, featuring comfo
 
 - Sign-in with session, CSRF protection, and login throttling.
 - Food Management: list, search, filter by category and status, add, edit (including image upload), activate / deactivate, and delete.
-- Orders: searchable, paginated order list and order detail pages (view only).
+- Orders: searchable, paginated order list and order detail pages (view only), clearly distinguishing **Member Order** vs **Guest Order** alongside historical discount indicators.
 
 ## Requirements
 
@@ -62,14 +63,14 @@ Run these from the project root in PowerShell. Passwords are typed into hidden p
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Migrate
    ```
 
-   After `Migrate` reports `result: PASS`, grant least-privilege permissions on the new B-1 tables to your existing app account (replace `tidebites` / `tidebites_app` if you customized them):
+   After `Migrate` reports `result: PASS`, grant least-privilege permissions on the new B-1 / B-2 tables to your existing app account (replace `tidebites` / `tidebites_app` if you customized them):
 
    ```powershell
-   mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost';"
+   mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.members TO 'tidebites_app'@'localhost';"
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Check
    ```
 
-   `Migrate` is safe to repeat and preserves existing food items, admin accounts, and historical orders. Do **not** run `-Action Install` or `SOURCE database/tidebites.sql` to upgrade an existing database; fresh `-Action Install` automatically creates all B-1 tables, seed data, and grants.
+   `Migrate` is safe to repeat and preserves existing food items, admin accounts, and historical orders. Do **not** run `-Action Install` or `SOURCE database/tidebites.sql` to upgrade an existing database; fresh `-Action Install` automatically creates all B-1 / B-2 tables, seed data, and grants.
 
 See `docs/database-setup.md` for details, troubleshooting, and macOS / Linux notes.
 
@@ -93,15 +94,16 @@ Always start the server with `router.php`; it blocks internal folders (`config/`
 ## Structure
 
 - `index.html`: customer page content, dialogs, and resource links.
-- `css/style.css`, `css/ordering.css`: layout, responsive rules, animations, and ordering dialog styles (drinks and utensils).
-- `js/script.js`: menu loading, filters, pagination, dialogs, cart (drink variants and utensils), three-step checkout, order submission, FAQ, and sea-life effects.
+- `css/style.css`, `css/ordering.css`, `css/member.css`: layout, responsive rules, animations, ordering dialog styles (drinks and utensils), and scoped ocean-themed member modal / Member Center styles.
+- `js/script.js`, `js/member.js`: menu loading, filters, pagination, dialogs, cart (drink variants and utensils), three-step checkout, order submission, member authentication, Member Center, FAQ, and sea-life effects.
 - `api/foods/list.php`: public menu API (GET, JSON).
-- `api/orders/place.php`: public order API (POST, JSON).
+- `api/orders/place.php`: public order API (POST, JSON; attaches verified member session when logged in).
 - `api/orders/options.php`: pickup locations, bookable pickup times, drink options, and utensil options for the cart (GET, JSON).
-- `config/order-options.php`, `config/ordering.php`: shared pickup rules, phone validation, drink/utensil pricing validation, and transactional order placement.
+- `api/members/`: member session, register, login, logout, profile, order history, and order detail endpoints (JSON, isolated `TIDEBITES_MEMBER` session, CSRF, rate limiting).
+- `config/order-options.php`, `config/ordering.php`, `config/member-auth.php`: shared pickup rules, phone validation, drink/utensil pricing validation, member auth/session/CSRF/rate-limit helpers, and transactional order placement.
 - `admin/`: Control Deck pages, shared includes, and admin CSS / JS.
 - `config/database.php`: shared PDO connection; reads the external local config.
-- `database/`: SQL schema and seed (`tidebites.sql`), B-1 incremental migration/seed (`b1.sql`, `b1-seed.sql`, `b1-migration.php`), and install / check / migrate / admin / test tools.
+- `database/`: SQL schema and seed (`tidebites.sql`), B-1/B-2 incremental migrations (`b1.sql`, `b1-seed.sql`, `b1-migration.php`, `b2.sql`, `b2-migration.php`), and install / check / migrate / admin / test tools.
 - `uploads/foods/`: images uploaded from the admin (ignored by Git).
 - `assets/`: food photos, decorative images, and icons.
 - `docs/`: database contract, setup, admin system, and test records.

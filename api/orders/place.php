@@ -6,6 +6,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/config/order-options.php';
 require_once dirname(__DIR__, 2) . '/config/ordering.php';
+require_once dirname(__DIR__, 2) . '/config/member-auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -80,6 +81,13 @@ if ($pickupTimeUtc === null) {
 $pdo = null;
 try {
     $pdo = tidebites_pdo();
+    // Server-side member identity only; never trust any client-supplied member_id.
+    $member = member_optional_current($pdo);
+    if ($member !== null) {
+        member_require_csrf($data);
+    }
+    $memberId = $member !== null ? $member['id'] : null;
+
     $pdo->beginTransaction();
     $quote=tb_quote($pdo,$data);
     $orderItems=$quote['items']; $subtotal=$quote['subtotal']; $discountAmount=0; $totalAmount=$subtotal;
@@ -87,11 +95,12 @@ try {
     // Insert order.
     $stmtOrder = $pdo->prepare(
         'INSERT INTO orders
-             (customer_name, phone, delivery_location, notes, pickup_time,
+             (member_id, customer_name, phone, delivery_location, notes, pickup_time,
               subtotal, discount_amount, total_amount, drink_upgrade_amount, utensil_amount, discount_type, pricing_version)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $stmtOrder->execute([
+        $memberId,
         $customerName,
         $phone,
         $deliveryLocation,
@@ -136,7 +145,8 @@ try {
         'drink_upgrade_amount' => $quote['drink_upgrade_amount'],
         'utensil_amount' => $quote['utensil_amount'],
         'discount_amount' => $discountAmount,
-        'total_amount' => $totalAmount
+        'total_amount' => $totalAmount,
+        'order_type' => $memberId !== null ? 'member' : 'guest'
     ], JSON_UNESCAPED_UNICODE);
 } catch (TbOrderError $e) {
     if($pdo && $pdo->inTransaction()) $pdo->rollBack();

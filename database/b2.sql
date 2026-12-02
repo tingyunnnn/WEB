@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS members (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(32) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_member_email (email),
+    CONSTRAINT chk_member_name CHECK (CHAR_LENGTH(TRIM(name)) > 0),
+    CONSTRAINT chk_member_email CHECK (CHAR_LENGTH(TRIM(email)) > 0),
+    CONSTRAINT chk_member_phone CHECK (CHAR_LENGTH(TRIM(phone)) > 0),
+    CONSTRAINT chk_member_hash CHECK (CHAR_LENGTH(password_hash) >= 60)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

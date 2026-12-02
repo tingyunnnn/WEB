@@ -43,8 +43,25 @@ CREATE TABLE IF NOT EXISTS admins (
     CONSTRAINT chk_admin_hash CHECK (CHAR_LENGTH(password_hash) >= 60)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 -- statement
+CREATE TABLE IF NOT EXISTS members (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(32) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_member_email (email),
+    CONSTRAINT chk_member_name CHECK (CHAR_LENGTH(TRIM(name)) > 0),
+    CONSTRAINT chk_member_email CHECK (CHAR_LENGTH(TRIM(email)) > 0),
+    CONSTRAINT chk_member_phone CHECK (CHAR_LENGTH(TRIM(phone)) > 0),
+    CONSTRAINT chk_member_hash CHECK (CHAR_LENGTH(password_hash) >= 60)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- statement
 CREATE TABLE IF NOT EXISTS orders (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    member_id INT UNSIGNED NULL,
     customer_name VARCHAR(100) NULL,
     phone VARCHAR(32) NULL,
     delivery_location VARCHAR(255) NOT NULL,
@@ -59,8 +76,10 @@ CREATE TABLE IF NOT EXISTS orders (
     total_amount DECIMAL(10,2) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    KEY idx_orders_member (member_id, created_at, id),
     KEY idx_orders_created (created_at, id),
     KEY idx_orders_pickup (pickup_time),
+    CONSTRAINT fk_orders_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL,
     CONSTRAINT chk_order_location CHECK (CHAR_LENGTH(TRIM(delivery_location)) > 0),
     CONSTRAINT chk_order_subtotal CHECK (subtotal >= 0),
     CONSTRAINT chk_order_discount CHECK (discount_amount >= 0 AND discount_amount <= subtotal),

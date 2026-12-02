@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/ordering.css">
+  <link rel="stylesheet" href="css/member.css">
 </head>
 
 <body class="w3-light-grey w3-content" style="max-width:1600px">
@@ -292,6 +293,14 @@
 
   </main>
 
+  <!-- Floating Member Entry (B-2; compatible with A's future Header/Sidebar/Rewards triggers) -->
+  <div class="tb-member-dock">
+    <button type="button" id="member-entry" class="tb-member-pill" data-member-action="choice" aria-label="Member Login or Create Account">
+      <span class="tb-member-pill-avatar" aria-hidden="true"><i class="fa fa-user"></i></span>
+      <span class="tb-member-pill-text">Member Login</span>
+    </button>
+  </div>
+
   <!-- Floating Shopping Cart -->
   <button type="button" id="open-cart" class="floating-cart"
           aria-label="View shopping cart">
@@ -365,6 +374,10 @@
         </section>
         <section id="checkout-step-3" hidden>
           <h3>Customer Information</h3>
+        <div id="checkout-member-banner" class="tb-checkout-member-banner" hidden>
+          <p id="checkout-member-banner-text"></p>
+          <button type="button" id="checkout-member-signin" data-member-action="login" data-member-from="checkout" hidden>Member Login</button>
+        </div>
         <label class="tb-field" for="customer-name">Customer Name
           <input type="text" id="customer-name" maxlength="100" placeholder="Your full name" required>
         </label>
@@ -417,6 +430,7 @@
       <p class="tb-muted">Order <strong id="complete-order-id"></strong></p>
       <h3>Your Selections</h3>
       <div id="complete-details"></div>
+      <button type="button" id="complete-member-orders" class="tb-secondary" data-member-action="center" data-member-tab="orders" hidden><i class="fa fa-list-alt" aria-hidden="true"></i> View in Member Center</button>
       <button type="button" data-close-dialog="complete-dialog" class="tb-primary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Continue Shopping</button>
     </div>
   </dialog>
@@ -428,6 +442,252 @@
     <img id="lightbox-image" alt="Enlarged food photo">
   </dialog>
 
+  <!-- B-2 Member Entry Choice Modal -->
+  <dialog id="member-choice-dialog" class="tb-dialog tb-member-dialog" aria-labelledby="member-choice-title">
+    <button type="button" class="tb-close" data-close-member-dialog="member-choice-dialog" aria-label="Close">&times;</button>
+    <div class="tb-member-hero">
+      <div class="tb-member-bubbles" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="tb-member-hero-row">
+        <div class="tb-member-hero-art">
+          <img src="assets/images/dolphin.png" alt="" width="58" height="58">
+        </div>
+        <div class="tb-member-hero-copy">
+          <p class="tb-member-eyebrow"><i class="fa fa-anchor" aria-hidden="true"></i> Welcome Aboard</p>
+          <h2 id="member-choice-title">Ride the TideBites Wave!</h2>
+          <p class="tb-member-hero-sub">Sign in to auto-fill checkout &amp; track your orders, or dive straight into the menu as a guest.</p>
+        </div>
+      </div>
+      <svg class="tb-member-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="var(--tb-cream, #fffaf2)" d="M0,36 C180,82 360,-4 540,40 C720,84 900,-4 1080,40 C1260,84 1360,24 1440,38 L1440,80 L0,80 Z"/>
+      </svg>
+    </div>
+    <div class="tb-member-body">
+      <div class="tb-choice-grid">
+        <button type="button" id="choice-member-login" class="tb-choice-card is-primary" data-member-action="login">
+          <span class="tb-choice-icon" aria-hidden="true"><i class="fa fa-sign-in"></i></span>
+          <span class="tb-choice-copy">
+            <span class="tb-choice-title">Member Login</span>
+            <span class="tb-choice-desc">Sign in with your email and password</span>
+          </span>
+          <i class="fa fa-chevron-right tb-choice-arrow" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="choice-member-register" class="tb-choice-card is-coral" data-member-action="register">
+          <span class="tb-choice-icon" aria-hidden="true"><i class="fa fa-user-plus"></i></span>
+          <span class="tb-choice-copy">
+            <span class="tb-choice-title">Create an Account</span>
+            <span class="tb-choice-desc">Free signup &middot; Save contact details &amp; view order history</span>
+          </span>
+          <i class="fa fa-chevron-right tb-choice-arrow" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="choice-continue-guest" class="tb-choice-card is-guest" data-member-action="guest">
+          <span class="tb-choice-icon" aria-hidden="true"><i class="fa fa-compass"></i></span>
+          <span class="tb-choice-copy">
+            <span class="tb-choice-title">Continue as Guest</span>
+            <span class="tb-choice-desc">Browse &amp; order right away — no account required</span>
+          </span>
+          <i class="fa fa-chevron-right tb-choice-arrow" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="tb-choice-note">Free to join and always optional. You can sign in anytime from the top-right Member button.</p>
+      <img src="assets/images/coral7.png" alt="" class="tb-member-coral-decor">
+    </div>
+  </dialog>
+
+  <!-- B-2 Member Login & Registration Modal -->
+  <dialog id="member-auth-dialog" class="tb-dialog tb-member-dialog" aria-labelledby="member-auth-title">
+    <button type="button" class="tb-close" data-close-member-dialog="member-auth-dialog" aria-label="Close">&times;</button>
+    <div class="tb-member-hero">
+      <div class="tb-member-bubbles" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="tb-member-hero-row">
+        <div class="tb-member-hero-art">
+          <img src="assets/images/dolphin.png" alt="" width="58" height="58">
+        </div>
+        <div class="tb-member-hero-copy">
+          <p class="tb-member-eyebrow"><i class="fa fa-life-ring" aria-hidden="true"></i> TideBites Membership</p>
+          <h2 id="member-auth-title">Welcome Back!</h2>
+          <p id="member-auth-subtitle" class="tb-member-hero-sub">Sign in with your email and password to open your Member Center.</p>
+        </div>
+      </div>
+      <svg class="tb-member-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="var(--tb-cream, #fffaf2)" d="M0,36 C180,82 360,-4 540,40 C720,84 900,-4 1080,40 C1260,84 1360,24 1440,38 L1440,80 L0,80 Z"/>
+      </svg>
+    </div>
+    <div class="tb-member-body">
+      <div class="tb-member-tabs" role="tablist" aria-label="Member account mode">
+        <button type="button" role="tab" class="tb-member-tab is-active" data-auth-tab="login" aria-selected="true">Member Login</button>
+        <button type="button" role="tab" class="tb-member-tab" data-auth-tab="register" aria-selected="false">Create Account</button>
+      </div>
+
+      <div id="member-auth-alert" class="tb-member-alert" role="alert" hidden></div>
+
+      <form id="member-login-form" class="tb-member-form" novalidate>
+        <div class="tb-member-field">
+          <label for="member-login-email">Email Address</label>
+          <input type="email" id="member-login-email" name="email" maxlength="254" autocomplete="email" placeholder="alex@gmail.com" required>
+          <span class="tb-member-field-error" data-field-error="email" hidden></span>
+        </div>
+        <div class="tb-member-field">
+          <label for="member-login-password">Password</label>
+          <div class="tb-member-input-wrap">
+            <input type="password" id="member-login-password" name="password" maxlength="72" autocomplete="current-password" placeholder="Enter your password" required>
+            <button type="button" class="tb-password-toggle" data-toggle-password="member-login-password" aria-label="Show password">
+              <i class="fa fa-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="tb-member-field-error" data-field-error="password" hidden></span>
+        </div>
+        <button type="submit" id="member-login-submit" class="tb-member-submit">Sign In</button>
+        <div class="tb-member-form-footer">
+          <span>New here? <button type="button" class="tb-member-link-btn" data-switch-auth="register">Create a free account</button></span>
+          <button type="button" class="tb-member-link-btn" data-member-action="guest">Continue as Guest</button>
+        </div>
+      </form>
+
+      <form id="member-register-form" class="tb-member-form" novalidate hidden>
+        <div class="tb-member-field">
+          <label for="member-reg-name">Full Name</label>
+          <input type="text" id="member-reg-name" name="name" maxlength="100" autocomplete="name" placeholder="Your full name" required>
+          <span class="tb-member-field-error" data-field-error="name" hidden></span>
+        </div>
+        <div class="tb-member-field">
+          <label for="member-reg-email">Email Address</label>
+          <input type="email" id="member-reg-email" name="email" maxlength="254" autocomplete="email" placeholder="you@gmail.com" required>
+          <span class="tb-member-field-error" data-field-error="email" hidden></span>
+        </div>
+        <div class="tb-member-field">
+          <label for="member-reg-phone">Phone Number</label>
+          <input type="tel" id="member-reg-phone" name="phone" maxlength="32" autocomplete="tel" placeholder="e.g. 0912-345-678" required>
+          <span class="tb-member-hint">8–15 digits (spaces, hyphens, parentheses, or leading + allowed).</span>
+          <span class="tb-member-field-error" data-field-error="phone" hidden></span>
+        </div>
+        <div class="tb-member-field">
+          <label for="member-reg-password">Password</label>
+          <div class="tb-member-input-wrap">
+            <input type="password" id="member-reg-password" name="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create a password (8–72 chars)" required>
+            <button type="button" class="tb-password-toggle" data-toggle-password="member-reg-password" aria-label="Show password">
+              <i class="fa fa-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="tb-member-field-error" data-field-error="password" hidden></span>
+        </div>
+        <div class="tb-member-field">
+          <label for="member-reg-confirm">Confirm Password</label>
+          <div class="tb-member-input-wrap">
+            <input type="password" id="member-reg-confirm" name="confirm_password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" required>
+            <button type="button" class="tb-password-toggle" data-toggle-password="member-reg-confirm" aria-label="Show password">
+              <i class="fa fa-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="tb-member-field-error" data-field-error="confirm_password" hidden></span>
+        </div>
+        <button type="submit" id="member-register-submit" class="tb-member-submit">Create Free Account</button>
+        <div class="tb-member-form-footer">
+          <span>Already a member? <button type="button" class="tb-member-link-btn" data-switch-auth="login">Sign in</button></span>
+          <button type="button" class="tb-member-link-btn" data-member-action="guest">Continue as Guest</button>
+        </div>
+      </form>
+      <img src="assets/images/coral1.png" alt="" class="tb-member-coral-decor">
+    </div>
+  </dialog>
+
+  <!-- B-2 Ocean-Themed Member Center Modal -->
+  <dialog id="member-center-dialog" class="tb-dialog tb-member-dialog tb-member-center-dialog" aria-labelledby="member-center-greeting">
+    <button type="button" class="tb-close" data-close-member-dialog="member-center-dialog" aria-label="Close">&times;</button>
+    <div class="tb-member-hero tb-member-hero-center">
+      <div class="tb-member-bubbles" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="tb-member-hero-row">
+        <div class="tb-member-hero-art">
+          <img src="assets/images/icon.png" alt="" width="58" height="58">
+        </div>
+        <div class="tb-member-hero-copy">
+          <p class="tb-member-eyebrow"><i class="fa fa-star" aria-hidden="true"></i> TideBites Member Center</p>
+          <h2 id="member-center-greeting">Ahoy, Member!</h2>
+          <p class="tb-member-hero-sub">Manage your account overview, browse your past orders, and preview upcoming rewards.</p>
+        </div>
+      </div>
+      <div class="tb-center-top-actions">
+        <div class="tb-center-nav" role="tablist" aria-label="Member Center sections">
+          <button type="button" role="tab" class="tb-center-nav-btn is-active" data-center-tab="profile" aria-selected="true"><i class="fa fa-id-badge" aria-hidden="true"></i> Profile &amp; Rewards</button>
+          <button type="button" role="tab" class="tb-center-nav-btn" data-center-tab="orders" aria-selected="false"><i class="fa fa-shopping-bag" aria-hidden="true"></i> My Orders</button>
+        </div>
+        <button type="button" id="member-logout-btn" class="tb-center-logout-btn" data-member-action="logout"><i class="fa fa-sign-out" aria-hidden="true"></i> Log Out</button>
+      </div>
+      <svg class="tb-member-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="var(--tb-cream, #fffaf2)" d="M0,36 C180,82 360,-4 540,40 C720,84 900,-4 1080,40 C1260,84 1360,24 1440,38 L1440,80 L0,80 Z"/>
+      </svg>
+    </div>
+    <div class="tb-member-body">
+      <div id="member-center-alert" class="tb-member-alert" role="alert" hidden></div>
+
+      <!-- Tab 1: Profile + Reserved Rewards Section -->
+      <section id="member-tab-profile" class="tb-center-stack" aria-label="Member profile and rewards">
+        <article class="tb-center-card">
+          <div class="tb-center-card-head">
+            <h3><i class="fa fa-user-circle-o" aria-hidden="true"></i> Member Profile</h3>
+            <span id="member-profile-order-count" class="tb-tide-badge">0 orders</span>
+          </div>
+          <dl class="tb-profile-grid">
+            <div class="tb-profile-item"><dt>Full Name</dt><dd id="member-profile-name">—</dd></div>
+            <div class="tb-profile-item"><dt>Email Address</dt><dd id="member-profile-email">—</dd></div>
+            <div class="tb-profile-item"><dt>Phone Number</dt><dd id="member-profile-phone">—</dd></div>
+            <div class="tb-profile-item"><dt>Member Since</dt><dd id="member-profile-since">—</dd></div>
+          </dl>
+          <p class="tb-profile-note"><i class="fa fa-info-circle" aria-hidden="true"></i> Your name and phone are automatically pre-filled during checkout. Editing them for a single order will not overwrite your saved profile.</p>
+        </article>
+
+        <!-- Reserved for B-3: My Rewards, Reward Points, Point History -->
+        <article id="member-rewards-preview" class="tb-center-card is-rewards" aria-labelledby="member-rewards-title">
+          <div class="tb-center-card-head">
+            <h3 id="member-rewards-title"><i class="fa fa-gift" aria-hidden="true"></i> TideBites Rewards</h3>
+            <span class="tb-tide-badge is-soon"><i class="fa fa-clock-o" aria-hidden="true"></i> Coming Soon</span>
+          </div>
+          <div class="tb-rewards-banner">
+            <img src="assets/images/treasure.png" alt="" width="52" height="52">
+            <p>Our ocean treasure chest is getting ready! Member rewards, points earning, and redemptions will unlock in the next phase. Orders currently use standard menu pricing.</p>
+          </div>
+          <div class="tb-rewards-grid">
+            <div class="tb-reward-slot" id="member-reward-points-slot">
+              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-star"></i></span>
+              <h4>Reward Points</h4>
+              <p class="tb-reward-slot-status">Launching Soon</p>
+              <p>Your available points balance will appear here once earning is enabled.</p>
+            </div>
+            <div class="tb-reward-slot" id="member-my-rewards-slot">
+              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-ticket"></i></span>
+              <h4>My Rewards</h4>
+              <p class="tb-reward-slot-status">Launching Soon</p>
+              <p>Redeemable member perks and special offers will be listed here.</p>
+            </div>
+            <div class="tb-reward-slot" id="member-point-history-slot">
+              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-history"></i></span>
+              <h4>Point History</h4>
+              <p class="tb-reward-slot-status">Launching Soon</p>
+              <p>A clear log of earned and redeemed points will be tracked here.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Tab 2: Personal Order History + Order Detail -->
+      <section id="member-tab-orders" hidden aria-label="Personal order history">
+        <div id="member-orders-list-view">
+          <div class="tb-center-card-head">
+            <h3><i class="fa fa-list-alt" aria-hidden="true"></i> Personal Order History</h3>
+            <span id="member-orders-count-label" class="tb-tide-badge">0 orders placed</span>
+          </div>
+          <div id="member-orders-list" class="tb-orders-list" aria-live="polite"></div>
+          <nav id="member-orders-pagination" class="tb-orders-pagination" aria-label="Order history pages" hidden></nav>
+        </div>
+
+        <div id="member-order-detail-view" hidden>
+          <button type="button" id="member-order-detail-back" class="tb-order-detail-back"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back to My Orders</button>
+          <div id="member-order-detail-content" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
   <script src="js/script.js"></script>
+  <script src="js/member.js"></script>
 </body>
 </html>

@@ -848,24 +848,77 @@ renderFavorites();
   document.getElementById('start-checkout').addEventListener('click', function () {
     if (cartQuantity() > 0 && !isPlacingOrder) setCheckoutStep(1);
   });
+  // ── Member checkout autofill & banner (B-2) ──
+  const nameField = document.getElementById('customer-name');
+  const phoneField = document.getElementById('customer-phone');
+  const memberBanner = document.getElementById('checkout-member-banner');
+  const memberBannerText = document.getElementById('checkout-member-banner-text');
+  const memberBannerBtn = document.getElementById('checkout-member-signin');
+  const contactEdited = { name: false, phone: false };
+  const lastAutofilled = { name: '', phone: '' };
+
+  function syncMemberCheckout() {
+    const api = window.TideBitesMember;
+    const session = api && typeof api.getSession === 'function' ? api.getSession() : { authenticated: false, member: null };
+    if (session.authenticated && session.member) {
+      if (memberBanner && memberBannerText) {
+        memberBannerText.textContent = 'Ordering as ' + session.member.name + ' (Member). You can edit name or phone below for this order without changing your saved profile.';
+        memberBanner.hidden = false;
+      }
+      if (memberBannerBtn) memberBannerBtn.hidden = true;
+      if (nameField && (!contactEdited.name || nameField.value.trim() === '')) {
+        nameField.value = session.member.name;
+        lastAutofilled.name = session.member.name;
+        contactEdited.name = false;
+      }
+      if (phoneField && (!contactEdited.phone || phoneField.value.trim() === '')) {
+        phoneField.value = session.member.phone;
+        lastAutofilled.phone = session.member.phone;
+        contactEdited.phone = false;
+      }
+    } else {
+      if (memberBanner && memberBannerText) {
+        memberBannerText.textContent = 'Ordering as Guest. Sign in anytime to auto-fill contact info and save orders to your history.';
+        memberBanner.hidden = false;
+      }
+      if (memberBannerBtn) memberBannerBtn.hidden = false;
+      if (nameField && lastAutofilled.name && nameField.value === lastAutofilled.name) {
+        nameField.value = '';
+      }
+      if (phoneField && lastAutofilled.phone && phoneField.value === lastAutofilled.phone) {
+        phoneField.value = '';
+      }
+      lastAutofilled.name = '';
+      lastAutofilled.phone = '';
+      contactEdited.name = false;
+      contactEdited.phone = false;
+    }
+  }
+  if (nameField) {
+    nameField.addEventListener('input', function () { contactEdited.name = true; });
+  }
+  window.addEventListener('tidebites:member-changed', syncMemberCheckout);
+
   document.getElementById('checkout-next').addEventListener('click', function () {
     if (checkoutStep < 1 || checkoutStep >= 3 || isPlacingOrder) return;
     setCheckoutStep(checkoutStep + 1);
-    if (checkoutStep === 3) loadOrderOptions();
+    if (checkoutStep === 3) {
+      loadOrderOptions();
+      syncMemberCheckout();
+    }
   });
   document.getElementById('checkout-back').addEventListener('click', function () {
     if (checkoutStep > 0 && !isPlacingOrder) setCheckoutStep(checkoutStep - 1);
   });
 
   // ── Phone validation (same rule as api/orders/place.php) ──
-  const phoneField = document.getElementById('customer-phone');
   function phoneError(value) {
     if (!/^\+?[0-9 ()-]+$/.test(value)) return 'Use digits, spaces, hyphens, parentheses and an optional leading +.';
     const digits = value.replace(/\D/g, '').length;
     if (digits < 8 || digits > 15) return 'Enter a phone number with 8–15 digits.';
     return '';
   }
-  phoneField.addEventListener('input', function () { phoneField.setCustomValidity(''); });
+  phoneField.addEventListener('input', function () { contactEdited.phone = true; phoneField.setCustomValidity(''); });
 
   // ── Review Order: validate fields and build summary ──
   document.getElementById('review-order').addEventListener('click', function () {
@@ -937,20 +990,30 @@ renderFavorites();
     
     try {
       const items = reviewedItems;
+      const payloadBody = JSON.stringify({
+        customer_name: document.getElementById('customer-name').value.trim(),
+        phone: document.getElementById('customer-phone').value.trim(),
+        delivery_location: document.getElementById('pickup-location').value,
+        notes: document.getElementById('cart-note').value.trim(),
+        pickup_time: pickupTimeSelect.value,
+        utensils: reviewedUtensils,
+        items: items
+      });
+      function buildOrderHeaders() {
+        const headers = { 'Content-Type': 'application/json' };
+        if (window.TideBitesMember && window.TideBitesMember.isAuthenticated()) {
+          const csrf = window.TideBitesMember.getCsrfToken();
+          if (csrf) headers['X-CSRF-Token'] = csrf;
+        }
+        return headers;
+      }
       let res;
       try {
         res = await fetch('api/orders/place.php', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customer_name: document.getElementById('customer-name').value.trim(),
-            phone: document.getElementById('customer-phone').value.trim(),
-            delivery_location: document.getElementById('pickup-location').value,
-            notes: document.getElementById('cart-note').value.trim(),
-            pickup_time: pickupTimeSelect.value,
-            utensils: reviewedUtensils,
-            items: items
-          })
+          credentials: 'same-origin',
+          headers: buildOrderHeaders(),
+          body: payloadBody
         });
       } catch (networkError) {
         // fetch() only rejects when the request never reached the server.
@@ -961,6 +1024,25 @@ renderFavorites();
       // The server may answer with a non-JSON page (e.g. a PHP fatal error).
       let data = null;
       try { data = await res.json(); } catch (parseError) { data = null; }
+
+      // Retry once if the member CSRF token rotated in another tab.
+      if (res.status === 403 && data && data.code === 'CSRF_INVALID' && window.TideBitesMember) {
+        await window.TideBitesMember.reloadSession();
+        if (window.TideBitesMember.isAuthenticated()) {
+          try {
+            res = await fetch('api/orders/place.php', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: buildOrderHeaders(),
+              body: payloadBody
+            });
+            try { data = await res.json(); } catch (parseError) { data = null; }
+          } catch (networkError) {
+            alert('Network error. Please check your connection and try again.');
+            return;
+          }
+        }
+      }
 
       if (!res.ok) {
         if (res.status === 409 && data && data.code === 'PRICE_CHANGED' && Array.isArray(data.price_changes)) {
@@ -1008,7 +1090,12 @@ renderFavorites();
       pickupTimeSelect.value = '';
       document.getElementById('customer-name').value = '';
       document.getElementById('customer-phone').value = '';
-          renderCart();
+      contactEdited.name = false;
+      contactEdited.phone = false;
+      lastAutofilled.name = '';
+      lastAutofilled.phone = '';
+      renderCart();
+      window.dispatchEvent(new CustomEvent('tidebites:order-placed', { detail: { orderId: data.order_id, orderType: data.order_type || 'guest' } }));
 
       // Show order ID in complete dialog.
       const orderIdEl = document.getElementById('complete-order-id');
