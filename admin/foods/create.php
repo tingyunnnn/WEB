@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newImage = null;
         try {
             $pdo = tidebites_pdo();
-            $newImage = admin_upload(isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null, true);
+            $newImage = admin_upload(isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null, $values['category'] !== 'drinks');
             admin_save_food($pdo, null, $values, $newImage);
             unset($_SESSION['create_tokens'][$formToken]);
             admin_flash('Food item added. Your menu is up to date.');

@@ -55,11 +55,21 @@ Run these from the project root in PowerShell. Passwords are typed into hidden p
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action CreateAdmin
    ```
 
-4. **Existing databases only — add new columns** (for example `orders.pickup_time`). Installs made before this column existed must run this once; it asks for the MySQL root password and is safe to repeat:
+4. **Existing databases only — run incremental migration and grant new table permissions** (required when upgrading from an earlier schema, including B-1 drinks, drink options, and utensils). Stop the local PHP server, back up the existing database outside the repository first, then run:
 
    ```powershell
+   mysqldump --host=127.0.0.1 --port=3306 --user=root --password --single-transaction --routines --triggers --events --no-tablespaces --result-file="..\tidebites-backup.sql" tidebites
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Migrate
    ```
+
+   After `Migrate` reports `result: PASS`, grant least-privilege permissions on the new B-1 tables to your existing app account (replace `tidebites` / `tidebites_app` if you customized them):
+
+   ```powershell
+   mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost';"
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Check
+   ```
+
+   `Migrate` is safe to repeat and preserves existing food items, admin accounts, and historical orders. Do **not** run `-Action Install` or `SOURCE database/tidebites.sql` to upgrade an existing database; fresh `-Action Install` automatically creates all B-1 tables, seed data, and grants.
 
 See `docs/database-setup.md` for details, troubleshooting, and macOS / Linux notes.
 
@@ -83,15 +93,15 @@ Always start the server with `router.php`; it blocks internal folders (`config/`
 ## Structure
 
 - `index.html`: customer page content, dialogs, and resource links.
-- `css/style.css`: layout, responsive rules, and animations.
-- `js/script.js`: menu loading, filters, pagination, dialogs, cart, student discount, order submission, FAQ, and sea-life effects.
+- `css/style.css`, `css/ordering.css`: layout, responsive rules, animations, and ordering dialog styles (drinks and utensils).
+- `js/script.js`: menu loading, filters, pagination, dialogs, cart (drink variants and utensils), three-step checkout, order submission, FAQ, and sea-life effects.
 - `api/foods/list.php`: public menu API (GET, JSON).
 - `api/orders/place.php`: public order API (POST, JSON).
-- `api/orders/options.php`: pickup locations and bookable pickup times for the cart (GET, JSON).
-- `config/order-options.php`: shared pickup locations, delivery hours, pickup-time rule, and phone rule used by both order APIs.
+- `api/orders/options.php`: pickup locations, bookable pickup times, drink options, and utensil options for the cart (GET, JSON).
+- `config/order-options.php`, `config/ordering.php`: shared pickup rules, phone validation, drink/utensil pricing validation, and transactional order placement.
 - `admin/`: Control Deck pages, shared includes, and admin CSS / JS.
 - `config/database.php`: shared PDO connection; reads the external local config.
-- `database/`: SQL schema and seed (`tidebites.sql`), install / check / admin / test tools.
+- `database/`: SQL schema and seed (`tidebites.sql`), B-1 incremental migration/seed (`b1.sql`, `b1-seed.sql`, `b1-migration.php`), and install / check / migrate / admin / test tools.
 - `uploads/foods/`: images uploaded from the admin (ignored by Git).
 - `assets/`: food photos, decorative images, and icons.
 - `docs/`: database contract, setup, admin system, and test records.
@@ -99,9 +109,10 @@ Always start the server with `router.php`; it blocks internal folders (`config/`
 
 ## Ordering rules
 
-- Prices are whole NT dollars. The 10% Student Discount is optional: the customer ticks "I'll show my student ID at pickup" in the cart. Unticked orders pay the full price. When it is ticked, the cart, order summary, and confirmation remind the customer to bring the orderer's student ID, and the admin order detail tells staff to check it at pickup.
-- Subtotal is the sum of unit price × quantity. With the student discount, the discount is 10% of the subtotal rounded to the nearest NT dollar (halves round up); without it, the discount is 0. Total is subtotal minus discount. The API takes `student_discount: true` and returns `student_discount` in its response. No new database column is used: an order has the student discount when `discount_amount > 0`.
-- The cart shows these amounts as a preview; the server recalculates them from current database prices. If a price changed since the page loaded, the order is rejected and the page reloads with the new prices. Inactive or deleted items cannot be ordered.
+- Prices are whole NT dollars. Meals include a drink selection (`drink_options` managed in MySQL; default free Black Tea when available, paid upgrade to Fresh Milk Tea +NT$20, or `No Drink` with no price reduction). Desserts and standalone Drinks do not include an attached drink. Same meal with different drinks is stored as separate cart lines; per-food total quantity is capped at 99.
+- Optional utensils (`Chopsticks`, `Spoon`, `Straw`, NT$5 each, 0–10 per item, default 0) are adjusted in **Your Cart** and shown as read-only summaries/totals in checkout and order confirmation.
+- New orders no longer apply a student discount (`discount_amount = 0`, `discount_type = 'none'`, `pricing_version = 2`); legacy `student_discount` API parameters are rejected. Historical orders retain their original recorded amounts and legacy discount labels.
+- The cart shows amounts as a preview; the server re-checks food, drink upgrade, and utensil availability and prices inside a transaction. If prices or options changed since the page loaded, the order is rejected (`409` / `422`) and the page reloads so the customer can review again. Inactive or deleted items cannot be ordered.
 - Customer name, phone, and a pickup location are required; notes are optional (up to 500 characters). Phone numbers need 8–15 digits; spaces, hyphens, parentheses, and a leading `+` are allowed. Pickup locations (Campus Main Gate, Student Center, Library Entrance) are defined once in `config/order-options.php`.
 - A pickup time is required. Times are hourly, on the hour, within the delivery hours shown in the footer (Mon–Fri 11:00–21:00, Sat 12:00–21:00, Sun 12:00–20:00; the closing hour is included). The rule uses Asia/Taipei time on the server:
   - before 10:00: any time today;

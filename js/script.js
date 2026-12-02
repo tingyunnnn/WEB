@@ -283,7 +283,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     article.tabIndex = 0;
     article.setAttribute('role', 'button');
     article.setAttribute('aria-label', 'View dish details');
-    const categoryLabel = item.category === 'meals' ? 'Meals' : 'Desserts';
+    const categoryLabel = item.category === 'meals' ? 'Meals' : (item.category === 'drinks' ? 'Drinks' : 'Desserts');
     article.innerHTML =
       '<img src="' + escHtml(item.image_path) + '" alt="' + escHtml(item.image_alt) + '" class="menu-dish-image" style="width:100%">' +
       '<div class="w3-container w3-white">' +
@@ -311,51 +311,76 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     }];
   }));
 
+  let ordering;
+  try {
+    const orderingResponse = await fetch('api/orders/options.php');
+    if (!orderingResponse.ok) throw new Error('Order options unavailable');
+    ordering = await orderingResponse.json();
+    if (!Array.isArray(ordering.drink_options) || !Array.isArray(ordering.utensils)) throw new Error('Invalid order options');
+  } catch (error) {
+    showMenuUnavailable();
+    return; // Keep the saved cart untouched until valid server options are available.
+  }
+  const drinks = new Map(ordering.drink_options.map(d => [String(d.id), d]));
+  let utensilCart = {};
+  const drinkSelect = document.getElementById('dish-drink');
+  function drinkPrice(id) { return drinks.get(String(id))?.upgrade_price || 0; }
+  function lineKey(id, drink) {
+    const key = id + ':' + (drink || 'none');
+    const base = byId.get(String(id));
+    if (base && !byId.has(key)) byId.set(key, {...base, foodId: Number(id), drinkId: drink ? Number(drink) : null,
+      basePrice: base.price, price: base.price + drinkPrice(drink),
+      name: base.name + (base.category === 'meals' ? ' + ' + (drinks.get(String(drink))?.name || (drink ? 'Unavailable drink' : 'No Drink')) : '')});
+    return key;
+  }
+  function utensilTotal() { return ordering.utensils.reduce((sum,u)=>sum+(utensilCart[u.code]||0)*u.price,0); }
+  function utensilPayload() { return ordering.utensils.filter(u=>utensilCart[u.code]>0).map(u=>({code:u.code,quantity:utensilCart[u.code],expected_price:u.price})); }
+  function appendUtensils(target, rows) { rows.forEach(u=> { const line=document.createElement('p'); line.textContent=u.name+' × '+u.quantity+' — '+money(u.unit_price*u.quantity); target.appendChild(line); }); }
   let category = 'all';
   let currentPage = 1;
   let selectedDishId = null;
   let cart = {};
   let removedFromCart = false;
   let reviewedItems = [];
-  let reviewedStudentDiscount = false;
+  let reviewedUtensils = [];
   let isPlacingOrder = false;
   let checkoutStep = 0;
 
-  // Load saved cart; drop items that are no longer active in the DB.
+  // Preserve old cart quantities; never silently add a paid drink on migration.
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-      Object.entries(saved).forEach(function ([id, qty]) {
-        if (byId.has(id) && Number.isInteger(qty) && qty > 0 && qty <= 99) {
-          cart[id] = qty;
-        } else if (Number.isInteger(qty) && qty > 0) {
-          removedFromCart = true; // item was removed or deactivated
-        }
+    if (saved.version === 2 && Array.isArray(saved.lines)) {
+      saved.lines.forEach(l=> {
+        if (!byId.has(String(l.foodId)) || !Number.isInteger(l.quantity) || l.quantity<1 || l.quantity>99) { removedFromCart=true; return; }
+        const key=lineKey(l.foodId,l.drinkId), item=byId.get(key);
+        cart[key]=Math.min(99,(cart[key]||0)+l.quantity);
+        if (l.price!==item.price || (l.basePrice!==undefined && l.basePrice!==item.basePrice) || (l.upgradePrice!==undefined && l.upgradePrice!==drinkPrice(item.drinkId)) || (l.drinkId && !drinks.has(String(l.drinkId)))) removedFromCart=true;
       });
+      if ((saved.utensils||[]).some(u=>u.quantity>0 && !ordering.utensils.some(v=>v.code===u.code))) removedFromCart=true;
+      ordering.utensils.forEach(u=> { const old=(saved.utensils||[]).find(v=>v.code===u.code); if(old && Number.isInteger(old.quantity)&&old.quantity>=0&&old.quantity<=u.max_quantity) { utensilCart[u.code]=old.quantity; if(old.expected_price!==u.price) removedFromCart=true; } });
+    } else if (saved && typeof saved==='object' && !Array.isArray(saved)) {
+      Object.entries(saved).forEach(([id,qty])=> { if(byId.has(id)&&Number.isInteger(qty)&&qty>0&&qty<=99) { cart[lineKey(id,null)]=qty; removedFromCart=true; } });
     }
-  } catch (error) { cart = {}; }
+  } catch(error) { cart={}; }
 
   const money = function (n) { return 'NT$' + n.toLocaleString('en-US'); };
   const clampQty = function (v) { return Math.min(99, Math.max(1, Number.parseInt(v, 10) || 1)); };
   const cartSubtotal = function () {
     return Object.entries(cart).reduce(function (sum, pair) { return sum + byId.get(pair[0]).price * pair[1]; }, 0);
   };
-  // Student discount: 10 % only when the customer promises to show a student ID at pickup.
-  const studentDiscountBox = document.getElementById('student-discount');
-  function wantsStudentDiscount() { return !!(studentDiscountBox && studentDiscountBox.checked); }
   function setReminder(id, show) {
     const el = document.getElementById(id);
     if (el) el.hidden = !show;
   }
   function cartAmounts() {
-    const subtotal = cartSubtotal();
-    const discount = wantsStudentDiscount() ? Math.round(subtotal * 0.1) : 0;
+    const subtotal = cartSubtotal() + utensilTotal();
+    const discount = 0;
     return { subtotal: subtotal, discount: discount, total: subtotal - discount };
   }
   const cartQuantity = function () { return Object.values(cart).reduce(function (s, q) { return s + q; }, 0); };
 
   function saveCart() {
-    try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch (e) { }
+    try { localStorage.setItem(storageKey, JSON.stringify({version:2,lines:Object.entries(cart).map(([key,quantity])=>({foodId:byId.get(key).foodId,drinkId:byId.get(key).drinkId,quantity,price:byId.get(key).price,basePrice:byId.get(key).basePrice,upgradePrice:drinkPrice(byId.get(key).drinkId)})),utensils:utensilPayload()})); } catch (e) { }
     const count = cartQuantity();
     cartBadge.textContent = count;
     cartBadge.hidden = count === 0;
@@ -474,19 +499,22 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     if (!dish) return;
     const qty = clampQty(quantityInput.value);
     quantityInput.value = qty;
-    document.getElementById('dish-subtotal').textContent = money(dish.price * qty);
+    document.getElementById('dish-subtotal').textContent = money((dish.price + (dish.category==='meals' ? drinkPrice(drinkSelect.value) : 0)) * qty);
   }
   function openDish(id) {
     const dish = byId.get(id);
     if (!dish) {
       notify('This dish is no longer available.');
       return;}
-    selectedDishId = id;
+    selectedDishId = String(id);
+    drinkSelect.replaceChildren(...ordering.drink_options.map(d=>new Option(d.name+' — '+(d.upgrade_price ? '+'+money(d.upgrade_price) : 'Included'),String(d.id))),new Option('No Drink — No price adjustment',''));
+    drinkSelect.value=String(ordering.drink_options.find(d=>d.is_default && d.upgrade_price===0)?.id || '');
+    document.getElementById('dish-drink-field').hidden=dish.category!=='meals';
     const photo = document.getElementById('dish-dialog-image');
     photo.src = dish.image; photo.alt = dish.alt;
     document.getElementById('dish-dialog-title').textContent = dish.name;
     document.getElementById('dish-dialog-meta').textContent =
-      (dish.category === 'meals' ? 'Meals' : 'Desserts') + ' · ' + money(dish.price);
+      (dish.category === 'meals' ? 'Meals' : (dish.category === 'drinks' ? 'Drinks' : 'Desserts')) + ' · ' + money(dish.price);
     document.getElementById('dish-dialog-desc').textContent = dish.description;
     quantityInput.value = 1;
     updateDishSubtotal();
@@ -673,12 +701,16 @@ renderFavorites();
   document.getElementById('dish-plus').addEventListener('click', function () {
     quantityInput.value = Math.min(99, clampQty(quantityInput.value) + 1); updateDishSubtotal();
   });
+  drinkSelect.addEventListener('change', updateDishSubtotal);
   quantityInput.addEventListener('change', updateDishSubtotal);
   quantityInput.addEventListener('input', function () { if (quantityInput.value !== '') updateDishSubtotal(); });
   document.getElementById('add-to-cart').addEventListener('click', function () {
     if (!selectedDishId) return;
     const qty = clampQty(quantityInput.value);
-    cart[selectedDishId] = Math.min(99, (cart[selectedDishId] || 0) + qty);
+    const key=lineKey(selectedDishId,byId.get(selectedDishId).category==='meals'?drinkSelect.value:null);
+    const total=Object.entries(cart).reduce((n,[k,q])=>n+(byId.get(k).foodId===Number(selectedDishId)?q:0),0);
+    if(total+qty>99) { notify('Maximum 99 of each food per order.'); return; }
+    cart[key] = (cart[key] || 0) + qty;
     saveCart(); closeDialog(dishDialog); notify('Added to cart!');
   });
 
@@ -689,6 +721,8 @@ renderFavorites();
     document.getElementById('cart-title').textContent = step === 0 ? 'Your Cart' : 'Checkout';
     document.getElementById('checkout-progress').hidden = step === 0;
     document.getElementById('cart-items').hidden = step > 1;
+    document.getElementById('utensil-section').hidden = step !== 0;
+    document.getElementById('utensil-summary').hidden = step !== 1 || utensilPayload().length === 0;
     document.getElementById('cart-actions').hidden = step !== 0;
     document.getElementById('cart-checkout').hidden = step === 0;
     for (let i = 1; i <= 3; i++) document.getElementById('checkout-step-' + i).hidden = step !== i;
@@ -739,17 +773,69 @@ renderFavorites();
       addControl('Remove', function () { delete cart[id]; saveCart(); renderCart(); }, 'Remove ' + item.name);
       info.append(name, price, controls); row.append(img, info); container.appendChild(row);
     });
+    const toolArea = document.getElementById('utensil-controls');
+    if (!toolArea.childElementCount) {
+      ordering.utensils.forEach(function (utensil) {
+        const row = document.createElement('div');
+        row.className = 'utensil-row';
+        row.dataset.code = utensil.code;
+        const details = document.createElement('div');
+        details.className = 'utensil-description';
+        const name = document.createElement('strong');
+        name.textContent = utensil.name;
+        const price = document.createElement('small');
+        price.textContent = money(utensil.price) + ' each';
+        details.append(name, price);
+        const controls = document.createElement('div');
+        controls.className = 'tb-cart-controls utensil-stepper';
+        function button(label, delta) {
+          const control = document.createElement('button');
+          control.type = 'button';
+          control.textContent = label;
+          control.setAttribute('aria-label', (delta < 0 ? 'Decrease ' : 'Increase ') + utensil.name);
+          control.dataset.delta = delta;
+          control.addEventListener('click', function () {
+            if (checkoutStep !== 0) return;
+            const quantity = (utensilCart[utensil.code] || 0) + delta;
+            if (quantity < 0 || quantity > Math.min(10, utensil.max_quantity)) return;
+            utensilCart[utensil.code] = quantity;
+            saveCart();
+            renderCart();
+          });
+          return control;
+        }
+        const quantity = document.createElement('output');
+        quantity.setAttribute('aria-label', utensil.name + ' quantity');
+        controls.append(button('−', -1), quantity, button('+', 1));
+        row.append(details, controls);
+        toolArea.appendChild(row);
+      });
+    }
+    toolArea.querySelectorAll('.utensil-row').forEach(function (row) {
+      const quantity = utensilCart[row.dataset.code] || 0;
+      const utensil = ordering.utensils.find(u => u.code === row.dataset.code);
+      row.querySelector('output').textContent = quantity;
+      row.querySelector('[data-delta="-1"]').disabled = quantity === 0;
+      row.querySelector('[data-delta="1"]').disabled = quantity >= Math.min(10, utensil.max_quantity);
+    });
+    const selectedUtensils = utensilPayload();
+    const summary = document.getElementById('utensil-summary-items');
+    summary.replaceChildren();
+    appendUtensils(summary, selectedUtensils.map(u => ({
+      ...u, name: ordering.utensils.find(v => v.code === u.code).name, unit_price: u.expected_price
+    })));
+    document.getElementById('utensil-summary').hidden = checkoutStep !== 1 || selectedUtensils.length === 0;
+    document.getElementById('utensil-subtotal').textContent = money(utensilTotal());
+    document.getElementById('cart-utensil-total').textContent = money(utensilTotal());
     const amounts = cartAmounts();
     document.getElementById('cart-preview-total').textContent = money(amounts.subtotal);
-    document.getElementById('cart-subtotal').textContent = money(amounts.subtotal);
-    document.getElementById('cart-discount').textContent = (amounts.discount ? '-' : '') + money(amounts.discount);
+    document.getElementById('cart-subtotal').textContent = money(cartSubtotal());
+
     document.getElementById('cart-total').textContent = money(amounts.total);
-    setReminder('student-id-reminder', wantsStudentDiscount());
-    setReminder('student-name-reminder', wantsStudentDiscount());
-    document.getElementById('customer-name').placeholder = wantsStudentDiscount() ? 'Full name as shown on student ID' : 'Your full name';
   }
-  if (studentDiscountBox) studentDiscountBox.addEventListener('change', renderCart);
   function changeCartQty(id, delta) {
+    const total=Object.entries(cart).reduce((n,[k,q])=>n+(byId.get(k).foodId===byId.get(id).foodId?q:0),0);
+    if(delta>0 && total>=99) return;
     const newQty = cart[id] + delta;
     if (newQty <= 0) delete cart[id]; else cart[id] = Math.min(99, newQty);
     saveCart(); renderCart();
@@ -808,7 +894,10 @@ renderFavorites();
     if (!phoneInput.checkValidity()) { phoneInput.reportValidity(); phoneInput.focus(); return; }
 
     reviewedItems = Object.entries(cart).map(function ([id, qty]) {
-    return { id: parseInt(id, 10), quantity: qty, expected_price: byId.get(id).price};});
+    const item=byId.get(id);
+    return { id:item.foodId, quantity:qty, expected_price:item.basePrice, drink_id:item.drinkId, expected_drink_upgrade_price:drinkPrice(item.drinkId)};});
+    if(reviewedItems.some(i=>i.drink_id && !drinks.has(String(i.drink_id)))) { alert('Remove the unavailable drink combination and choose your meal again.'); return; }
+    reviewedUtensils=utensilPayload();
 
     const summary = document.getElementById('review-details');
     summary.replaceChildren();
@@ -823,9 +912,6 @@ renderFavorites();
       ['Customer Name', nameInput.value.trim()],
       ['Phone', phoneInput.value.trim()],
       ['Subtotal', money(amounts.subtotal)],
-      wantsStudentDiscount()
-        ? ['Student Discount (10%)', '-' + money(amounts.discount)]
-        : ['Student Discount', 'Not applied'],
       ['Total', money(amounts.total)],
       ['Campus Pickup Location', pickup.value],
       ['Pickup Time', pickupTimeLabel(pickupTimeSelect.value)],
@@ -836,8 +922,7 @@ renderFavorites();
       row.append(strong, document.createTextNode(value));
       summary.appendChild(row);
     });
-    reviewedStudentDiscount = wantsStudentDiscount();
-    setReminder('review-student-reminder', reviewedStudentDiscount);
+    appendUtensils(summary, reviewedUtensils.map(u=>({...u,name:ordering.utensils.find(v=>v.code===u.code).name,unit_price:u.expected_price})));
     closeDialog(cartDialog); openDialog(reviewDialog);
   });
 
@@ -863,7 +948,7 @@ renderFavorites();
             delivery_location: document.getElementById('pickup-location').value,
             notes: document.getElementById('cart-note').value.trim(),
             pickup_time: pickupTimeSelect.value,
-            student_discount: reviewedStudentDiscount,
+            utensils: reviewedUtensils,
             items: items
           })
         });
@@ -903,6 +988,7 @@ renderFavorites();
             closeDialog(reviewDialog); renderCart(); setCheckoutStep(3); openDialog(cartDialog);
             return;
         }
+        if(data && ['ORDER_OPTIONS_CHANGED','DRINK_UNAVAILABLE'].includes(data.code)) { alert(data.error); saveCart(); window.location.reload(); return; }
         alert((data && data.error) || 'The server could not process your order (HTTP ' + res.status + '). Please try again later.');
         return;
       }
@@ -915,14 +1001,14 @@ renderFavorites();
 
       // Clear state as soon as the order is confirmed, before rendering the summary.
       cart = {};
+      utensilCart = {};
       saveCart();
       document.getElementById('cart-note').value = '';
       document.getElementById('pickup-location').value = '';
       pickupTimeSelect.value = '';
       document.getElementById('customer-name').value = '';
       document.getElementById('customer-phone').value = '';
-      if (studentDiscountBox) studentDiscountBox.checked = false;
-      renderCart();
+          renderCart();
 
       // Show order ID in complete dialog.
       const orderIdEl = document.getElementById('complete-order-id');
@@ -935,7 +1021,7 @@ renderFavorites();
       // Display actual ordered items returned by PHP.
       data.items.forEach(function (item) {
           const line = document.createElement('p');
-          line.textContent = item.name + ' × ' + item.quantity + ' — ' + money(item.unit_price * item.quantity);
+          line.textContent = item.name + (item.drink_choice ? ' + ' + (item.drink_name || 'No Drink') : '') + ' × ' + item.quantity + ' — ' + money((item.unit_price + item.drink_upgrade_unit_price) * item.quantity);
           completeDetails.appendChild(line);});
 
       // Display actual order information returned by PHP.
@@ -943,9 +1029,6 @@ renderFavorites();
           ['Customer Name', data.customer_name],
           ['Phone', data.phone],
           ['Subtotal', money(data.subtotal)],
-          data.student_discount === true
-            ? ['Student Discount (10%)', '-' + money(data.discount_amount)]
-            : ['Student Discount', 'Not applied'],
           ['Total', money(data.total_amount)],
           ['Campus Pickup Location', data.delivery_location],
           ['Pickup Time', pickupTimeLabel(data.pickup_time)],
@@ -964,7 +1047,7 @@ renderFavorites();
 
           completeDetails.appendChild(row);
       });
-      setReminder('complete-student-reminder', data.student_discount === true);
+      appendUtensils(completeDetails, data.utensils || []);
 
       closeDialog(reviewDialog);
       openDialog(completeDialog);
@@ -979,7 +1062,7 @@ renderFavorites();
   // Notify user if saved cart items were removed (deactivated by admin).
   if (removedFromCart) {
     setTimeout(function () {
-      notify('Some items in your saved cart are no longer available and have been removed.');
+      alert('Please review your saved cart: prices or availability may have changed. Older meals use No Drink; remove and add a meal to choose another drink.');
     }, 1200);
   }
 

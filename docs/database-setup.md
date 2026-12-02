@@ -103,6 +103,26 @@ SQL 沒有 DROP、TRUNCATE、DELETE 或 UPDATE：表以 IF NOT EXISTS 建立；�
 若全部餐點都被刻意刪除，重跑 bootstrap 會重新填入二十道種子餐點；請不要把 bootstrap 當作日常同步或內容更新工具。
 IF NOT EXISTS **不會**修復或升級不相容的既有表。不要向用途不明的資料庫直接 SOURCE；schema 變更先備份並另做遷移。
 
+## 既有資料庫增量升級（B-1：飲料、餐具與訂單快照）
+
+已安裝舊版資料庫的組員，請勿使用 `-Action Install` 或直接 `SOURCE database/tidebites.sql` 覆蓋既有庫；請先停止本機 PHP 伺服器，將備份存於專案根目錄外，再依序執行：
+
+```powershell
+mysqldump --host=127.0.0.1 --port=3306 --user=root --password --single-transaction --routines --triggers --events --no-tablespaces --result-file="..\tidebites-before-b1.sql" tidebites
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Migrate -Database tidebites
+```
+
+確認輸出 `result: PASS` 後，為既有應用帳號（範例 `tidebites_app@localhost`，請依實際外部設定帳號調整）補上新增資料表的最小權限，再執行連線檢查：
+
+```powershell
+mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost';"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Check
+```
+
+- `Migrate` 會逐項檢查並新增 `drinks` 分類約束、`drink_options`、`utensils`、`order_utensils`、`ordering_seeds` 及 `orders`／`order_items` 對應欄位，可安全重跑。
+- 首次升級會寫入初始飲料（Black Tea NT$25／附餐免費、Fresh Milk Tea NT$45／附餐 +NT$20）與三種餐具（Chopsticks／Spoon／Straw 各 NT$5、上限 10），並透過 `ordering_seeds` 避免重跑重複寫入或覆寫管理員後續修改。
+- 原有餐點、管理員帳號與歷史訂單金額快照皆完整保留（舊單標記為版本 1，不回算金額或補加飲料）。全新環境直接使用 `-Action Install` 即可一次完成建表、種子資料與最小權限。
+
 ## 隔離測試（不動正式餐點）
 
 ```powershell

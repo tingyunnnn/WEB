@@ -86,6 +86,8 @@ try {
         } elseif ($action === 'reset-menu') {
             $pdo->exec('DELETE FROM food_items');
             $root = tb_admin_connection($input);
+            // Explicit reset of isolated test data; production migration never clears markers.
+            $root->exec("DELETE FROM `$database`.ordering_seeds WHERE code IN ('b1-black-tea','b1-milk-tea')");
             tb_import($root, $database);
             $result = ['result' => 'PASS'];
         } elseif ($action === 'teardown') {

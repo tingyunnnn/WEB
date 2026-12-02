@@ -30,6 +30,7 @@ try {
 
     // Cast types so JSON output is well-typed for JS.
     foreach ($items as &$item) {
+        $item['includes_drink'] = $item['category'] === 'meals';
         $item['id']         = (int)   $item['id'];
         $item['price']      = (float) $item['price'];
         $item['sort_order'] = (int)   $item['sort_order'];

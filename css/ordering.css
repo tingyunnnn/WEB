@@ -1,0 +1,53 @@
+#dish-drink-field { display:block; margin:1rem 0; }
+#dish-drink-field[hidden] { display:none; }
+#dish-drink { display:block; width:100%; padding:.7rem; max-width:100%; }
+#cart-dialog .tb-cart-row > div { min-width:0; overflow-wrap:anywhere; }
+#cart-dialog .tb-cart-controls { flex-wrap:wrap; }
+
+#utensil-section {
+  padding:12px 14px;
+  margin:14px 0;
+  border:1px solid #b8d9e5;
+  border-radius:12px;
+  background:#f0fafc;
+}
+#utensil-section[hidden], #utensil-summary[hidden] { display:none; }
+#utensil-section h3, #utensil-summary h3 {
+  margin:0 0 5px;
+  font-size:16px;
+  line-height:1.4;
+  font-weight:700;
+}
+#utensil-section .utensil-hint, #utensil-summary .utensil-hint {
+  margin:0 0 8px;
+  font-size:12px;
+  line-height:1.5;
+  color:#456976;
+}
+#utensil-controls .utensil-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  padding:8px 0;
+  border-bottom:1px solid #d7e8ed;
+}
+#utensil-controls .utensil-row:last-child { border-bottom:0; }
+#utensil-controls .utensil-description { min-width:0; }
+#utensil-controls .utensil-description strong { display:block; font-size:14px; line-height:1.4; }
+#utensil-controls .utensil-description small { display:block; font-size:12px; line-height:1.4; color:#456976; }
+#utensil-section .utensil-stepper { flex-wrap:nowrap; gap:6px; }
+#utensil-section .utensil-stepper button { display:inline-flex; align-items:center; justify-content:center; min-width:36px; min-height:36px; padding:5px 10px; line-height:1.2; }
+#utensil-section .utensil-stepper button:last-child { margin-left:0; color:inherit; }
+#utensil-section .utensil-stepper button:disabled { opacity:.4; cursor:not-allowed; }
+#utensil-section .utensil-stepper output { min-width:2ch; text-align:center; font-size:14px; font-variant-numeric:tabular-nums; }
+#utensil-section .utensil-total { display:flex; justify-content:space-between; gap:12px; margin:8px 0 0; padding-top:8px; border-top:1px solid #b8d9e5; font-size:14px; line-height:1.5; }
+#utensil-summary {
+  margin:14px 0 4px;
+  padding:12px 14px;
+  border:1px solid #b8d9e5;
+  border-radius:12px;
+  background:#f0fafc;
+}
+#utensil-summary-items p { margin:4px 0; font-size:14px; line-height:1.5; }
+#utensil-summary .utensil-hint { margin:7px 0 0; }

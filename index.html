@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/ordering.css">
 </head>
 
 <body class="w3-light-grey w3-content" style="max-width:1600px">
@@ -72,6 +73,7 @@
             <h2 class="nav-title">Our Menu</h2>
             <div class="w3-section w3-bottombar w3-padding-16 filter-bar">
                 <p>Filter:</p>
+                <button type="button" class="w3-button w3-white filter-button" data-category="drinks">Drinks</button>
                 <button type="button" class="w3-button w3-black filter-button" data-category="all">ALL</button>
                 <button type="button" class="w3-button w3-white filter-button" data-category="meals">
                     <img src="assets/icons/lunch.png" alt="Food">MEALS
@@ -310,6 +312,7 @@
       <h2 id="dish-dialog-title"></h2>
       <p id="dish-dialog-meta" class="tb-muted"></p>
       <p id="dish-dialog-desc"></p>
+      <label id="dish-drink-field">Meal drink<select id="dish-drink"></select></label>
       <div class="tb-stepper-row">
         <label for="dish-quantity">Quantity</label>
         <div class="tb-stepper">
@@ -329,7 +332,7 @@
       <h2 id="cart-title">Your Cart</h2>
       <div id="checkout-progress" class="checkout-progress" aria-label="Checkout progress" hidden>
           <div class="checkout-step" data-step="1"><span class="step-circle">1</span><span class="step-label">Confirm Items</span></div>
-          <div class="checkout-step" data-step="2"><span class="step-circle">2</span><span class="step-label">Price &amp; Discount</span></div>
+          <div class="checkout-step" data-step="2"><span class="step-circle">2</span><span class="step-label">Order Total</span></div>
           <div class="checkout-step" data-step="3"><span class="step-circle">3</span><span class="step-label">Your Information</span></div>
       </div>
       <section id="checkout-step-1" hidden>
@@ -337,6 +340,17 @@
         <p class="tb-muted">Please make sure your selections are correct.</p>
       </section>
       <div id="cart-items" aria-live="polite"></div>
+      <section id="utensil-section" aria-labelledby="utensil-title">
+        <h3 id="utensil-title">Optional Utensils</h3>
+        <p class="utensil-hint">Skip unnecessary utensils and help protect our oceans. No straw needed for our drinks.</p>
+        <div id="utensil-controls"></div>
+        <p class="utensil-total"><span>Utensils subtotal</span><strong id="utensil-subtotal" aria-live="polite">NT$0</strong></p>
+      </section>
+      <section id="utensil-summary" aria-labelledby="utensil-summary-title" hidden>
+        <h3 id="utensil-summary-title">Utensils</h3>
+        <div id="utensil-summary-items"></div>
+        <p class="utensil-hint">To change utensils, return to Your Cart.</p>
+      </section>
       <div id="cart-actions">
         <div class="tb-total-line"><strong>Subtotal</strong><strong id="cart-preview-total">NT$0</strong></div>
         <button type="button" id="start-checkout" class="tb-primary" disabled>Checkout <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
@@ -344,22 +358,16 @@
       </div>
       <div id="cart-checkout" hidden>
         <section id="checkout-step-2" hidden>
-          <h3>Price &amp; Discount</h3>
-        <label class="tb-check" for="student-discount">
-          <input type="checkbox" id="student-discount">
-          <span>I'll show my student ID at pickup for 10% off</span>
-        </label>
-        <p id="student-id-reminder" class="tb-reminder" hidden>Remember to bring the orderer's student ID when you pick up your order.</p>
-        <div class="tb-total-line"><span>Subtotal</span><span id="cart-subtotal">NT$0</span></div>
-        <div class="tb-total-line"><span>Student Discount (10%)</span><span id="cart-discount">NT$0</span></div>
+          <h3>Order Total</h3>
+        <div class="tb-total-line"><span>Food &amp; drinks</span><span id="cart-subtotal">NT$0</span></div>
+        <div class="tb-total-line"><span>Utensils</span><span id="cart-utensil-total">NT$0</span></div>
         <div class="tb-total-line"><strong>Total</strong><strong id="cart-total">NT$0</strong></div>
         </section>
         <section id="checkout-step-3" hidden>
           <h3>Customer Information</h3>
         <label class="tb-field" for="customer-name">Customer Name
-          <input type="text" id="customer-name" maxlength="100" placeholder="Your full name" required aria-describedby="student-name-reminder">
+          <input type="text" id="customer-name" maxlength="100" placeholder="Your full name" required>
         </label>
-        <p id="student-name-reminder" class="tb-reminder" hidden><i class="fa fa-info-circle" aria-hidden="true"></i> The customer name must match the name on the student ID of the person picking up the order.</p>
         <label class="tb-field" for="customer-phone">Phone Number
           <input type="tel" id="customer-phone" maxlength="32" placeholder="e.g. 0912-345-678" autocomplete="tel" required aria-describedby="customer-phone-hint">
         </label>
@@ -393,7 +401,6 @@
       <h2 id="review-title">Order Summary</h2>
       <p id="checkout-notice" class="tb-muted">Please review your order carefully. Once confirmed, your order will be submitted to our kitchen.</p>
       <div id="review-details"></div>
-      <p id="review-student-reminder" class="tb-reminder" hidden>Remember to bring the orderer's student ID when you pick up your order. Without it, the 10% student discount cannot be honored.</p>
       <button type="button" id="place-order" class="tb-primary" aria-describedby="checkout-notice"><i class="fa fa-check" aria-hidden="true"></i> <span>Place Order</span></button>
       <button type="button" id="back-to-cart" class="tb-secondary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Information</button>
     </div>
@@ -410,7 +417,6 @@
       <p class="tb-muted">Order <strong id="complete-order-id"></strong></p>
       <h3>Your Selections</h3>
       <div id="complete-details"></div>
-      <p id="complete-student-reminder" class="tb-reminder" hidden>Remember to bring the orderer's student ID when you pick up your order.</p>
       <button type="button" data-close-dialog="complete-dialog" class="tb-primary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Continue Shopping</button>
     </div>
   </dialog>

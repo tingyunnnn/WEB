@@ -73,10 +73,10 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $check('connection_charset', $pdo->query('SELECT @@character_set_connection')->fetchColumn() === 'utf8mb4');
         $check('utc_session', $pdo->query('SELECT @@session.time_zone')->fetchColumn() === '+00:00');
         $tables = $root->query("SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.tables WHERE table_schema='$database' ORDER BY TABLE_NAME")->fetchAll();
-        $check('four_expected_tables', array_column($tables, 'TABLE_NAME') === ['admins', 'food_items', 'order_items', 'orders']);
-        $check('innodb_and_utf8mb4', count(array_filter($tables, static fn($t) => $t['ENGINE'] === 'InnoDB' && $t['TABLE_COLLATION'] === 'utf8mb4_0900_ai_ci')) === 4);
-        $check('primary_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='$database' AND constraint_type='PRIMARY KEY'")->fetchColumn() === 4);
-        $check('foreign_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='$database'")->fetchColumn() === 2);
+        $check('eight_expected_tables', array_column($tables, 'TABLE_NAME') === ['admins', 'drink_options', 'food_items', 'order_items', 'order_utensils', 'ordering_seeds', 'orders', 'utensils']);
+        $check('innodb_and_utf8mb4', count(array_filter($tables, static fn($t) => $t['ENGINE'] === 'InnoDB' && $t['TABLE_COLLATION'] === 'utf8mb4_0900_ai_ci')) === 8);
+        $check('primary_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='$database' AND constraint_type='PRIMARY KEY'")->fetchColumn() === 8);
+        $check('foreign_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='$database'")->fetchColumn() === 5);
         $columns = 'id, name, description, price, category, image_path, image_alt, sort_order';
         $menu = $pdo->query("SELECT $columns FROM food_items ORDER BY sort_order, id")->fetchAll();
         $expected = tb_original_menu();
@@ -88,7 +88,7 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $report['categories'] = array_count_values(array_column($menu, 'category'));
         $check('image_files_exist', count(array_filter($menu, static fn($row) => is_file(dirname(__DIR__) . '/' . $row['image_path']))) === count($menu));
         $category = $pdo->prepare('SELECT id FROM food_items WHERE is_active=1 AND category=? ORDER BY sort_order,id');
-        foreach (['meals', 'desserts'] as $value) {
+        foreach (['meals', 'desserts', 'drinks'] as $value) {
             $category->execute([$value]);
             $check('category_order_' . $value, $category->fetchAll(PDO::FETCH_COLUMN) === array_values(array_column(array_filter($expected, static fn($row) => $row['category'] === $value), 'id')));
         }
