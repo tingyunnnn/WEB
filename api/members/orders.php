@@ -23,8 +23,9 @@ try {
 
     $stmt = $pdo->prepare(
         'SELECT o.id, o.customer_name, o.phone, o.delivery_location, o.pickup_time,
-                o.subtotal, o.discount_amount, o.discount_type, o.total_amount,
-                o.drink_upgrade_amount, o.utensil_amount, o.created_at,
+                o.eligible_subtotal, o.subtotal, o.member_discount_amount, o.points_discount_amount,
+                o.points_spent, o.points_earned, o.discount_amount, o.discount_type, o.total_amount,
+                o.drink_upgrade_amount, o.utensil_amount, o.pricing_version, o.created_at,
                 COALESCE(SUM(oi.quantity), 0) AS item_count
          FROM orders o
          LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -49,12 +50,18 @@ try {
             'pickup_time' => member_format_taipei($row['pickup_time']),
             'created_at' => member_format_taipei((string)$row['created_at']),
             'item_count' => (int)$row['item_count'],
+            'eligible_subtotal' => member_ntd_amount($row['eligible_subtotal']),
             'subtotal' => member_ntd_amount($row['subtotal']),
             'drink_upgrade_amount' => member_ntd_amount($row['drink_upgrade_amount']),
             'utensil_amount' => member_ntd_amount($row['utensil_amount']),
+            'member_discount_amount' => member_ntd_amount($row['member_discount_amount']),
+            'points_discount_amount' => member_ntd_amount($row['points_discount_amount']),
+            'points_spent' => (int)$row['points_spent'],
+            'points_earned' => (int)$row['points_earned'],
             'discount_amount' => member_ntd_amount($row['discount_amount']),
             'discount_type' => (string)$row['discount_type'],
             'total_amount' => member_ntd_amount($row['total_amount']),
+            'pricing_version' => (int)$row['pricing_version'],
         ];
     }
 

@@ -8,20 +8,20 @@ TideBites is an ocean-themed campus dining website for students, featuring comfo
 
 ### Customer site (`index.html`)
 
-- Menu loaded from the database (`api/foods/list.php`); only active items are shown, ordered by display order.
-- ALL / MEALS / DESSERTS filters and up to six dishes per page.
-- Dish details, quantity selection, subtotals, and enlarged photos.
-- A browser-local cart with quantity controls, removal, customer name, phone, notes, and campus pickup location.
-- Optional free Member System (`api/members/*`, `js/member.js`, `css/member.css`): ocean-themed Guest / Member entry modal on Menu entry (suppressed for the browser session once Guest is chosen, never shown to signed-in members), email + password registration/login/logout, Member Center (profile, personal order history & order details, reserved B-3 Rewards preview), and checkout contact autofill without overwriting member profiles.
-- Order review, then **Place Order** submits to `api/orders/place.php`. The server re-checks prices, recalculates totals, associates logged-in member sessions server-side, saves the order, and returns an order number shown on the completion screen.
+- Menu loaded from the database (`api/foods/list.php`); only active items are shown, ordered by display order, with optional limited-time campaign badges (`promo_tag`) managed in Admin Food Management.
+- ALL / MEALS / DESSERTS / DRINKS filters and up to six dishes per page.
+- Dish details, quantity selection, subtotals, campaign badges, and enlarged photos.
+- A browser-local cart with quantity controls, removal, optional utensils, customer name, phone, notes, campus pickup location, and live member discount / reward points preview.
+- Optional free Member System & Rewards (`api/members/*`, `js/member.js`, `css/member.css`): ocean-themed Guest / Member entry modal on Menu entry (suppressed for the browser session once Guest is chosen, never shown to signed-in members), email + password registration/login/logout, Member Center (profile, live Reward Points balance & ocean stamp card, My Rewards rules, Point History, personal order history & discount/points details), and checkout contact autofill without overwriting member profiles.
+- Order review (`api/orders/quote.php`), then **Place Order** submits to `api/orders/place.php` with an idempotency `request_token`. Inside a single transaction, the server re-checks prices, recalculates member discounts and points, locks the member's points account (`FOR UPDATE`) to prevent over-redemption, saves the order and ledger entries, and returns an order number shown on the completion screen.
 - Expandable FAQs, responsive navigation, and mobile menu.
 - Sea-life animations and silent click bubbles (no opening screen, background music, or sound effects).
 
 ### Admin Control Deck (`admin/`)
 
 - Sign-in with session, CSRF protection, and login throttling.
-- Food Management: list, search, filter by category and status, add, edit (including image upload), activate / deactivate, and delete.
-- Orders: searchable, paginated order list and order detail pages (view only), clearly distinguishing **Member Order** vs **Guest Order** alongside historical discount indicators.
+- Food Management: list, search, filter by category and status, add, edit (including image upload and optional limited-time campaign tag such as `Midterm Special`, `Finals Special`, `Limited Edition`), activate / deactivate, and delete.
+- Orders: searchable, paginated order list and order detail pages (view only), clearly distinguishing **Member Order** vs **Guest Order**, historical student discounts vs new **Member 10% off** / **Points redeemed**, and reward points earned.
 
 ## Requirements
 
@@ -63,14 +63,14 @@ Run these from the project root in PowerShell. Passwords are typed into hidden p
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Migrate
    ```
 
-   After `Migrate` reports `result: PASS`, grant least-privilege permissions on the new B-1 / B-2 tables to your existing app account (replace `tidebites` / `tidebites_app` if you customized them):
+   After `Migrate` reports `result: PASS`, grant least-privilege permissions on the new B-1 / B-2 / B-3 tables to your existing app account (replace `tidebites` / `tidebites_app` if you customized them):
 
    ```powershell
-   mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.members TO 'tidebites_app'@'localhost';"
+   mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.members TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT,UPDATE ON tidebites.member_points_accounts TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.member_points_ledger TO 'tidebites_app'@'localhost';"
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Check
    ```
 
-   `Migrate` is safe to repeat and preserves existing food items, admin accounts, and historical orders. Do **not** run `-Action Install` or `SOURCE database/tidebites.sql` to upgrade an existing database; fresh `-Action Install` automatically creates all B-1 / B-2 tables, seed data, and grants.
+   `Migrate` is safe to repeat and preserves existing food items, admin accounts, and historical orders. Do **not** run `-Action Install` or `SOURCE database/tidebites.sql` to upgrade an existing database; fresh `-Action Install` automatically creates all B-1 / B-2 / B-3 tables, seed data, and grants.
 
 See `docs/database-setup.md` for details, troubleshooting, and macOS / Linux notes.
 
@@ -97,13 +97,14 @@ Always start the server with `router.php`; it blocks internal folders (`config/`
 - `css/style.css`, `css/ordering.css`, `css/member.css`: layout, responsive rules, animations, ordering dialog styles (drinks and utensils), and scoped ocean-themed member modal / Member Center styles.
 - `js/script.js`, `js/member.js`: menu loading, filters, pagination, dialogs, cart (drink variants and utensils), three-step checkout, order submission, member authentication, Member Center, FAQ, and sea-life effects.
 - `api/foods/list.php`: public menu API (GET, JSON).
-- `api/orders/place.php`: public order API (POST, JSON; attaches verified member session when logged in).
-- `api/orders/options.php`: pickup locations, bookable pickup times, drink options, and utensil options for the cart (GET, JSON).
-- `api/members/`: member session, register, login, logout, profile, order history, and order detail endpoints (JSON, isolated `TIDEBITES_MEMBER` session, CSRF, rate limiting).
-- `config/order-options.php`, `config/ordering.php`, `config/member-auth.php`: shared pickup rules, phone validation, drink/utensil pricing validation, member auth/session/CSRF/rate-limit helpers, and transactional order placement.
+- `api/orders/place.php`: public order API (POST, JSON; attaches verified member session, applies B-3 member discount/points atomically, enforces `request_token` idempotency).
+- `api/orders/quote.php`: read-only server order pricing & rewards preview API (POST, JSON).
+- `api/orders/options.php`: pickup locations, bookable pickup times, drink options, utensil options, and reward rules for the cart (GET, JSON).
+- `api/members/`: member session, register, login, logout, profile, point history (`points.php`), order history, and order detail endpoints (JSON, isolated `TIDEBITES_MEMBER` session, CSRF, rate limiting).
+- `config/order-options.php`, `config/ordering.php`, `config/member-auth.php`: shared pickup rules, phone validation, drink/utensil pricing validation, member discount & points calculation engine, member auth/session/CSRF/rate-limit helpers, and transactional order placement.
 - `admin/`: Control Deck pages, shared includes, and admin CSS / JS.
 - `config/database.php`: shared PDO connection; reads the external local config.
-- `database/`: SQL schema and seed (`tidebites.sql`), B-1/B-2 incremental migrations (`b1.sql`, `b1-seed.sql`, `b1-migration.php`, `b2.sql`, `b2-migration.php`), and install / check / migrate / admin / test tools.
+- `database/`: SQL schema and seed (`tidebites.sql`), B-1/B-2/B-3 incremental migrations (`b1.sql`, `b1-seed.sql`, `b1-migration.php`, `b2.sql`, `b2-migration.php`, `b3.sql`, `b3-migration.php`), and install / check / migrate / admin / test tools.
 - `uploads/foods/`: images uploaded from the admin (ignored by Git).
 - `assets/`: food photos, decorative images, and icons.
 - `docs/`: database contract, setup, admin system, and test records.
@@ -113,7 +114,7 @@ Always start the server with `router.php`; it blocks internal folders (`config/`
 
 - Prices are whole NT dollars. Meals include a drink selection (`drink_options` managed in MySQL; default free Black Tea when available, paid upgrade to Fresh Milk Tea +NT$20, or `No Drink` with no price reduction). Desserts and standalone Drinks do not include an attached drink. Same meal with different drinks is stored as separate cart lines; per-food total quantity is capped at 99.
 - Optional utensils (`Chopsticks`, `Spoon`, `Straw`, NT$5 each, 0–10 per item, default 0) are adjusted in **Your Cart** and shown as read-only summaries/totals in checkout and order confirmation.
-- New orders no longer apply a student discount (`discount_amount = 0`, `discount_type = 'none'`, `pricing_version = 2`); legacy `student_discount` API parameters are rejected. Historical orders retain their original recorded amounts and legacy discount labels.
+- Signed-in members automatically receive **10% off** eligible food & drinks (meals, desserts, standalone drinks, and drink upgrade fees; rounded to whole NT$), earn **1 point per NT$100** spent on post-discount eligible items (floor / truncated remainder; points never expire), and may opt in to redeem **10 points for NT$30 off** once per order (combinable with the 10% member discount; requires at least 10 points before the order and post-member-discount eligible subtotal ≥ NT$30). **Utensils are excluded** from discounts, redemption, and points earning. Guests order freely without login at standard pricing. Legacy `student_discount` API parameters are rejected, while historical student orders preserve their original recorded amounts and legacy discount labels (`pricing_version = 1` vs `3`).
 - The cart shows amounts as a preview; the server re-checks food, drink upgrade, and utensil availability and prices inside a transaction. If prices or options changed since the page loaded, the order is rejected (`409` / `422`) and the page reloads so the customer can review again. Inactive or deleted items cannot be ordered.
 - Customer name, phone, and a pickup location are required; notes are optional (up to 500 characters). Phone numbers need 8–15 digits; spaces, hyphens, parentheses, and a leading `+` are allowed. Pickup locations (Campus Main Gate, Student Center, Library Entrance) are defined once in `config/order-options.php`.
 - A pickup time is required. Times are hourly, on the hour, within the delivery hours shown in the footer (Mon–Fri 11:00–21:00, Sat 12:00–21:00, Sun 12:00–20:00; the closing hour is included). The rule uses Asia/Taipei time on the server:

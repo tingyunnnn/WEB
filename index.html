@@ -318,6 +318,7 @@
       </button>
     </div>
     <div class="tb-dialog-body">
+      <p id="dish-dialog-promo" class="tb-promo-badge-wrap" hidden><span class="tb-promo-badge"></span></p>
       <h2 id="dish-dialog-title"></h2>
       <p id="dish-dialog-meta" class="tb-muted"></p>
       <p id="dish-dialog-desc"></p>
@@ -362,15 +363,42 @@
       </section>
       <div id="cart-actions">
         <div class="tb-total-line"><strong>Subtotal</strong><strong id="cart-preview-total">NT$0</strong></div>
+        <div id="cart-member-preview" class="tb-cart-member-preview" hidden>
+          <span id="cart-member-preview-text"></span>
+          <button type="button" id="cart-member-preview-signin" class="tb-member-link-btn" data-member-action="login" data-member-from="checkout" hidden>Sign in</button>
+        </div>
         <button type="button" id="start-checkout" class="tb-primary" disabled>Checkout <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
         <button type="button" data-close-dialog="cart-dialog" class="tb-secondary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Continue Shopping</button>
       </div>
       <div id="cart-checkout" hidden>
         <section id="checkout-step-2" hidden>
           <h3>Order Total</h3>
-        <div class="tb-total-line"><span>Food &amp; drinks</span><span id="cart-subtotal">NT$0</span></div>
-        <div class="tb-total-line"><span>Utensils</span><span id="cart-utensil-total">NT$0</span></div>
-        <div class="tb-total-line"><strong>Total</strong><strong id="cart-total">NT$0</strong></div>
+          <div id="checkout-rewards-box" class="tb-checkout-rewards-box" hidden>
+            <div class="tb-checkout-rewards-head">
+              <strong><i class="fa fa-star" aria-hidden="true"></i> TideBites Member Rewards</strong>
+              <span id="checkout-available-points" class="tb-tide-badge">0 pts available</span>
+            </div>
+            <label id="redeem-points-label" class="tb-redeem-option" for="redeem-points-toggle">
+              <input type="checkbox" id="redeem-points-toggle">
+              <span class="tb-redeem-copy">
+                <strong>Redeem 10 pts for NT$30 off</strong>
+                <small id="redeem-points-hint">Optional · Combinable with your 10% member discount (1× per order).</small>
+              </span>
+            </label>
+          </div>
+          <div id="checkout-guest-perk-hint" class="tb-checkout-guest-hint" hidden>
+            <p><strong>Member Perks:</strong> Enjoy 10% off eligible meals &amp; drinks and earn 1 pt per NT$100 (10 pts = NT$30 off). Ordering as a guest is always welcome!</p>
+            <button type="button" data-member-action="login" data-member-from="checkout">Member Login</button>
+          </div>
+          <div class="tb-total-line"><span>Food &amp; drinks</span><span id="cart-subtotal">NT$0</span></div>
+          <div id="cart-member-discount-row" class="tb-total-line tb-discount-line" hidden><span>Member Discount (10%)</span><span id="cart-member-discount">−NT$0</span></div>
+          <div id="cart-points-discount-row" class="tb-total-line tb-discount-line" hidden><span>Points Redeemed (10 pts)</span><span id="cart-points-discount">−NT$30</span></div>
+          <div class="tb-total-line"><span>Utensils <small class="tb-muted">(no discount / points)</small></span><span id="cart-utensil-total">NT$0</span></div>
+          <div class="tb-total-line"><strong>Total</strong><strong id="cart-total">NT$0</strong></div>
+          <div id="cart-points-earn-row" class="tb-earn-line" hidden>
+            <span><i class="fa fa-gift" aria-hidden="true"></i> Points to Earn: <strong id="cart-points-earn">+0 pts</strong></span>
+            <small>1 pt per NT$100 on eligible food &amp; drinks after discounts</small>
+          </div>
         </section>
         <section id="checkout-step-3" hidden>
           <h3>Customer Information</h3>
@@ -602,12 +630,13 @@
         <div class="tb-member-hero-copy">
           <p class="tb-member-eyebrow"><i class="fa fa-star" aria-hidden="true"></i> TideBites Member Center</p>
           <h2 id="member-center-greeting">Ahoy, Member!</h2>
-          <p class="tb-member-hero-sub">Manage your account overview, browse your past orders, and preview upcoming rewards.</p>
+          <p class="tb-member-hero-sub">Track your reward points, enjoy 10% member discounts, and browse your order history.</p>
         </div>
       </div>
       <div class="tb-center-top-actions">
         <div class="tb-center-nav" role="tablist" aria-label="Member Center sections">
           <button type="button" role="tab" class="tb-center-nav-btn is-active" data-center-tab="profile" aria-selected="true"><i class="fa fa-id-badge" aria-hidden="true"></i> Profile &amp; Rewards</button>
+          <button type="button" role="tab" class="tb-center-nav-btn" data-center-tab="points" aria-selected="false"><i class="fa fa-star" aria-hidden="true"></i> Point History</button>
           <button type="button" role="tab" class="tb-center-nav-btn" data-center-tab="orders" aria-selected="false"><i class="fa fa-shopping-bag" aria-hidden="true"></i> My Orders</button>
         </div>
         <button type="button" id="member-logout-btn" class="tb-center-logout-btn" data-member-action="logout"><i class="fa fa-sign-out" aria-hidden="true"></i> Log Out</button>
@@ -635,37 +664,64 @@
           <p class="tb-profile-note"><i class="fa fa-info-circle" aria-hidden="true"></i> Your name and phone are automatically pre-filled during checkout. Editing them for a single order will not overwrite your saved profile.</p>
         </article>
 
-        <!-- Reserved for B-3: My Rewards, Reward Points, Point History -->
+        <!-- Active B-3 TideBites Rewards: Balance, Ocean Stamp Progress & My Rewards Rules -->
         <article id="member-rewards-preview" class="tb-center-card is-rewards" aria-labelledby="member-rewards-title">
           <div class="tb-center-card-head">
             <h3 id="member-rewards-title"><i class="fa fa-gift" aria-hidden="true"></i> TideBites Rewards</h3>
-            <span class="tb-tide-badge is-soon"><i class="fa fa-clock-o" aria-hidden="true"></i> Coming Soon</span>
+            <span id="member-rewards-status-badge" class="tb-tide-badge"><i class="fa fa-star" aria-hidden="true"></i> Active Perks</span>
           </div>
-          <div class="tb-rewards-banner">
-            <img src="assets/images/treasure.png" alt="" width="52" height="52">
-            <p>Our ocean treasure chest is getting ready! Member rewards, points earning, and redemptions will unlock in the next phase. Orders currently use standard menu pricing.</p>
+          <div class="tb-points-hero">
+            <div class="tb-points-hero-left">
+              <img src="assets/images/treasure.png" alt="" width="56" height="56">
+              <div>
+                <p class="tb-points-balance-label">Available Reward Points</p>
+                <p class="tb-points-balance-value"><strong id="member-points-balance">0</strong> <span>pts</span></p>
+              </div>
+            </div>
+            <button type="button" id="member-view-point-history" class="tb-order-view-btn" data-center-tab-jump="points">Point History <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <div class="tb-points-stamp-card" aria-label="Ocean reward stamp progress">
+            <div class="tb-points-stamp-head">
+              <span><i class="fa fa-tint" aria-hidden="true"></i> Next NT$30 Reward Stamp Card</span>
+              <span id="member-points-ratio">0 / 10 pts</span>
+            </div>
+            <div id="member-points-stamps" class="tb-points-stamps" aria-hidden="true"></div>
+            <div class="tb-points-bar-track" aria-hidden="true">
+              <div id="member-points-bar-fill" class="tb-points-bar-fill" style="width:0%"></div>
+            </div>
+            <p id="member-points-progress-copy" class="tb-points-progress-copy">Collect 10 points to redeem NT$30 off an eligible order. Points never expire!</p>
           </div>
           <div class="tb-rewards-grid">
             <div class="tb-reward-slot" id="member-reward-points-slot">
-              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-star"></i></span>
-              <h4>Reward Points</h4>
-              <p class="tb-reward-slot-status">Launching Soon</p>
-              <p>Your available points balance will appear here once earning is enabled.</p>
+              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-percent"></i></span>
+              <h4>Member 10% Off</h4>
+              <p class="tb-reward-slot-status">Automatic at Checkout</p>
+              <p>Applies to all meals, desserts, standalone drinks, and drink upgrades (utensils excluded).</p>
             </div>
             <div class="tb-reward-slot" id="member-my-rewards-slot">
-              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-ticket"></i></span>
-              <h4>My Rewards</h4>
-              <p class="tb-reward-slot-status">Launching Soon</p>
-              <p>Redeemable member perks and special offers will be listed here.</p>
+              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-star"></i></span>
+              <h4>Earn 1 pt / NT$100</h4>
+              <p class="tb-reward-slot-status">Points Never Expire</p>
+              <p>Calculated on eligible food &amp; drinks after discounts (floored to whole points).</p>
             </div>
             <div class="tb-reward-slot" id="member-point-history-slot">
-              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-history"></i></span>
-              <h4>Point History</h4>
-              <p class="tb-reward-slot-status">Launching Soon</p>
-              <p>A clear log of earned and redeemed points will be tracked here.</p>
+              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-ticket"></i></span>
+              <h4>10 pts = NT$30 Off</h4>
+              <p class="tb-reward-slot-status">Combinable with 10% Off</p>
+              <p>Opt-in once per order when eligible food &amp; drinks after 10% off is at least NT$30.</p>
             </div>
           </div>
         </article>
+      </section>
+
+      <!-- Tab 2: Point History -->
+      <section id="member-tab-points" hidden aria-label="Reward point history">
+        <div class="tb-center-card-head">
+          <h3><i class="fa fa-history" aria-hidden="true"></i> Point History</h3>
+          <span id="member-points-history-badge" class="tb-tide-badge">0 pts available</span>
+        </div>
+        <div id="member-points-history-list" class="tb-points-history-list" aria-live="polite"></div>
+        <nav id="member-points-pagination" class="tb-orders-pagination" aria-label="Point history pages" hidden></nav>
       </section>
 
       <!-- Tab 2: Personal Order History + Order Detail -->

@@ -27,6 +27,11 @@ function admin_food_input(array $source): array
     $values['upgrade_price']=is_string($source['upgrade_price']??null) ? trim($source['upgrade_price']) : '0';
     if($values['category']==='drinks' && !preg_match('/\A(?:0|[1-9][0-9]{0,7})(?:\.00)?\z/',$values['upgrade_price'])) $errors['upgrade_price']='Enter a whole NT dollar amount.';
     if($values['drink_default'] && (int)$values['upgrade_price']!==0) $errors['upgrade_price']='The default drink must be included at no charge.';
+    $rawTag = $source['promo_tag'] ?? '';
+    $values['promo_tag'] = is_string($rawTag) && mb_check_encoding($rawTag, 'UTF-8') ? trim($rawTag) : '';
+    if (!is_string($rawTag) || !mb_check_encoding($rawTag, 'UTF-8') || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $values['promo_tag']) || mb_strlen($values['promo_tag'], 'UTF-8') > 50) {
+        $errors['promo_tag'] = 'Enter an optional tag of up to 50 characters.';
+    }
     return [$values, $errors];
 }
 function admin_field_error(string $field, array $errors): void

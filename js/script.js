@@ -284,9 +284,13 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     article.setAttribute('role', 'button');
     article.setAttribute('aria-label', 'View dish details');
     const categoryLabel = item.category === 'meals' ? 'Meals' : (item.category === 'drinks' ? 'Drinks' : 'Desserts');
+    const promoHtml = item.promo_tag
+      ? '<p class="tb-promo-badge-wrap"><span class="tb-promo-badge"><i class="fa fa-star" aria-hidden="true"></i> ' + escHtml(item.promo_tag) + '</span></p>'
+      : '';
     article.innerHTML =
       '<img src="' + escHtml(item.image_path) + '" alt="' + escHtml(item.image_alt) + '" class="menu-dish-image" style="width:100%">' +
       '<div class="w3-container w3-white">' +
+      promoHtml +
       '<p class="card-title">' + escHtml(item.name) + '</p>' +
       '<p class="card-meta">' + categoryLabel + ' · NT$' + Math.round(item.price) + '</p>' +
       '<p class="card-desc">' + escHtml(shortDescription(item.description)) + '</p>' +
@@ -307,7 +311,8 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     return [String(item.id), {
       id: String(item.id), name: item.name, category: item.category,
       price: item.price, description: item.description,
-      image: item.image_path, alt: item.image_alt
+      image: item.image_path, alt: item.image_alt,
+      promoTag: item.promo_tag || null
     }];
   }));
 
@@ -343,8 +348,31 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   let removedFromCart = false;
   let reviewedItems = [];
   let reviewedUtensils = [];
+  let reviewedRedeemPoints = false;
+  let pendingRequestToken = null;
   let isPlacingOrder = false;
   let checkoutStep = 0;
+  let wantsRedeemPoints = false;
+  const redeemToggle = document.getElementById('redeem-points-toggle');
+  const rewardsRules = (ordering && ordering.rewards_rules) || {
+    discount_percent: 10,
+    earn_unit_ntd: 100,
+    earn_points_per_unit: 1,
+    redeem_points_cost: 10,
+    redeem_discount_ntd: 30,
+  };
+  function generateRequestToken() {
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      return 'tb_' + Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    return 'tb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 14);
+  }
+  function currentMemberSession() {
+    const api = window.TideBitesMember;
+    return api && typeof api.getSession === 'function' ? api.getSession() : { authenticated: false, member: null };
+  }
 
   // Preserve old cart quantities; never silently add a paid drink on migration.
   try {
@@ -373,9 +401,40 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     if (el) el.hidden = !show;
   }
   function cartAmounts() {
-    const subtotal = cartSubtotal() + utensilTotal();
-    const discount = 0;
-    return { subtotal: subtotal, discount: discount, total: subtotal - discount };
+    const eligibleSubtotal = cartSubtotal();
+    const utensils = utensilTotal();
+    const subtotal = eligibleSubtotal + utensils;
+    const session = currentMemberSession();
+    const isMember = Boolean(session.authenticated && session.member);
+    const availablePoints = isMember ? Math.max(0, Number(session.member.points_balance || 0)) : 0;
+    const memberDiscount = isMember ? Math.floor((eligibleSubtotal + 5) / 10) : 0;
+    const afterMemberDiscount = eligibleSubtotal - memberDiscount;
+    const redeemCost = Number(rewardsRules.redeem_points_cost || 10);
+    const redeemValue = Number(rewardsRules.redeem_discount_ntd || 30);
+    const earnUnit = Number(rewardsRules.earn_unit_ntd || 100);
+    const canRedeem = isMember && availablePoints >= redeemCost && afterMemberDiscount >= redeemValue;
+    if (!canRedeem) wantsRedeemPoints = false;
+    const pointsSpent = (canRedeem && wantsRedeemPoints) ? redeemCost : 0;
+    const pointsDiscount = pointsSpent > 0 ? redeemValue : 0;
+    const eligiblePayable = afterMemberDiscount - pointsDiscount;
+    const pointsEarned = isMember ? Math.floor(eligiblePayable / earnUnit) : 0;
+    const discount = memberDiscount + pointsDiscount;
+    return {
+      isMember: isMember,
+      availablePoints: availablePoints,
+      eligibleSubtotal: eligibleSubtotal,
+      utensils: utensils,
+      subtotal: subtotal,
+      memberDiscount: memberDiscount,
+      afterMemberDiscount: afterMemberDiscount,
+      canRedeem: canRedeem,
+      pointsSpent: pointsSpent,
+      pointsDiscount: pointsDiscount,
+      eligiblePayable: eligiblePayable,
+      pointsEarned: pointsEarned,
+      discount: discount,
+      total: eligiblePayable + utensils,
+    };
   }
   const cartQuantity = function () { return Object.values(cart).reduce(function (s, q) { return s + q; }, 0); };
 
@@ -512,6 +571,16 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     document.getElementById('dish-drink-field').hidden=dish.category!=='meals';
     const photo = document.getElementById('dish-dialog-image');
     photo.src = dish.image; photo.alt = dish.alt;
+    const promoWrap = document.getElementById('dish-dialog-promo');
+    if (promoWrap) {
+      const badge = promoWrap.querySelector('.tb-promo-badge');
+      if (dish.promoTag && badge) {
+        badge.innerHTML = '<i class="fa fa-star" aria-hidden="true"></i> ' + escHtml(dish.promoTag);
+        promoWrap.hidden = false;
+      } else {
+        promoWrap.hidden = true;
+      }
+    }
     document.getElementById('dish-dialog-title').textContent = dish.name;
     document.getElementById('dish-dialog-meta').textContent =
       (dish.category === 'meals' ? 'Meals' : (dish.category === 'drinks' ? 'Drinks' : 'Desserts')) + ' · ' + money(dish.price);
@@ -829,9 +898,80 @@ renderFavorites();
     document.getElementById('cart-utensil-total').textContent = money(utensilTotal());
     const amounts = cartAmounts();
     document.getElementById('cart-preview-total').textContent = money(amounts.subtotal);
-    document.getElementById('cart-subtotal').textContent = money(cartSubtotal());
-
+    document.getElementById('cart-subtotal').textContent = money(amounts.eligibleSubtotal);
     document.getElementById('cart-total').textContent = money(amounts.total);
+
+    // B-3 Cart preview banner & Checkout Step 2 live rewards breakdown.
+    const cartPreview = document.getElementById('cart-member-preview');
+    const cartPreviewText = document.getElementById('cart-member-preview-text');
+    const cartPreviewSignIn = document.getElementById('cart-member-preview-signin');
+    if (cartPreview && cartPreviewText) {
+      if (entries.length === 0) {
+        cartPreview.hidden = true;
+      } else if (amounts.isMember) {
+        cartPreviewText.textContent =
+          'Member 10% off (−' + money(amounts.memberDiscount) + ') · Est. Total ' + money(amounts.total) +
+          ' · Earn +' + amounts.pointsEarned + (amounts.pointsEarned === 1 ? ' pt' : ' pts');
+        if (cartPreviewSignIn) cartPreviewSignIn.hidden = true;
+        cartPreview.hidden = false;
+      } else {
+        cartPreviewText.textContent = 'Members save 10% on food & drinks and earn reward points.';
+        if (cartPreviewSignIn) cartPreviewSignIn.hidden = false;
+        cartPreview.hidden = false;
+      }
+    }
+
+    const rewardsBox = document.getElementById('checkout-rewards-box');
+    const guestHint = document.getElementById('checkout-guest-perk-hint');
+    const availPointsEl = document.getElementById('checkout-available-points');
+    const redeemLabel = document.getElementById('redeem-points-label');
+    const redeemHint = document.getElementById('redeem-points-hint');
+    const memberDiscRow = document.getElementById('cart-member-discount-row');
+    const memberDiscVal = document.getElementById('cart-member-discount');
+    const pointsDiscRow = document.getElementById('cart-points-discount-row');
+    const pointsDiscVal = document.getElementById('cart-points-discount');
+    const earnRow = document.getElementById('cart-points-earn-row');
+    const earnVal = document.getElementById('cart-points-earn');
+
+    if (rewardsBox) rewardsBox.hidden = !amounts.isMember;
+    if (guestHint) guestHint.hidden = amounts.isMember;
+    if (availPointsEl) availPointsEl.textContent = amounts.availablePoints + (amounts.availablePoints === 1 ? ' pt available' : ' pts available');
+    if (redeemToggle) {
+      redeemToggle.disabled = !amounts.canRedeem;
+      redeemToggle.checked = Boolean(amounts.canRedeem && wantsRedeemPoints);
+    }
+    if (redeemLabel) redeemLabel.classList.toggle('is-disabled', !amounts.canRedeem);
+    if (redeemHint) {
+      if (!amounts.isMember) {
+        redeemHint.textContent = '';
+      } else if (amounts.availablePoints < 10) {
+        const need = 10 - amounts.availablePoints;
+        redeemHint.textContent = 'You need ' + need + ' more ' + (need === 1 ? 'pt' : 'pts') + ' (10 pts required) to redeem NT$30 off.';
+      } else if (amounts.afterMemberDiscount < 30) {
+        redeemHint.textContent = 'Eligible food & drinks after 10% discount must be at least NT$30 to redeem points.';
+      } else {
+        redeemHint.textContent = 'Optional · Combinable with your 10% member discount (1× per order; utensils excluded).';
+      }
+    }
+    if (memberDiscRow && memberDiscVal) {
+      memberDiscRow.hidden = !amounts.isMember;
+      memberDiscVal.textContent = '−' + money(amounts.memberDiscount);
+    }
+    if (pointsDiscRow && pointsDiscVal) {
+      pointsDiscRow.hidden = amounts.pointsDiscount <= 0;
+      pointsDiscVal.textContent = '−' + money(amounts.pointsDiscount);
+    }
+    if (earnRow && earnVal) {
+      earnRow.hidden = !amounts.isMember;
+      earnVal.textContent = '+' + amounts.pointsEarned + (amounts.pointsEarned === 1 ? ' pt' : ' pts');
+    }
+  }
+  if (redeemToggle) {
+    redeemToggle.addEventListener('change', function () {
+      wantsRedeemPoints = Boolean(redeemToggle.checked);
+      pendingRequestToken = null;
+      renderCart();
+    });
   }
   function changeCartQty(id, delta) {
     const total=Object.entries(cart).reduce((n,[k,q])=>n+(byId.get(k).foodId===byId.get(id).foodId?q:0),0);
@@ -892,7 +1032,10 @@ renderFavorites();
       lastAutofilled.phone = '';
       contactEdited.name = false;
       contactEdited.phone = false;
+      wantsRedeemPoints = false;
     }
+    pendingRequestToken = null;
+    renderCart();
   }
   if (nameField) {
     nameField.addEventListener('input', function () { contactEdited.name = true; });
@@ -920,8 +1063,8 @@ renderFavorites();
   }
   phoneField.addEventListener('input', function () { contactEdited.phone = true; phoneField.setCustomValidity(''); });
 
-  // ── Review Order: validate fields and build summary ──
-  document.getElementById('review-order').addEventListener('click', function () {
+  // ── Review Order: validate fields, fetch authoritative server quote, and build summary ──
+  document.getElementById('review-order').addEventListener('click', async function () {
     if (checkoutStep !== 3 || cartQuantity() === 0 || isPlacingOrder) return;
 
     const nameInput = document.getElementById('customer-name');
@@ -947,10 +1090,57 @@ renderFavorites();
     if (!phoneInput.checkValidity()) { phoneInput.reportValidity(); phoneInput.focus(); return; }
 
     reviewedItems = Object.entries(cart).map(function ([id, qty]) {
-    const item=byId.get(id);
-    return { id:item.foodId, quantity:qty, expected_price:item.basePrice, drink_id:item.drinkId, expected_drink_upgrade_price:drinkPrice(item.drinkId)};});
-    if(reviewedItems.some(i=>i.drink_id && !drinks.has(String(i.drink_id)))) { alert('Remove the unavailable drink combination and choose your meal again.'); return; }
-    reviewedUtensils=utensilPayload();
+      const item = byId.get(id);
+      return { id: item.foodId, quantity: qty, expected_price: item.basePrice, drink_id: item.drinkId, expected_drink_upgrade_price: drinkPrice(item.drinkId) };
+    });
+    if (reviewedItems.some(i => i.drink_id && !drinks.has(String(i.drink_id)))) {
+      alert('Remove the unavailable drink combination and choose your meal again.');
+      return;
+    }
+    reviewedUtensils = utensilPayload();
+    const localAmounts = cartAmounts();
+    reviewedRedeemPoints = Boolean(localAmounts.canRedeem && wantsRedeemPoints);
+
+    // Fetch authoritative server quote so Review reflects exact backend pricing & point eligibility.
+    let quoteData = null;
+    try {
+      const qRes = await fetch('api/orders/quote.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: reviewedItems,
+          utensils: reviewedUtensils,
+          redeem_points: reviewedRedeemPoints,
+        }),
+      });
+      const qJson = await qRes.json().catch(function () { return null; });
+      if (!qRes.ok) {
+        if (qJson && ['ORDER_OPTIONS_CHANGED', 'DRINK_UNAVAILABLE', 'ITEM_UNAVAILABLE'].includes(qJson.code)) {
+          alert(qJson.error);
+          saveCart();
+          window.location.reload();
+          return;
+        }
+        if (qJson && ['INSUFFICIENT_POINTS', 'REDEMPTION_MIN_NOT_MET', 'MEMBER_ONLY_REWARD'].includes(qJson.code)) {
+          wantsRedeemPoints = false;
+          if (window.TideBitesMember) await window.TideBitesMember.reloadSession();
+          renderCart();
+          setCheckoutStep(2);
+          alert(qJson.error);
+          return;
+        }
+        alert((qJson && qJson.error) || 'Could not verify order pricing. Please try again.');
+        return;
+      }
+      quoteData = qJson && qJson.quote ? qJson.quote : null;
+    } catch (quoteErr) {
+      alert('Network error while verifying order total. Please try again.');
+      return;
+    }
+
+    // Generate a fresh idempotency request_token for this confirmed review snapshot.
+    pendingRequestToken = generateRequestToken();
 
     const summary = document.getElementById('review-details');
     summary.replaceChildren();
@@ -959,23 +1149,41 @@ renderFavorites();
       line.textContent = byId.get(id).name + ' × ' + qty + ' — ' + money(qty * byId.get(id).price);
       summary.appendChild(line);
     });
+    appendUtensils(summary, reviewedUtensils.map(u => ({ ...u, name: ordering.utensils.find(v => v.code === u.code).name, unit_price: u.expected_price })));
     const note = document.getElementById('cart-note').value.trim();
-    const amounts = cartAmounts();
-    [
+    const q = quoteData || {
+      eligible_subtotal: localAmounts.eligibleSubtotal,
+      utensil_amount: localAmounts.utensils,
+      subtotal: localAmounts.subtotal,
+      member_discount_amount: localAmounts.memberDiscount,
+      points_discount_amount: localAmounts.pointsDiscount,
+      points_spent: localAmounts.pointsSpent,
+      points_earned: localAmounts.pointsEarned,
+      total_amount: localAmounts.total,
+    };
+    const detailRows = [
       ['Customer Name', nameInput.value.trim()],
       ['Phone', phoneInput.value.trim()],
-      ['Subtotal', money(amounts.subtotal)],
-      ['Total', money(amounts.total)],
+      ['Food & Drinks', money(q.eligible_subtotal)],
+    ];
+    if (q.member_discount_amount > 0) detailRows.push(['Member Discount (10%)', '−' + money(q.member_discount_amount)]);
+    if (q.points_discount_amount > 0) detailRows.push(['Points Redeemed (' + q.points_spent + ' pts)', '−' + money(q.points_discount_amount)]);
+    if (q.utensil_amount > 0) detailRows.push(['Utensils', money(q.utensil_amount)]);
+    detailRows.push(['Total', money(q.total_amount)]);
+    if (localAmounts.isMember || q.points_earned > 0) {
+      detailRows.push(['Points to Earn', '+' + q.points_earned + (q.points_earned === 1 ? ' pt' : ' pts')]);
+    }
+    detailRows.push(
       ['Campus Pickup Location', pickup.value],
       ['Pickup Time', pickupTimeLabel(pickupTimeSelect.value)],
       ['Notes', note || '(None)']
-    ].forEach(function ([label, value]) {
+    );
+    detailRows.forEach(function ([label, value]) {
       const row = document.createElement('p');
       const strong = document.createElement('strong'); strong.textContent = label + ': ';
       row.append(strong, document.createTextNode(value));
       summary.appendChild(row);
     });
-    appendUtensils(summary, reviewedUtensils.map(u=>({...u,name:ordering.utensils.find(v=>v.code===u.code).name,unit_price:u.expected_price})));
     closeDialog(cartDialog); openDialog(reviewDialog);
   });
 
@@ -990,6 +1198,7 @@ renderFavorites();
     
     try {
       const items = reviewedItems;
+      if (!pendingRequestToken) pendingRequestToken = generateRequestToken();
       const payloadBody = JSON.stringify({
         customer_name: document.getElementById('customer-name').value.trim(),
         phone: document.getElementById('customer-phone').value.trim(),
@@ -997,7 +1206,9 @@ renderFavorites();
         notes: document.getElementById('cart-note').value.trim(),
         pickup_time: pickupTimeSelect.value,
         utensils: reviewedUtensils,
-        items: items
+        items: items,
+        redeem_points: reviewedRedeemPoints,
+        request_token: pendingRequestToken
       });
       function buildOrderHeaders() {
         const headers = { 'Content-Type': 'application/json' };
@@ -1070,6 +1281,15 @@ renderFavorites();
             closeDialog(reviewDialog); renderCart(); setCheckoutStep(3); openDialog(cartDialog);
             return;
         }
+        if (data && ['INSUFFICIENT_POINTS', 'REDEMPTION_MIN_NOT_MET', 'MEMBER_ONLY_REWARD'].includes(data.code)) {
+          wantsRedeemPoints = false;
+          reviewedRedeemPoints = false;
+          pendingRequestToken = null;
+          if (window.TideBitesMember) await window.TideBitesMember.reloadSession();
+          alert(data.error);
+          closeDialog(reviewDialog); renderCart(); setCheckoutStep(2); openDialog(cartDialog);
+          return;
+        }
         if(data && ['ORDER_OPTIONS_CHANGED','DRINK_UNAVAILABLE'].includes(data.code)) { alert(data.error); saveCart(); window.location.reload(); return; }
         alert((data && data.error) || 'The server could not process your order (HTTP ' + res.status + '). Please try again later.');
         return;
@@ -1084,6 +1304,9 @@ renderFavorites();
       // Clear state as soon as the order is confirmed, before rendering the summary.
       cart = {};
       utensilCart = {};
+      wantsRedeemPoints = false;
+      reviewedRedeemPoints = false;
+      pendingRequestToken = null;
       saveCart();
       document.getElementById('cart-note').value = '';
       document.getElementById('pickup-location').value = '';
@@ -1095,7 +1318,14 @@ renderFavorites();
       lastAutofilled.name = '';
       lastAutofilled.phone = '';
       renderCart();
-      window.dispatchEvent(new CustomEvent('tidebites:order-placed', { detail: { orderId: data.order_id, orderType: data.order_type || 'guest' } }));
+      window.dispatchEvent(new CustomEvent('tidebites:order-placed', {
+        detail: {
+          orderId: data.order_id,
+          orderType: data.order_type || 'guest',
+          pointsBalanceAfter: typeof data.points_balance_after === 'number' ? data.points_balance_after : null,
+          idempotentReplay: Boolean(data.idempotent_replay),
+        }
+      }));
 
       // Show order ID in complete dialog.
       const orderIdEl = document.getElementById('complete-order-id');
@@ -1107,34 +1337,42 @@ renderFavorites();
 
       // Display actual ordered items returned by PHP.
       data.items.forEach(function (item) {
-          const line = document.createElement('p');
-          line.textContent = item.name + (item.drink_choice ? ' + ' + (item.drink_name || 'No Drink') : '') + ' × ' + item.quantity + ' — ' + money((item.unit_price + item.drink_upgrade_unit_price) * item.quantity);
-          completeDetails.appendChild(line);});
-
-      // Display actual order information returned by PHP.
-      [
-          ['Customer Name', data.customer_name],
-          ['Phone', data.phone],
-          ['Subtotal', money(data.subtotal)],
-          ['Total', money(data.total_amount)],
-          ['Campus Pickup Location', data.delivery_location],
-          ['Pickup Time', pickupTimeLabel(data.pickup_time)],
-          ['Notes', data.notes || '(None)']
-
-      ].forEach(function ([label, value]) {
-          const row = document.createElement('p');
-          const strong = document.createElement('strong');
-
-          strong.textContent = label + ': ';
-
-          row.append(
-              strong,
-              document.createTextNode(String(value))
-          );
-
-          completeDetails.appendChild(row);
+        const line = document.createElement('p');
+        line.textContent = item.name + (item.drink_choice ? ' + ' + (item.drink_name || 'No Drink') : '') + ' × ' + item.quantity + ' — ' + money((item.unit_price + item.drink_upgrade_unit_price) * item.quantity);
+        completeDetails.appendChild(line);
       });
       appendUtensils(completeDetails, data.utensils || []);
+
+      // Display actual order information returned by PHP.
+      const completeRows = [
+        ['Customer Name', data.customer_name],
+        ['Phone', data.phone],
+        ['Subtotal', money(data.subtotal)],
+      ];
+      if (Number(data.member_discount_amount || 0) > 0) {
+        completeRows.push(['Member Discount (10%)', '−' + money(data.member_discount_amount)]);
+      }
+      if (Number(data.points_discount_amount || 0) > 0) {
+        completeRows.push(['Points Redeemed (' + Number(data.points_spent || 0) + ' pts)', '−' + money(data.points_discount_amount)]);
+      }
+      completeRows.push(['Total', money(data.total_amount)]);
+      if (data.order_type === 'member') {
+        const earned = Number(data.points_earned || 0);
+        const balNote = typeof data.points_balance_after === 'number' ? ' (Balance: ' + data.points_balance_after + ' pts)' : '';
+        completeRows.push(['Reward Points Earned', '+' + earned + (earned === 1 ? ' pt' : ' pts') + balNote]);
+      }
+      completeRows.push(
+        ['Campus Pickup Location', data.delivery_location],
+        ['Pickup Time', pickupTimeLabel(data.pickup_time)],
+        ['Notes', data.notes || '(None)']
+      );
+      completeRows.forEach(function ([label, value]) {
+        const row = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = label + ': ';
+        row.append(strong, document.createTextNode(String(value)));
+        completeDetails.appendChild(row);
+      });
 
       closeDialog(reviewDialog);
       openDialog(completeDialog);

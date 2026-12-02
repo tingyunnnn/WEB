@@ -41,7 +41,7 @@ require dirname(__DIR__) . '/includes/header.php';
   <div class="food-list">
     <?php foreach ($foods as $food): ?>
     <article class="food-row" data-food-id="<?= e($food['id']) ?>">
-      <div class="food-info"><img src="<?= e(admin_image_url($food['image_path'])) ?>" alt="<?= e($food['image_alt']) ?>" width="88" height="76" loading="lazy"><div><h2><?= e($food['name']) ?></h2><p><?= e(mb_strimwidth($food['description'], 0, 110, '…', 'UTF-8')) ?></p></div></div>
+      <div class="food-info"><img src="<?= e(admin_image_url($food['image_path'])) ?>" alt="<?= e($food['image_alt']) ?>" width="88" height="76" loading="lazy"><div><h2><?= e($food['name']) ?><?php if (!empty($food['promo_tag'])): ?> <span class="promo-tag-badge"><?= e($food['promo_tag']) ?></span><?php endif; ?></h2><p><?= e(mb_strimwidth($food['description'], 0, 110, '…', 'UTF-8')) ?></p></div></div>
       <div class="food-price"><span class="mobile-label">Price</span><strong>NT$<?= e(number_format((float)$food['price'], 0, '.', ',')) ?></strong></div>
       <div class="food-category"><span><?= e(ucfirst($food['category'])) ?></span><small>Order <?= e($food['sort_order']) ?></small></div>
       <div class="food-status"><span class="badge <?= $food['is_active'] ? 'is-active' : '' ?>"><?= $food['is_active'] ? 'Active' : 'Inactive' ?></span><form method="post" action="<?= e(admin_url('foods/status.php')) ?>"><?php admin_csrf_field(); ?><input type="hidden" name="id" value="<?= e($food['id']) ?>"><input type="hidden" name="is_active" value="<?= $food['is_active'] ? '0' : '1' ?>"><button class="text-button" type="submit" aria-label="<?= $food['is_active'] ? 'Deactivate ' : 'Activate ' ?><?= e($food['name']) ?>"><?= $food['is_active'] ? 'Deactivate' : 'Activate' ?></button></form></div>

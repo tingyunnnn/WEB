@@ -73,10 +73,10 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $check('connection_charset', $pdo->query('SELECT @@character_set_connection')->fetchColumn() === 'utf8mb4');
         $check('utc_session', $pdo->query('SELECT @@session.time_zone')->fetchColumn() === '+00:00');
         $tables = $root->query("SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.tables WHERE table_schema='$database' ORDER BY TABLE_NAME")->fetchAll();
-        $check('nine_expected_tables', array_column($tables, 'TABLE_NAME') === ['admins', 'drink_options', 'food_items', 'members', 'order_items', 'order_utensils', 'ordering_seeds', 'orders', 'utensils']);
-        $check('innodb_and_utf8mb4', count(array_filter($tables, static fn($t) => $t['ENGINE'] === 'InnoDB' && $t['TABLE_COLLATION'] === 'utf8mb4_0900_ai_ci')) === 9);
-        $check('primary_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='$database' AND constraint_type='PRIMARY KEY'")->fetchColumn() === 9);
-        $check('foreign_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='$database'")->fetchColumn() === 6);
+        $check('eleven_expected_tables', array_column($tables, 'TABLE_NAME') === ['admins', 'drink_options', 'food_items', 'member_points_accounts', 'member_points_ledger', 'members', 'order_items', 'order_utensils', 'ordering_seeds', 'orders', 'utensils']);
+        $check('innodb_and_utf8mb4', count(array_filter($tables, static fn($t) => $t['ENGINE'] === 'InnoDB' && $t['TABLE_COLLATION'] === 'utf8mb4_0900_ai_ci')) === 11);
+        $check('primary_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='$database' AND constraint_type='PRIMARY KEY'")->fetchColumn() === 11);
+        $check('foreign_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='$database'")->fetchColumn() === 9);
         $columns = 'id, name, description, price, category, image_path, image_alt, sort_order';
         $menu = $pdo->query("SELECT $columns FROM food_items ORDER BY sort_order, id")->fetchAll();
         $expected = tb_original_menu();
@@ -197,6 +197,22 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $root->exec("DELETE FROM `$database`.members WHERE id=$memberId");
         $check('member_delete_sets_order_member_id_null', $pdo->query("SELECT member_id FROM orders WHERE id=$memberOrderId")->fetchColumn() === null);
         $root->exec("DELETE FROM `$database`.orders WHERE id=$memberOrderId");
+
+        $memberInsert->execute(['Points Tester', 'pts@example.com', '0912-345-679', $memberHash]);
+        $ptsMemberId = (int)$pdo->lastInsertId();
+        $pdo->prepare('INSERT INTO member_points_accounts (member_id,balance) VALUES (?,?)')->execute([$ptsMemberId, 10]);
+        $reject('points_account_delete_denied', fn() => $pdo->exec("DELETE FROM member_points_accounts WHERE member_id=$ptsMemberId"), [1142]);
+        $memberOrderInsert->execute([$ptsMemberId, 'Points Tester', '0912-345-679', 'Campus Main Gate', '200.00', '20.00', '180.00']);
+        $ptsOrderId = (int)$pdo->lastInsertId();
+        $ledgerInsert = $pdo->prepare('INSERT INTO member_points_ledger (member_id,order_id,event_type,points_delta,balance_after,note) VALUES (?,?,?,?,?,?)');
+        $ledgerInsert->execute([$ptsMemberId, $ptsOrderId, 'earn', 1, 11, 'Test earn']);
+        $reject('points_ledger_duplicate_order_event_rejected', fn() => $ledgerInsert->execute([$ptsMemberId, $ptsOrderId, 'earn', 1, 12, 'Dup']), [1062]);
+        $reject('points_ledger_update_denied', fn() => $pdo->exec("UPDATE member_points_ledger SET points_delta=99 WHERE order_id=$ptsOrderId"), [1142]);
+        $reject('points_ledger_delete_denied', fn() => $pdo->exec("DELETE FROM member_points_ledger WHERE order_id=$ptsOrderId"), [1142]);
+        $root->exec("DELETE FROM `$database`.member_points_ledger WHERE order_id=$ptsOrderId");
+        $root->exec("DELETE FROM `$database`.member_points_accounts WHERE member_id=$ptsMemberId");
+        $root->exec("DELETE FROM `$database`.orders WHERE id=$ptsOrderId");
+        $root->exec("DELETE FROM `$database`.members WHERE id=$ptsMemberId");
         $reject('other_database_select_denied', fn() => $pdo->query("SELECT * FROM `$other`.permission_probe"), [1142,1044]);
         $reject('system_user_table_denied', fn() => $pdo->query('SELECT * FROM mysql.user'), [1142,1044]);
         $reject('schema_ddl_denied', fn() => $pdo->exec('CREATE TABLE forbidden (id INT)'), [1142]);

@@ -400,6 +400,7 @@
   // ── Member Center ──
   const centerAlert = document.getElementById('member-center-alert');
   const tabProfilePanel = document.getElementById('member-tab-profile');
+  const tabPointsPanel = document.getElementById('member-tab-points');
   const tabOrdersPanel = document.getElementById('member-tab-orders');
   const ordersListView = document.getElementById('member-orders-list-view');
   const orderDetailView = document.getElementById('member-order-detail-view');
@@ -410,19 +411,64 @@
     centerAlert.hidden = !message;
   }
 
+  function renderRewardsSummary(balanceInput, rewardsData) {
+    const balance = Math.max(0, Number(rewardsData ? rewardsData.points_balance : balanceInput) || 0);
+    const threshold = Number(rewardsData && rewardsData.redeem_threshold) || 10;
+    const rewardValue = Number(rewardsData && rewardsData.redeem_value_ntd) || 30;
+    const canRedeem = balance >= threshold;
+    const progressPoints = canRedeem ? threshold : balance;
+    const pointsNeeded = canRedeem ? 0 : (threshold - balance);
+    const pct = Math.min(100, Math.round((progressPoints / threshold) * 100));
+
+    const balEl = document.getElementById('member-points-balance');
+    const ratioEl = document.getElementById('member-points-ratio');
+    const barEl = document.getElementById('member-points-bar-fill');
+    const copyEl = document.getElementById('member-points-progress-copy');
+    const badgeEl = document.getElementById('member-rewards-status-badge');
+    const stampsEl = document.getElementById('member-points-stamps');
+    const histBadgeEl = document.getElementById('member-points-history-badge');
+
+    if (balEl) balEl.textContent = String(balance);
+    if (ratioEl) ratioEl.textContent = progressPoints + ' / ' + threshold + ' pts';
+    if (barEl) barEl.style.width = pct + '%';
+    if (histBadgeEl) histBadgeEl.textContent = balance + (balance === 1 ? ' pt available' : ' pts available');
+    if (badgeEl) {
+      badgeEl.innerHTML = canRedeem
+        ? '<i class="fa fa-check-circle" aria-hidden="true"></i> Ready for NT$' + rewardValue + ' Off!'
+        : '<i class="fa fa-star" aria-hidden="true"></i> ' + pointsNeeded + ' more ' + (pointsNeeded === 1 ? 'pt' : 'pts') + ' to reward';
+    }
+    if (copyEl) {
+      copyEl.textContent = canRedeem
+        ? 'You have ' + balance + ' pts! You can redeem 10 pts for NT$' + rewardValue + ' off at checkout (combinable with 10% member discount).'
+        : 'Only ' + pointsNeeded + ' more ' + (pointsNeeded === 1 ? 'point' : 'points') + ' to unlock NT$' + rewardValue + ' off your next eligible order. Points never expire!';
+    }
+    if (stampsEl) {
+      stampsEl.replaceChildren();
+      for (let i = 1; i <= threshold; i++) {
+        const bubble = document.createElement('span');
+        bubble.className = 'tb-point-bubble' + (i <= progressPoints ? ' is-filled' : '');
+        bubble.textContent = i <= progressPoints ? '★' : String(i);
+        stampsEl.appendChild(bubble);
+      }
+    }
+  }
+
   function setCenterTab(tab) {
-    state.activeCenterTab = tab === 'orders' ? 'orders' : 'profile';
+    state.activeCenterTab = (tab === 'orders' || tab === 'points') ? tab : 'profile';
     centerDialog.querySelectorAll('[data-center-tab]').forEach(function (btn) {
       const active = btn.dataset.centerTab === state.activeCenterTab;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
     if (tabProfilePanel) tabProfilePanel.hidden = state.activeCenterTab !== 'profile';
+    if (tabPointsPanel) tabPointsPanel.hidden = state.activeCenterTab !== 'points';
     if (tabOrdersPanel) tabOrdersPanel.hidden = state.activeCenterTab !== 'orders';
     if (state.activeCenterTab === 'orders') {
       if (orderDetailView) orderDetailView.hidden = true;
       if (ordersListView) ordersListView.hidden = false;
       loadMemberOrders(state.ordersPage);
+    } else if (state.activeCenterTab === 'points') {
+      loadMemberPoints(1);
     } else {
       loadMemberProfile();
     }
@@ -434,7 +480,13 @@
     });
   });
 
-  function renderProfile(member, orderCount) {
+  centerDialog.querySelectorAll('[data-center-tab-jump]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setCenterTab(btn.dataset.centerTabJump);
+    });
+  });
+
+  function renderProfile(member, orderCount, rewardsData) {
     const greeting = document.getElementById('member-center-greeting');
     const nameEl = document.getElementById('member-profile-name');
     const emailEl = document.getElementById('member-profile-email');
@@ -451,6 +503,7 @@
       const count = Number(orderCount || 0);
       ordersBadge.textContent = count + (count === 1 ? ' order' : ' orders');
     }
+    renderRewardsSummary(member.points_balance || 0, rewardsData);
   }
 
   async function loadMemberProfile() {
@@ -468,10 +521,138 @@
       }
       state.member = res.data.member;
       state.ordersTotal = Number(res.data.order_count || 0);
-      renderProfile(state.member, state.ordersTotal);
+      renderProfile(state.member, state.ordersTotal, res.data.rewards);
       syncSharedUI();
     } catch (err) {
       showCenterAlert('Network error while loading your profile.');
+    }
+  }
+
+  async function loadMemberPoints(page) {
+    const container = document.getElementById('member-points-history-list');
+    const pagination = document.getElementById('member-points-pagination');
+    if (!container) return;
+    showCenterAlert('');
+    container.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'tb-muted';
+    loading.textContent = 'Loading your point history…';
+    container.appendChild(loading);
+    if (pagination) pagination.hidden = true;
+
+    try {
+      const targetPage = Math.max(1, Number(page || 1));
+      const res = await apiRequest('api/members/points.php?page=' + targetPage);
+      if (res.status === 401) {
+        handleSessionExpired();
+        return;
+      }
+      if (!res.ok || !res.data || !Array.isArray(res.data.history)) {
+        container.replaceChildren();
+        showCenterAlert((res.data && res.data.error) || 'Could not load your point history.');
+        return;
+      }
+      if (state.member && res.data.rewards) {
+        state.member.points_balance = Number(res.data.rewards.points_balance || 0);
+        renderRewardsSummary(state.member.points_balance, res.data.rewards);
+      }
+      renderPointsHistory(res.data.history, res.data.page, res.data.pages);
+    } catch (err) {
+      container.replaceChildren();
+      showCenterAlert('Network error while loading your point history.');
+    }
+  }
+
+  function renderPointsHistory(history, page, pages) {
+    const container = document.getElementById('member-points-history-list');
+    const pagination = document.getElementById('member-points-pagination');
+    if (!container) return;
+    container.replaceChildren();
+
+    if (!history.length) {
+      const empty = document.createElement('div');
+      empty.className = 'tb-orders-empty';
+      const img = document.createElement('img');
+      img.src = 'assets/images/treasure.png';
+      img.alt = '';
+      const heading = document.createElement('h3');
+      heading.textContent = 'No point activity yet!';
+      const desc = document.createElement('p');
+      desc.textContent = 'Earn 1 point for every NT$100 spent on eligible food & drinks (after discounts). Collect 10 points for NT$30 off!';
+      const browseBtn = document.createElement('button');
+      browseBtn.type = 'button';
+      browseBtn.className = 'tb-order-view-btn';
+      browseBtn.textContent = 'Explore Menu';
+      browseBtn.addEventListener('click', function () {
+        closeDialog(centerDialog);
+        const menuEl = document.getElementById('portfolio');
+        if (menuEl) menuEl.scrollIntoView({ behavior: 'smooth' });
+      });
+      empty.append(img, heading, desc, browseBtn);
+      container.appendChild(empty);
+      if (pagination) pagination.hidden = true;
+      return;
+    }
+
+    history.forEach(function (entry) {
+      const row = document.createElement('article');
+      row.className = 'tb-point-row';
+
+      const main = document.createElement('div');
+      main.className = 'tb-point-row-main';
+      const title = document.createElement('span');
+      title.className = 'tb-point-row-title';
+      title.textContent = entry.note || (entry.event_type === 'redeem' ? 'Points Redeemed' : 'Points Earned');
+
+      const meta = document.createElement('div');
+      meta.className = 'tb-point-row-meta';
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = (entry.created_at || '—') + ' (Taipei)';
+      const balSpan = document.createElement('span');
+      balSpan.textContent = 'Balance: ' + entry.balance_after + ' pts';
+      const orderBtn = document.createElement('button');
+      orderBtn.type = 'button';
+      orderBtn.className = 'tb-member-link-btn';
+      orderBtn.style.fontSize = '0.82rem';
+      orderBtn.textContent = 'Order #' + entry.order_id;
+      orderBtn.addEventListener('click', function () {
+        setCenterTab('orders');
+        loadMemberOrderDetail(entry.order_id);
+      });
+      meta.append(timeSpan, balSpan, orderBtn);
+      main.append(title, meta);
+
+      const delta = document.createElement('span');
+      const deltaNum = Number(entry.points_delta);
+      const isEarn = deltaNum > 0;
+      delta.className = 'tb-point-delta ' + (isEarn ? 'is-earn' : 'is-redeem');
+      delta.textContent = (isEarn ? '+' : '') + deltaNum + (Math.abs(deltaNum) === 1 ? ' pt' : ' pts');
+
+      row.append(main, delta);
+      container.appendChild(row);
+    });
+
+    if (pagination) {
+      pagination.hidden = pages <= 1;
+      if (pages > 1) {
+        pagination.replaceChildren();
+        const prev = document.createElement('button');
+        prev.type = 'button';
+        prev.textContent = '← Previous';
+        prev.disabled = page <= 1;
+        prev.addEventListener('click', function () { loadMemberPoints(page - 1); });
+
+        const info = document.createElement('span');
+        info.textContent = 'Page ' + page + ' of ' + pages;
+
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.textContent = 'Next →';
+        next.disabled = page >= pages;
+        next.addEventListener('click', function () { loadMemberPoints(page + 1); });
+
+        pagination.append(prev, info, next);
+      }
     }
   }
 
@@ -557,10 +738,21 @@
       const idEl = document.createElement('span');
       idEl.className = 'tb-order-id';
       idEl.textContent = 'Order #' + order.id;
+      const rightGroup = document.createElement('span');
+      rightGroup.style.display = 'inline-flex';
+      rightGroup.style.alignItems = 'center';
+      rightGroup.style.gap = '8px';
+      if (Number(order.points_earned || 0) > 0) {
+        const ptPill = document.createElement('span');
+        ptPill.className = 'tb-tide-badge';
+        ptPill.textContent = '+' + order.points_earned + ' pts';
+        rightGroup.appendChild(ptPill);
+      }
       const totalEl = document.createElement('span');
       totalEl.className = 'tb-order-total';
       totalEl.textContent = money(order.total_amount);
-      top.append(idEl, totalEl);
+      rightGroup.appendChild(totalEl);
+      top.append(idEl, rightGroup);
 
       const meta = document.createElement('div');
       meta.className = 'tb-order-meta';
@@ -779,12 +971,18 @@
     const foodAndDrinks = Math.max(0, Number(order.subtotal || 0) - Number(order.utensil_amount || 0));
     const rows = [
       ['Food & Drinks', money(foodAndDrinks)],
-      ['Utensils', money(order.utensil_amount)],
-      ['Original Subtotal', money(order.subtotal)],
     ];
-    if (Number(order.discount_amount || 0) > 0) {
+    if (Number(order.member_discount_amount || 0) > 0) {
+      rows.push(['Member Discount (10%)', '−' + money(order.member_discount_amount)]);
+    }
+    if (Number(order.points_discount_amount || 0) > 0) {
+      rows.push(['Points Redeemed (' + Number(order.points_spent || 0) + ' pts)', '−' + money(order.points_discount_amount)]);
+    }
+    if (Number(order.discount_amount || 0) > 0 && Number(order.member_discount_amount || 0) === 0 && Number(order.points_discount_amount || 0) === 0) {
       rows.push(['Discount', '−' + money(order.discount_amount)]);
     }
+    rows.push(['Utensils', money(order.utensil_amount)]);
+    rows.push(['Original Subtotal', money(order.subtotal)]);
     rows.forEach(function ([label, val]) {
       const r = document.createElement('div');
       r.className = 'tb-detail-total-row';
@@ -803,6 +1001,18 @@
     gv.textContent = money(order.total_amount);
     grand.append(gl, gv);
     totals.appendChild(grand);
+    if (Number(order.pricing_version || 1) >= 3 || Number(order.points_earned || 0) > 0) {
+      const earnRow = document.createElement('div');
+      earnRow.className = 'tb-detail-total-row';
+      earnRow.style.color = '#137455';
+      const el = document.createElement('span');
+      el.textContent = 'Reward Points Earned';
+      const ev = document.createElement('strong');
+      const pts = Number(order.points_earned || 0);
+      ev.textContent = '+' + pts + (pts === 1 ? ' pt' : ' pts');
+      earnRow.append(el, ev);
+      totals.appendChild(earnRow);
+    }
     card.appendChild(totals);
 
     content.appendChild(card);
@@ -916,11 +1126,19 @@
     }
   });
 
-  // Refresh order history cache whenever a member completes a new order.
-  window.addEventListener('tidebites:order-placed', function () {
+  // Refresh order history cache and live points balance whenever a member completes a new order.
+  window.addEventListener('tidebites:order-placed', function (ev) {
     state.ordersCache = null;
     if (state.authenticated) {
-      state.ordersTotal += 1;
+      if (!(ev.detail && ev.detail.idempotentReplay)) {
+        state.ordersTotal += 1;
+      }
+      if (state.member && ev.detail && typeof ev.detail.pointsBalanceAfter === 'number') {
+        state.member.points_balance = ev.detail.pointsBalanceAfter;
+        syncSharedUI();
+      } else {
+        loadSession({ showEntryModalIfGuest: false });
+      }
     }
   });
 

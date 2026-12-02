@@ -40,7 +40,13 @@ try {
     }
 
     $pdo = tidebites_pdo();
-    $stmt = $pdo->prepare('SELECT id, name, email, phone, password_hash, created_at FROM members WHERE email = ?');
+    $stmt = $pdo->prepare(
+        'SELECT m.id, m.name, m.email, m.phone, m.password_hash, m.created_at,
+                COALESCE(p.balance, 0) AS points_balance
+         FROM members m
+         LEFT JOIN member_points_accounts p ON p.member_id = m.id
+         WHERE m.email = ?'
+    );
     $stmt->execute([$email]);
     $row = $stmt->fetch();
 

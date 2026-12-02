@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/member-auth.php';
+require_once dirname(__DIR__, 2) . '/config/ordering.php';
 member_api_headers();
 member_require_method('GET');
 
@@ -14,15 +15,13 @@ try {
     $countStmt->execute([$member['id']]);
     $orderCount = (int)$countStmt->fetchColumn();
 
+    $balance = tb_member_points_balance($pdo, $member['id'], false);
+    $member['points_balance'] = $balance;
+
     member_json(200, [
         'member' => $member,
         'order_count' => $orderCount,
-        'rewards' => [
-            'enabled' => false,
-            'status' => 'coming_soon',
-            'points_balance' => null,
-            'message' => 'TideBites Rewards, points earning, and redemptions are launching in the next phase.',
-        ],
+        'rewards' => member_points_summary($balance) + ['rules' => tb_rewards_rules()],
     ]);
 } catch (Throwable) {
     member_json(503, ['error' => 'Unable to load your profile right now.', 'code' => 'SERVICE_UNAVAILABLE']);

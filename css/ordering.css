@@ -51,3 +51,21 @@
 }
 #utensil-summary-items p { margin:4px 0; font-size:14px; line-height:1.5; }
 #utensil-summary .utensil-hint { margin:7px 0 0; }
+
+/* B-3 Limited-Time Campaign Tag Badge (scoped, preserves A's card structure) */
+.tb-promo-badge-wrap { margin:0 0 6px; }
+.tb-promo-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:linear-gradient(120deg, #ffece4, #fff4d9);
+  border:1.5px solid #f7bda8;
+  color:#9a3c2f;
+  font-size:0.78rem;
+  font-weight:800;
+  letter-spacing:0.03em;
+  line-height:1.2;
+}
+#dish-dialog-promo[hidden] { display:none !important; }

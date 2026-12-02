@@ -19,7 +19,8 @@ try {
     // Strictly enforce ownership by session member_id; never disclose another user's or guest's order.
     $stmt = $pdo->prepare(
         'SELECT id, customer_name, phone, delivery_location, notes, pickup_time,
-                subtotal, discount_amount, discount_type, total_amount,
+                eligible_subtotal, subtotal, member_discount_amount, points_discount_amount,
+                points_spent, points_earned, discount_amount, discount_type, total_amount,
                 drink_upgrade_amount, utensil_amount, pricing_version, created_at
          FROM orders
          WHERE id = ? AND member_id = ?'
@@ -84,12 +85,18 @@ try {
             'created_at' => member_format_taipei((string)$order['created_at']),
             'items' => $items,
             'utensils' => $utensils,
+            'eligible_subtotal' => member_ntd_amount($order['eligible_subtotal']),
             'drink_upgrade_amount' => member_ntd_amount($order['drink_upgrade_amount']),
             'utensil_amount' => member_ntd_amount($order['utensil_amount']),
             'subtotal' => member_ntd_amount($order['subtotal']),
+            'member_discount_amount' => member_ntd_amount($order['member_discount_amount']),
+            'points_discount_amount' => member_ntd_amount($order['points_discount_amount']),
+            'points_spent' => (int)$order['points_spent'],
+            'points_earned' => (int)$order['points_earned'],
             'discount_amount' => member_ntd_amount($order['discount_amount']),
             'discount_type' => (string)$order['discount_type'],
             'total_amount' => member_ntd_amount($order['total_amount']),
+            'pricing_version' => (int)$order['pricing_version'],
         ],
     ]);
 } catch (Throwable) {

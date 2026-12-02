@@ -28,12 +28,13 @@ function admin_save_food(PDO $pdo, ?int $id, array $values, ?string $newImage): 
         $image = $newImage ?? ($old['image_path'] ?? null);
         if($values['category']==='drinks' && $image===null) $image='assets/images/icon.png';
         if ($image === null || ($values['category']!=='drinks' && $image==='assets/images/icon.png')) throw new InvalidArgumentException('Image required for meals and desserts.');
+        $promoTag = trim((string)($values['promo_tag'] ?? ''));
         $params = [$values['name'], $values['description'], $values['price'], $values['category'], $image,
-            $values['image_alt'], (int)$values['sort_order'], (int)$values['is_active']];
+            $values['image_alt'], $promoTag !== '' ? $promoTag : null, (int)$values['sort_order'], (int)$values['is_active']];
         if ($id === null) {
-            $query = $pdo->prepare('INSERT INTO food_items (name,description,price,category,image_path,image_alt,sort_order,is_active) VALUES (?,?,?,?,?,?,?,?)');
+            $query = $pdo->prepare('INSERT INTO food_items (name,description,price,category,image_path,image_alt,promo_tag,sort_order,is_active) VALUES (?,?,?,?,?,?,?,?,?)');
         } else {
-            $query = $pdo->prepare('UPDATE food_items SET name=?,description=?,price=?,category=?,image_path=?,image_alt=?,sort_order=?,is_active=? WHERE id=?');
+            $query = $pdo->prepare('UPDATE food_items SET name=?,description=?,price=?,category=?,image_path=?,image_alt=?,promo_tag=?,sort_order=?,is_active=? WHERE id=?');
             $params[] = $id;
         }
         $query->execute($params);

@@ -173,6 +173,25 @@ function member_format_taipei(?string $utc): ?string
         ->format('Y-m-d H:i');
 }
 
+function member_points_summary(int $balance): array
+{
+    $balance = max(0, $balance);
+    $threshold = 10;
+    $canRedeem = $balance >= $threshold;
+    $pointsToNext = $canRedeem ? 0 : ($threshold - $balance);
+    $progressPoints = $canRedeem ? $threshold : $balance;
+    return [
+        'enabled' => true,
+        'status' => 'active',
+        'points_balance' => $balance,
+        'can_redeem' => $canRedeem,
+        'redeem_threshold' => $threshold,
+        'redeem_value_ntd' => 30,
+        'points_to_next_reward' => $pointsToNext,
+        'progress_points' => $progressPoints,
+    ];
+}
+
 function member_format_public(array $row): array
 {
     return [
@@ -180,6 +199,7 @@ function member_format_public(array $row): array
         'name' => (string)$row['name'],
         'email' => (string)$row['email'],
         'phone' => (string)$row['phone'],
+        'points_balance' => (int)($row['points_balance'] ?? 0),
         'created_at' => member_format_taipei((string)$row['created_at']),
     ];
 }
@@ -198,7 +218,13 @@ function member_current(?PDO $pdo = null): ?array
         return null;
     }
     $pdo ??= tidebites_pdo();
-    $q = $pdo->prepare('SELECT id, name, email, phone, password_hash, created_at FROM members WHERE id = ?');
+    $q = $pdo->prepare(
+        'SELECT m.id, m.name, m.email, m.phone, m.password_hash, m.created_at,
+                COALESCE(p.balance, 0) AS points_balance
+         FROM members m
+         LEFT JOIN member_points_accounts p ON p.member_id = m.id
+         WHERE m.id = ?'
+    );
     $q->execute([$_SESSION['member_id']]);
     $row = $q->fetch();
     if (!$row || !hash_equals(hash('sha256', (string)$row['password_hash']), (string)($_SESSION['member_cred'] ?? ''))) {

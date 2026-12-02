@@ -6,7 +6,7 @@ admin_method(['GET', 'POST']);
 admin_require();
 require dirname(__DIR__) . '/includes/foods.php';
 $editing = false;
-$values = ['name' => '', 'description' => '', 'price' => '', 'category' => 'meals', 'image_alt' => '', 'sort_order' => '0', 'is_active' => '1'];
+$values = ['name' => '', 'description' => '', 'price' => '', 'category' => 'meals', 'image_alt' => '', 'promo_tag' => '', 'sort_order' => '0', 'is_active' => '1'];
 $errors = [];
 $formToken = $_SERVER['REQUEST_METHOD'] === 'POST' ? admin_post('form_token') : admin_form_token();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
