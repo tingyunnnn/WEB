@@ -1,7 +1,7 @@
 /* ==TideBites — Base Typography== */
 /* One typeface for the whole site (overrides w3.css defaults too). */
 html, body, h1, h2, h3, h4, h5, h6, p, td, th, span, label, a, button,
-input, select, textarea, .w3-bar-item, .w3-button {font-family: 'Lato', 'Segoe UI', Arial, sans-serif;}
+input, select, textarea, .w3-bar-item, .w3-button {font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;}
 h1 {font-size: 2.8rem; margin: 0.5rem 0rem 0rem 0rem;}
 h4 {font-size: 1.3rem; font-weight: 700; line-height: 1.4;}
 p {font-size: 1.15rem; line-height: 1.8;}
@@ -924,7 +924,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 #mySidebar .sidebar-close {
   float: right; width: 42px; height: 42px; padding: 0 !important;
   margin: 0 0 10px 8px; display: flex; align-items: center;
-  justify-content: center; font: 28px/1 'Lato',sans-serif;
+  justify-content: center; font: 28px/1 'Nunito',sans-serif;
   border-radius: 11px; background: #fff !important; color: #14516c;
   box-shadow: 0 3px 12px rgba(10,89,113,.12);
 }
@@ -1000,7 +1000,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 .tb-close {
   width: 42px; height: 42px; top: 12px; right: 12px;
   display: flex; align-items: center; justify-content: center;
-  padding: 0 !important; margin: 0; line-height: 1; font-family: 'Lato', 'Segoe UI', Arial, sans-serif;
+  padding: 0 !important; margin: 0; line-height: 1; font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
   font-size: 27px; font-weight: 400; text-align: center;
   border-radius: 50%; background: rgba(255,255,255,.96);
   box-shadow: 0 2px 12px rgba(18,73,91,.16);
@@ -1195,7 +1195,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
     margin: 0 0 24px;
     padding: 0 0 12px;
 
-    font-family: 'Lato', sans-serif;
+    font-family: 'Nunito', sans-serif;
     font-size: 2.3rem;
     font-weight: 900;
     line-height: 1.3;
@@ -1221,7 +1221,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 /* ===== Section Subtitles ===== */
 
 .section-subtitle {
-    font-family: 'Lato', sans-serif;
+    font-family: 'Nunito', sans-serif;
     font-size: 1.6rem;
     font-weight: 700;
     line-height: 1.4;
@@ -1339,7 +1339,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
     justify-content: center;
     border: none;
     border-radius: 50%;
-    font: 28px/1 'Lato', 'Segoe UI', Arial, sans-serif;
+    font: 28px/1 'Nunito', 'Segoe UI', Arial, sans-serif;
     background: rgba(255,255,255,.95);
     color: #174c6b;
     box-shadow: 0 2px 12px rgba(0,0,0,.2);
@@ -2416,18 +2416,18 @@ footer p { font-size: 1.1rem; }/* Larger footer text made the hours table reach 
     height: auto;
     aspect-ratio: 1 / 1;
 }
-.rewards-card { background:linear-gradient(135deg,#12516d 0%,#087da6 100%); color:#fff; padding:28px 30px; border-radius:24px; box-shadow:var(--tb-shadow); }
+.rewards-card { background:#fff; color:var(--tb-deep); border-top:6px solid var(--tb-ocean); padding:28px 30px; border-radius:24px; box-shadow:var(--tb-shadow); }
 .rewards-top { display:flex; justify-content:space-between; align-items:center; gap:20px; }
 .rewards-top p { margin:0; }
-.rewards-top h3 { font-size:clamp(1.8rem,4vw,2.6rem); font-weight:900; margin:4px 0 8px; }
-.rewards-eyebrow { font-size:.85rem; letter-spacing:.12em; font-weight:700; color:var(--tb-sky); }
-.rewards-icon { font-size:clamp(3rem,9vw,7rem); color:var(--tb-sky); }
+.rewards-top h3 { color:var(--tb-deep); font-size:clamp(1.8rem,4vw,2.6rem); font-weight:900; margin:4px 0 8px; }
+.rewards-eyebrow { font-size:.85rem; letter-spacing:.12em; font-weight:700; color:var(--tb-deep); }
+.rewards-icon { font-size:clamp(3rem,9vw,7rem); color:var(--tb-ocean); }
 .rewards-perks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; list-style:none; padding:0; margin:22px 0; }
-.rewards-perks li { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:16px 12px; border-radius:16px; background:var(--tb-cream); color:var(--tb-deep); }
+.rewards-perks li { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:16px 12px; border-radius:16px; background:#eef8fc; color:var(--tb-deep); }
 .rewards-perks i { font-size:1.65rem; color:var(--tb-ocean); }
 .rewards-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
-.rewards-btn { min-width:180px; min-height:46px; padding:10px 24px; border:2px solid #fff; border-radius:999px; background:transparent; color:#fff; font-weight:800; cursor:pointer; }
-.rewards-btn.is-primary { background:var(--tb-peach); border-color:var(--tb-peach); color:var(--tb-deep); }
+.rewards-btn { min-width:180px; min-height:46px; padding:10px 24px; border:2px solid var(--tb-deep); border-radius:999px; background:transparent; color:var(--tb-deep); font-weight:800; cursor:pointer; }
+.rewards-btn.is-primary { background:var(--tb-deep); border-color:var(--tb-deep); color:#fff; }
 .rewards-btn:hover { transform:translateY(-2px); }
 .rewards-btn:focus-visible { outline:3px solid var(--tb-coral); outline-offset:3px; }
 .rewards-btn[hidden] { display:none; }
@@ -2508,3 +2508,62 @@ footer p { font-size: 1.1rem; }/* Larger footer text made the hours table reach 
   }
 }
 @media (prefers-reduced-motion:reduce) { .favorite-card { transition:none; } }
+
+
+/* ===== Phase II visual redesign (A) ===== */
+:root { --tb-font-body:'Nunito','Segoe UI',Arial,sans-serif; --tb-font-heading:'Quicksand','Nunito','Segoe UI',Arial,sans-serif; }
+html, body, p, td, th, span, label, a, button, input, select, textarea, .w3-bar-item, .w3-button { font-family:var(--tb-font-body); }
+h1, h2, h3, h4, h5, h6, #portfolio #header-title h1, .nav-title, .menu-grid article .card-title, .favorite-name { font-family:var(--tb-font-heading) !important; }
+
+/* Logo and sidebar */
+.sidebar-logo-link { display:block; }
+#mySidebar .sidebar-logo { width:100%; max-width:200px; height:auto; display:block; margin:0 auto; }
+#mySidebar { border-radius:0 28px 28px 0; border-right:3px solid #7dcde1; overflow-x:hidden; box-shadow:none; height:100%; height:100dvh; }
+#mySidebar .w3-bar-block { gap:8px; padding:0 14px; box-sizing:border-box; }
+#mySidebar .w3-bar-block .w3-bar-item { border-radius:16px; border:2px solid rgba(18,81,109,.16); text-decoration:none; }
+
+/* Header: dolphin and seamless animated wave */
+#portfolio { position:relative; }
+#portfolio #header-title { position:relative; }
+.header-dolphin { position:absolute; right:3%; bottom:8px; width:clamp(80px,13vw,150px); height:auto; pointer-events:none; animation:dolphinFloat 5s ease-in-out infinite; }
+#portfolio .header-slogan { max-width:min(34rem,72%); }
+.header-wave { margin:0; line-height:0; overflow:hidden; height:36px; pointer-events:none; }
+.header-wave svg { display:block; width:200%; height:100%; fill:rgba(255,255,255,.45); animation:waveMove 18s linear infinite; }
+.wave-divider { margin-top:0; margin-bottom:-1px; }
+@keyframes dolphinFloat { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-8px) rotate(3deg); } }
+
+/* Square dish photos */
+.menu-grid article .menu-dish-image { height:auto !important; aspect-ratio:1 / 1; object-fit:cover; }
+
+/* Filter bar */
+#portfolio .menu-toolbar { display:flex; flex-direction:column; align-items:center; }
+#portfolio .filter-bar { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; border:0 !important; margin:0; max-width:100%; }
+
+/* Student Favorites heading */
+#favorites > .nav-title, #favorites > .favorites-intro { text-align:center; padding-left:0; padding-right:0; }
+#favorites > .nav-title::after { margin-left:auto; margin-right:auto; left:0; right:0; }
+
+/* About Us and Why Choose Us */
+#about .about-intro { max-width:min(60ch,75%); text-wrap:pretty; }
+#about .why-choose-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#about .why-choose-grid > div { position:relative; overflow:hidden; padding-bottom:72px; }
+#about .why-coral { position:absolute; right:8px; bottom:6px; width:48px; max-height:56px; object-fit:contain; opacity:.5; pointer-events:none; }
+@media (max-width:992px) { #about .why-choose-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { #about .about-intro { max-width:100%; } #about .why-choose-grid { grid-template-columns:1fr; } .header-dolphin { width:68px; right:0; bottom:auto; top:-14px; } #portfolio .header-slogan { max-width:100%; } }
+
+/* Footer, Contact Us and Feedback */
+footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)) !important; padding-left:16px !important; padding-right:16px !important; padding-bottom:110px !important; align-items:start; }
+.tb-footer h3 { font-size:1.15rem; letter-spacing:.08em; }
+.tb-footer p { font-size:1rem; overflow-wrap:anywhere; }
+.tb-footer .demo-label { font-size:.85rem; color:#ffdbad; }
+#feedback-form { display:flex; flex-direction:column; gap:8px; }
+#feedback-form label { font-weight:700; }
+#feedback-form input, #feedback-form select, #feedback-form textarea { display:block; width:100%; box-sizing:border-box; margin-top:4px; padding:9px 12px; border:2px solid #90e0ef; border-radius:12px; background:#fff; color:#223d4b; font-weight:400; }
+#feedback-form button { padding:11px 20px; border:0; border-radius:999px; background:#ffdbad; color:#12516d; font-weight:800; cursor:pointer; }
+#feedback-form [data-feedback-error] { color:#ffc2bd; font-size:.9rem; }
+#feedback-status { margin:0; padding:10px 12px; border-radius:12px; background:#fff; color:#12516d; }
+#feedback-status.is-success { background:#dcf3e4; color:#10603a; }
+#feedback-status.is-error { background:#ffe5e2; color:#8f2a22; }
+#feedback-status[hidden], #feedback-form [hidden] { display:none; }
+@media (prefers-reduced-motion:reduce) { .header-dolphin, .header-wave svg { animation:none; } }
+@media (max-width:992px) { .tb-footer .treasure-wrapper { top:auto; bottom:-30px; } }
