@@ -78,6 +78,30 @@ window.addEventListener('load', updateSidebarActive);
 
 updateSidebarActive();
 
+// ========== Back to Top Button (B-4) ==========
+(function () {
+  const backToTopBtn = document.getElementById('back-to-top');
+  if (!backToTopBtn) return;
+
+  const SHOW_THRESHOLD = 300;
+  function syncBackToTopVisibility() {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    backToTopBtn.hidden = y <= SHOW_THRESHOLD;
+  }
+
+  backToTopBtn.addEventListener('click', function () {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? 'instant' : 'smooth',
+    });
+  });
+
+  window.addEventListener('scroll', syncBackToTopVisibility, { passive: true });
+  window.addEventListener('load', syncBackToTopVisibility);
+  syncBackToTopVisibility();
+})();
+
 // ========== FAQ 卡片點擊展開 ========= 
 document.querySelectorAll('.faq-card').forEach(function (card) {
   const trigger = card.querySelector('.faq-question');
@@ -220,6 +244,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
 
   // Menu could not load: explain it, offer a retry, and keep the cart button responsive.
   function showMenuUnavailable() {
+    window.TideBitesMenuUnavailable = true;
     const box = document.createElement('div');
     box.className = 'tb-muted';
     box.style.cssText = 'grid-column:1/-1;padding:2rem;text-align:center';
@@ -232,7 +257,10 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     retry.addEventListener('click', function () { window.location.reload(); });
     box.append(message, retry);
     grid.replaceChildren(box);
-    document.getElementById('favorites-grid').textContent = 'Recommendations are unavailable right now.';
+    const favGrid = document.getElementById('favorites-grid');
+    if (favGrid) favGrid.textContent = 'Recommendations are unavailable right now.';
+    const recGrid = document.getElementById('recommendation-grid');
+    if (recGrid) recGrid.textContent = 'Recommendations are unavailable right now.';
     bar.parentElement.style.display = 'none';
     document.getElementById('open-cart').addEventListener('click', function () {
       if (window.innerWidth <= 992) w3_close();
@@ -561,11 +589,12 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     document.getElementById('dish-subtotal').textContent = money((dish.price + (dish.category==='meals' ? drinkPrice(drinkSelect.value) : 0)) * qty);
   }
   function openDish(id) {
-    const dish = byId.get(id);
+    const key = String(id);
+    const dish = byId.get(key);
     if (!dish) {
       notify('This dish is no longer available.');
       return;}
-    selectedDishId = String(id);
+    selectedDishId = key;
     drinkSelect.replaceChildren(...ordering.drink_options.map(d=>new Option(d.name+' — '+(d.upgrade_price ? '+'+money(d.upgrade_price) : 'Included'),String(d.id))),new Option('No Drink — No price adjustment',''));
     drinkSelect.value=String(ordering.drink_options.find(d=>d.is_default && d.upgrade_price===0)?.id || '');
     document.getElementById('dish-drink-field').hidden=dish.category!=='meals';
@@ -595,175 +624,33 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDish(article.dataset.id); }
     });
   });
-  // Curated recommendations use live menu IDs, not hard-coded prices or photos.
-  let favoritesTimer = null;
-
-function renderFavorites() {
-  const target = document.getElementById('favorites-grid');
-  if (!target) return;
-
-  if (favoritesTimer) {
-    clearInterval(favoritesTimer);
-    favoritesTimer = null;
-  }
-
-  target.replaceChildren();
-
-// 取得目前所有餐點
-const meals = Array.from(byId.values()).filter(
-    item => item.category === 'meals'
-);
-
-const desserts = Array.from(byId.values()).filter(
-    item => item.category === 'desserts'
-);
-
-// 隨機抽選餐點，並從候選清單移除，避免重複
-function randomPick(items) {
-    if (items.length === 0) return null;
-
-    const index = Math.floor(Math.random() * items.length);
-    return items.splice(index, 1)[0];
-}
-
-// 隨機推薦兩道主餐及一道甜點
-const picks = [
-    { dish: randomPick(meals), label: 'LUNCH BREAK', category: 'meals' },
-    { dish: randomPick(desserts), label: 'SWEET BREAK', category: 'desserts' },
-    { dish: randomPick(meals), label: 'COMFORT FOOD', category: 'meals' }
-]
-.filter(pick => pick.dish !== null)
-.map(pick => ({
-    id: pick.dish.id,
-    label: pick.label,
-    category: pick.category
-}));
-
-  const reserved = new Set(
-    picks.filter(function (p) { return byId.has(p.id); }).map(function (p) { return p.id; })
-  );
-
-  const used = new Set();
-  const slides = [];
-
-  picks.forEach(function (pick) {
-    const dish = byId.get(pick.id) || Array.from(byId.values()).find(function (item) {
-      return item.category === pick.category && !used.has(item.id) && !reserved.has(item.id);
-    });
-
-    if (!dish || used.has(dish.id)) return;
-
-    used.add(dish.id);
-    slides.push({ dish: dish, label: pick.label });
+  // Shared menu bridge for Today's Recommendations (js/recommendations.js) and A's future UI hooks.
+  window.TideBitesMenu = {
+    openDish: openDish,
+    getDish: function (id) {
+      const dish = byId.get(String(id));
+      return dish ? { ...dish } : null;
+    },
+    getMenu: function () {
+      return menu.map(function (item) { return { ...item }; });
+    },
+    shortDescription: shortDescription,
+    formatPrice: money,
+  };
+  document.addEventListener('click', function (event) {
+    const trigger = event.target.closest('[data-open-dish]');
+    if (!trigger) return;
+    event.preventDefault();
+    openDish(trigger.dataset.openDish);
   });
-
-  if (!slides.length) {
-    target.textContent = 'No recommendations are currently available.';
-    return;
-  }
-
-  const carousel = document.createElement('div');
-  carousel.className = 'favorites-carousel';
-
-  const viewport = document.createElement('div');
-  viewport.className = 'favorites-viewport';
-
-  const track = document.createElement('div');
-  track.className = 'favorites-track';
-
-  const dots = document.createElement('div');
-  dots.className = 'favorites-dots';
-  dots.setAttribute('aria-label', 'Favorite dishes slider');
-
-  slides.forEach(function (slide, index) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'favorite-slide';
-    button.setAttribute('aria-label', 'View ' + slide.dish.name);
-
-    button.innerHTML =
-      '<span class="favorite-slide-media">' +
-        '<img loading="lazy" src="' + escHtml(slide.dish.image) + '" alt="' + escHtml(slide.dish.alt) + '">' +
-      '</span>' +
-      '<span class="favorite-slide-copy">' +
-        '<span class="favorite-label">' + escHtml(slide.label) + '</span>' +
-        '<span class="favorite-name">' + escHtml(slide.dish.name) + '</span>' +
-        '<span class="favorite-desc">' + escHtml(shortDescription(slide.dish.description)) + '</span>' +
-        '<span class="favorite-price">' + escHtml(money(slide.dish.price)) + '</span>' +
-        '<span class="favorite-link">View Dish <i class="fa fa-arrow-right" aria-hidden="true"></i></span>' +
-      '</span>';
-
-    button.addEventListener('click', function () {
-      openDish(slide.dish.id);
-    });
-
-    track.appendChild(button);
-
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'favorite-dot';
-    dot.setAttribute('aria-label', 'Go to recommendation ' + (index + 1));
-    dot.addEventListener('click', function () {
-      goTo(index, true);
-    });
-
-    dots.appendChild(dot);
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const trigger = event.target.closest('[data-open-dish]');
+    if (!trigger || trigger.tagName === 'BUTTON' || trigger.tagName === 'A') return;
+    event.preventDefault();
+    openDish(trigger.dataset.openDish);
   });
-
-  viewport.appendChild(track);
-  carousel.appendChild(viewport);
-  carousel.appendChild(dots);
-  target.appendChild(carousel);
-
-  const dotButtons = Array.from(dots.querySelectorAll('.favorite-dot'));
-  let current = 0;
-
-  function goTo(index, restartAuto) {
-    current = (index + slides.length) % slides.length;
-    track.style.transform = 'translateX(-' + (current * 100) + '%)';
-
-    dotButtons.forEach(function (dot, i) {
-      dot.classList.toggle('is-active', i === current);
-      if (i === current) {
-        dot.setAttribute('aria-current', 'true');
-      } else {
-        dot.removeAttribute('aria-current');
-      }
-    });
-
-    if (restartAuto) startAuto();
-  }
-
-  function stopAuto() {
-    if (favoritesTimer) {
-      clearInterval(favoritesTimer);
-      favoritesTimer = null;
-    }
-  }
-
-  function startAuto() {
-    stopAuto();
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    favoritesTimer = setInterval(function () {
-      if (!document.hidden) {
-        goTo(current + 1, false);
-      }
-    }, 7000);
-  }
-
-  carousel.addEventListener('mouseenter', stopAuto);
-  carousel.addEventListener('mouseleave', startAuto);
-  carousel.addEventListener('focusin', stopAuto);
-  carousel.addEventListener('focusout', startAuto);
-
-  goTo(0, false);
-  startAuto();
-  updateSidebarActive();
-}
-
-renderFavorites();
+  window.dispatchEvent(new CustomEvent('tidebites:menu-ready'));
   document.getElementById('dish-minus').addEventListener('click', function () {
     quantityInput.value = Math.max(1, clampQty(quantityInput.value) - 1); updateDishSubtotal();
   });
