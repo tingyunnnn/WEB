@@ -112,6 +112,33 @@ dd { margin:0; overflow-wrap:anywhere; }
 .order-totals dt { font-size:14px; }
 .order-totals .grand-total { padding:18px; margin-top:22px; border-radius:13px; background:#def2e9; font-weight:700; color:#144e40; }
 .grand-total dt { font-size:18px; color:inherit; margin:0; }
+
+/* B-4 Feedback Management (Control Deck) */
+.feedback-stats { margin-bottom:20px; }
+.feedback-filter { display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; }
+.feedback-filter .field { flex:1 1 200px; min-width:0; }
+.feedback-list { display:grid; grid-template-columns:1fr; gap:18px; padding:22px; }
+.feedback-card { border:1px solid #d5e6ec; border-top:5px solid #0e7c9b; border-radius:18px; background:#fff; padding:22px; box-shadow:0 8px 22px rgba(13,68,94,.06); min-width:0; }
+.feedback-card.is-unread { border-top-color:#f07b67; background:linear-gradient(180deg, #fffaf7 0%, #ffffff 60%); }
+.feedback-card.is-read { border-top-color:#74b9b0; }
+.feedback-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+.feedback-card-title { display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-width:0; }
+.feedback-card-title h2 { margin:0; font-size:19px; color:#133e54; }
+.feedback-badges { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.feedback-status-badge { display:inline-flex; align-items:center; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:800; white-space:nowrap; }
+.feedback-status-badge.is-unread { background:#ffe8e2; color:#9c3525; border:1px solid #f7b6a6; }
+.feedback-status-badge.is-read { background:#e2f6ee; color:#15644a; border:1px solid #a9dec8; }
+.feedback-category-badge { display:inline-flex; align-items:center; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; background:#e8f4fa; color:#12516d; border:1px solid #b9dfee; white-space:nowrap; }
+.feedback-time { font-size:13px; color:#526b77; font-weight:600; white-space:nowrap; }
+.feedback-meta { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; margin:0 0 16px; padding:12px 14px; border-radius:12px; background:#f5fafc; border:1px solid #e1eff4; }
+.feedback-meta dd { font-size:14px; color:#1c3d4f; }
+.feedback-message-box { padding:14px 16px; border-radius:12px; background:#f9fcfd; border:1px solid #dfeef3; margin-bottom:16px; }
+.feedback-message-label { margin:0 0 6px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#526b77; }
+.feedback-message-body { margin:0; font-size:14px; line-height:1.65; color:#1e3a4a; white-space:pre-wrap; overflow-wrap:anywhere; }
+.feedback-card-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.feedback-read-note { font-size:12px; color:#5b7380; }
+.feedback-toggle-form { margin:0; }
+
 @keyframes deck-float { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-9px) rotate(3deg); } }
 @media(max-width:1100px) { .site-header nav { gap:6px; } .site-header nav>a { padding:9px; font-size:12px; } .brand { gap:12px; } .brand span { padding-left:12px; } .login-brand { padding:40px; } .login-dolphin { width:100px; right:4px; bottom:12px; } }
 @media(max-width:760px) {
@@ -154,6 +181,11 @@ dd { margin:0; overflow-wrap:anywhere; }
   .order-line { gap:10px; }
   .order-line>strong { font-size:12px; }
   .order-totals .grand-total { padding:14px; }
+  .feedback-list { padding:14px; gap:14px; }
+  .feedback-card { padding:16px; }
+  .feedback-meta { grid-template-columns:1fr; gap:10px; }
+  .feedback-card-footer { flex-direction:column; align-items:stretch; }
+  .feedback-toggle-form .button { width:100%; }
   .deck-chip { font-size:11px; }
 }
 @media(prefers-reduced-motion:reduce) { .login-dolphin,.deck-banner>img { animation:none; } .button { transition:none; } .button:hover { transform:none; } }

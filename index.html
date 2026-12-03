@@ -6,7 +6,7 @@
   <meta name="description" content="Catch a Wave of Flavor! Explore comforting meals and cool treats for your next campus study break.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/ordering.css">
@@ -19,7 +19,7 @@
   <nav class="w3-sidebar w3-collapse w3-animate-left" style="z-index:3;width:300px" id="mySidebar">
   <div class="w3-container w3-padding-16">
     <button onclick="w3_close()" class="w3-button w3-hide-large w3-right w3-jumbo sidebar-close" title="Close menu">×</button>
-    <img src="assets/images/icon.png" alt="TideBites Logo" class="sidebar-logo">
+    <a href="#portfolio" class="sidebar-logo-link" onclick="w3_close()"><img src="assets/images/icon.png" alt="TideBites Logo" class="sidebar-logo" width="563" height="443"></a>
     <p class="w3-text-grey">Catch a Wave of Flavor!</p>
   </div>
   <div class="w3-bar-block">
@@ -49,6 +49,7 @@
       </button>
       <div class="w3-container">
         <div id="header-title">
+          <img src="assets/images/dolphin.png" alt="" class="header-dolphin" width="503" height="496">
           <div class="hero-bubbles" aria-hidden="true">
               <span></span>
               <span></span>
@@ -59,16 +60,6 @@
           <h1>TIDEBITES</h1>
           <p class="header-slogan">Comforting meals, cool treats, and a splash of summer for your next study break.</p>
 
-          <!-- 填色海浪 -->
-          <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-              <path fill="rgba(255,255,255,0.45)"
-                    d="M0,48
-                      C120,12 240,12 360,48
-                      C480,84 600,84 720,48
-                      C840,12 960,12 1080,48
-                      C1200,84 1320,84 1440,48
-                      L1440,80 L0,80 Z"/>
-          </svg>
         </div>
         <div class="menu-toolbar">
             <h2 class="nav-title">Our Menu</h2>
@@ -84,6 +75,11 @@
                 </button>
             </div>
         </div>
+      </div>
+      <div class="header-wave" aria-hidden="true">
+        <svg viewBox="0 0 2880 80" preserveAspectRatio="none">
+          <path d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 C1560,10 1680,10 1800,40 C1920,70 2040,70 2160,40 C2280,10 2400,10 2520,40 C2640,70 2760,70 2880,40 L2880,80 L0,80 Z"/>
+        </svg>
       </div>
     </header>
 
@@ -144,28 +140,42 @@
             <i class="fa fa-leaf w3-xxlarge w3-text-teal"></i>
             <h4 class="content-card-title">Comfort Food</h4>
             <p class="content-card-copy">Hearty meals made for busy campus days.</p>
-            <img src="assets/images/coral1.png" alt="coral" style="position: absolute; right: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
+            <img src="assets/images/coral1.png" alt="" class="why-coral">
           </div>
 
           <div class="w3-center w3-padding-16 w3-border" style="background-color: #fbf0d8; position: relative; overflow: hidden;">
             <i class="fa fa-tag w3-xxlarge w3-text-teal"></i>
             <h4 class="content-card-title">Student-Friendly</h4>
             <p class="content-card-copy">Tasty picks that fit your everyday budget.</p>
-            <img src="assets/images/coral10.png" alt="coral" style="position: absolute; left: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
+            <img src="assets/images/coral10.png" alt="" class="why-coral">
           </div>
 
           <div class="w3-center w3-padding-16 w3-border" style="background-color: #d9eef9; position: relative; overflow: hidden;">
             <i class="fa fa-map-marker w3-xxlarge w3-text-teal"></i>
             <h4 class="content-card-title">Campus Pickup</h4>
             <p class="content-card-copy">Quick and convenient pickup around campus.</p>
-            <img src="assets/images/coral7.png" alt="coral" style="position: absolute; left: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
+            <img src="assets/images/coral7.png" alt="" class="why-coral">
           </div>
 
-          <div class="w3-center w3-padding-16 w3-border" style="background-color: #eae6f2; position: relative; overflow: hidden;">
+          <div class="w3-center w3-padding-16 w3-border" style="background-color: #dcf3ee; position: relative; overflow: hidden;">
             <i class="fa fa-sun-o w3-xxlarge w3-text-teal"></i>
             <h4 class="content-card-title">Summer Vibes</h4>
             <p class="content-card-copy">A cheerful splash of summer in every break.</p>
-            <img src="assets/images/coral2.png" alt="coral" style="position: absolute; right: 8px; bottom: 4px; width: 55px; opacity: 0.5; pointer-events: none;">
+            <img src="assets/images/coral2.png" alt="" class="why-coral">
+          </div>
+
+          <div class="w3-center w3-padding-16 w3-border" style="background-color: #e4f4e6;">
+            <i class="fa fa-pagelines w3-xxlarge w3-text-teal" aria-hidden="true"></i>
+            <h4 class="content-card-title">Organic Ingredients</h4>
+            <p class="content-card-copy">We believe in supporting organic ingredients where we can.</p>
+            <img src="assets/images/coral11.png" alt="" class="why-coral">
+          </div>
+
+          <div class="w3-center w3-padding-16 w3-border" style="background-color: #fff0df;">
+            <i class="fa fa-handshake-o w3-xxlarge w3-text-teal" aria-hidden="true"></i>
+            <h4 class="content-card-title">Local Farmers</h4>
+            <p class="content-card-copy">We value local farming and the people who grow our food.</p>
+            <img src="assets/images/coral13.png" alt="" class="why-coral">
           </div>
         </div>
       </div>
@@ -291,11 +301,35 @@
       </div>
 
       <div class="w3-container">
-        <h3>EXPLORE</h3><p><a href="#portfolio">Our Menu</a></p><p><a href="#favorites">Student Favorites</a></p><p><a href="#about">About Us</a></p><p><a href="#contact">Membership Rewards</a></p><p><a href="#question">FAQ</a></p>
+        <h3>EXPLORE</h3><p><a href="#portfolio">Our Menu</a></p><p><a href="#favorites">Student Favorites</a></p><p><a href="#about">About Us</a></p><p><a href="#contact">Membership Rewards</a></p>
+        <h3>CUSTOMER SERVICE</h3><p><a href="#question">FAQ</a></p><p><a href="#contact-us">Contact Us</a></p><p><a href="#feedback">Send Feedback</a></p>
         <p><a href="admin/login.php">Admin Login</a></p>
       </div>
 
+      <div class="w3-container" id="contact-us">
+        <h3>CONTACT US</h3>
+        <p>Questions about the menu or your order? Check our FAQ or leave us a note with the feedback form.</p>
+        <p class="demo-label">Class project demo information, not a real contact</p>
+        <p><i class="fa fa-envelope" aria-hidden="true"></i> hello@tidebites.example</p>
+        <p><i class="fa fa-map-marker" aria-hidden="true"></i> TideBites Demo Counter, Campus</p>
+      </div>
 
+      <div class="w3-container footer-feedback" id="feedback">
+        <h3>FEEDBACK</h3>
+        <form id="feedback-form" novalidate>
+          <label>Name (optional)<input type="text" name="name" maxlength="100" autocomplete="name"></label>
+          <span data-feedback-error="name" hidden></span>
+          <label>Email (optional)<input type="email" name="email" maxlength="254" autocomplete="email"></label>
+          <span data-feedback-error="email" hidden></span>
+          <label>Feedback Category<select name="category"></select></label>
+          <span data-feedback-error="category" hidden></span>
+          <label>Message (required)<textarea name="message" rows="4" maxlength="1000" required></textarea></label>
+          <span data-feedback-error="message" hidden></span>
+          <small data-feedback-counter></small>
+          <button type="submit">Submit</button>
+          <p id="feedback-status" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
     </footer>
 
     <div class="w3-center w3-padding-24 tb-footer-bottom">
@@ -317,6 +351,12 @@
           aria-label="View shopping cart">
       <i class="fa fa-shopping-cart" aria-hidden="true"></i>
       <span id="cart-badge" class="cart-badge" hidden>0</span>
+  </button>
+
+  <!-- Floating Back to Top (B-4; positioned directly below floating cart) -->
+  <button type="button" id="back-to-top" class="tb-back-to-top"
+          aria-label="Back to top" title="Back to top" hidden>
+      <i class="fa fa-chevron-up" aria-hidden="true"></i>
   </button>
 
   <!-- Dish, cart, review and confirmation dialogs; orders are submitted to api/orders/place.php -->
@@ -756,5 +796,7 @@
 
   <script src="js/script.js"></script>
   <script src="js/member.js"></script>
+  <script src="js/recommendations.js"></script>
+  <script src="js/feedback.js"></script>
 </body>
 </html>

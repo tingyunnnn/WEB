@@ -99,6 +99,7 @@ function tb_provision(PDO $root, string $database, string $username, #[Sensitive
         $accountOwned = true;
         foreach (['food_items' => 'SELECT, INSERT, UPDATE, DELETE', 'admins' => 'SELECT, INSERT', 'members' => 'SELECT, INSERT',
                   'member_points_accounts' => 'SELECT, INSERT, UPDATE', 'member_points_ledger' => 'SELECT, INSERT',
+                  'feedback' => 'SELECT, INSERT, UPDATE',
                   'orders' => 'SELECT, INSERT', 'order_items' => 'SELECT, INSERT', 'drink_options'=>'SELECT, INSERT, UPDATE, DELETE', 'utensils'=>'SELECT', 'order_utensils'=>'SELECT, INSERT'] as $table => $privileges) {
             $root->exec("GRANT $privileges ON `$database`.`$table` TO $account");
         }
@@ -184,7 +185,8 @@ function tb_migrate(PDO $root, string $database): array
     require_once __DIR__ . '/b1-migration.php';
     require_once __DIR__ . '/b2-migration.php';
     require_once __DIR__ . '/b3-migration.php';
-    return $result + tb_b1_migrate($root, $database) + tb_b2_migrate($root, $database) + tb_b3_migrate($root, $database);
+    require_once __DIR__ . '/b4-migration.php';
+    return $result + tb_b1_migrate($root, $database) + tb_b2_migrate($root, $database) + tb_b3_migrate($root, $database) + tb_b4_migrate($root, $database);
 }
 
 function tb_create_admin(PDO $pdo, string $username, #[SensitiveParameter] string $password): int

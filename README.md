@@ -9,6 +9,9 @@ TideBites is an ocean-themed campus dining website for students, featuring comfo
 ### Customer site (`index.html`)
 
 - Menu loaded from the database (`api/foods/list.php`); only active items are shown, ordered by display order, with optional limited-time campaign badges (`promo_tag`) managed in Admin Food Management.
+- Today's Recommendations (`api/foods/recommendations.php`, `js/recommendations.js`): deterministically selects up to 3 active meals/desserts per Asia/Taipei calendar day (never recommending inactive, deleted, or drink items), connected directly to the live dish detail and cart modal.
+- Customer Feedback integration (`api/feedback/submit.php`, `js/feedback.js`): accepts guest and signed-in member submissions (optional name/email, required category and 1–1000 char message), binds authenticated `member_id` on the server, auto-fills member contact info, and enforces validation, duplicate-submission prevention, and rate limiting.
+- Floating **Back to Top** button (`#back-to-top`) positioned below the floating cart with smooth scrolling and `prefers-reduced-motion` support.
 - ALL / MEALS / DESSERTS / DRINKS filters and up to six dishes per page.
 - Dish details, quantity selection, subtotals, campaign badges, and enlarged photos.
 - A browser-local cart with quantity controls, removal, optional utensils, customer name, phone, notes, campus pickup location, and live member discount / reward points preview.
@@ -22,6 +25,7 @@ TideBites is an ocean-themed campus dining website for students, featuring comfo
 - Sign-in with session, CSRF protection, and login throttling.
 - Food Management: list, search, filter by category and status, add, edit (including image upload and optional limited-time campaign tag such as `Midterm Special`, `Finals Special`, `Limited Edition`), activate / deactivate, and delete.
 - Orders: searchable, paginated order list and order detail pages (view only), clearly distinguishing **Member Order** vs **Guest Order**, historical student discounts vs new **Member 10% off** / **Points redeemed**, and reward points earned.
+- Feedback: paginated feedback inbox (`admin/feedback/index.php`) displaying submission time (Asia/Taipei), category, member/guest badge, name, email, escaped message content, and read/unread status, with category/status filters and CSRF-protected Mark as Read / Mark as Unread actions.
 
 ## Requirements
 
@@ -63,14 +67,14 @@ Run these from the project root in PowerShell. Passwords are typed into hidden p
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Migrate
    ```
 
-   After `Migrate` reports `result: PASS`, grant least-privilege permissions on the new B-1 / B-2 / B-3 tables to your existing app account (replace `tidebites` / `tidebites_app` if you customized them):
+   After `Migrate` reports `result: PASS`, grant least-privilege permissions on the new B-1 / B-2 / B-3 / B-4 tables to your existing app account (replace `tidebites` / `tidebites_app` if you customized them):
 
    ```powershell
-   mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.members TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT,UPDATE ON tidebites.member_points_accounts TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.member_points_ledger TO 'tidebites_app'@'localhost';"
+   mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.members TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT,UPDATE ON tidebites.member_points_accounts TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.member_points_ledger TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT,UPDATE ON tidebites.feedback TO 'tidebites_app'@'localhost';"
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Check
    ```
 
-   `Migrate` is safe to repeat and preserves existing food items, admin accounts, and historical orders. Do **not** run `-Action Install` or `SOURCE database/tidebites.sql` to upgrade an existing database; fresh `-Action Install` automatically creates all B-1 / B-2 / B-3 tables, seed data, and grants.
+   `Migrate` is safe to repeat and preserves existing food items, admin accounts, and historical orders. Do **not** run `-Action Install` or `SOURCE database/tidebites.sql` to upgrade an existing database; fresh `-Action Install` automatically creates all B-1 / B-2 / B-3 / B-4 tables, seed data, and grants.
 
 See `docs/database-setup.md` for details, troubleshooting, and macOS / Linux notes.
 
@@ -95,16 +99,17 @@ Always start the server with `router.php`; it blocks internal folders (`config/`
 
 - `index.html`: customer page content, dialogs, and resource links.
 - `css/style.css`, `css/ordering.css`, `css/member.css`: layout, responsive rules, animations, ordering dialog styles (drinks and utensils), and scoped ocean-themed member modal / Member Center styles.
-- `js/script.js`, `js/member.js`: menu loading, filters, pagination, dialogs, cart (drink variants and utensils), three-step checkout, order submission, member authentication, Member Center, FAQ, and sea-life effects.
-- `api/foods/list.php`: public menu API (GET, JSON).
+- `js/script.js`, `js/member.js`, `js/recommendations.js`, `js/feedback.js`: menu loading, filters, pagination, dialogs, cart (drink variants and utensils), three-step checkout, order submission, member authentication, Member Center, daily recommendations integration, feedback form integration, Back to Top, FAQ, and sea-life effects.
+- `api/foods/list.php`, `api/foods/recommendations.php`: public menu and daily recommendations APIs (GET, JSON).
+- `api/feedback/submit.php`: customer feedback submission API (POST, JSON; supports guest & authenticated member submissions with validation, duplicate prevention, and rate limiting).
 - `api/orders/place.php`: public order API (POST, JSON; attaches verified member session, applies B-3 member discount/points atomically, enforces `request_token` idempotency).
 - `api/orders/quote.php`: read-only server order pricing & rewards preview API (POST, JSON).
 - `api/orders/options.php`: pickup locations, bookable pickup times, drink options, utensil options, and reward rules for the cart (GET, JSON).
 - `api/members/`: member session, register, login, logout, profile, point history (`points.php`), order history, and order detail endpoints (JSON, isolated `TIDEBITES_MEMBER` session, CSRF, rate limiting).
-- `config/order-options.php`, `config/ordering.php`, `config/member-auth.php`: shared pickup rules, phone validation, drink/utensil pricing validation, member discount & points calculation engine, member auth/session/CSRF/rate-limit helpers, and transactional order placement.
-- `admin/`: Control Deck pages, shared includes, and admin CSS / JS.
+- `config/order-options.php`, `config/ordering.php`, `config/member-auth.php`, `config/recommendations.php`, `config/feedback.php`: shared pickup rules, phone validation, drink/utensil pricing validation, member discount & points calculation engine, member auth/session/CSRF/rate-limit helpers, daily recommendation selector, feedback validator, and transactional order placement.
+- `admin/`: Control Deck pages (Food Management, Orders, Feedback), shared includes, and admin CSS / JS.
 - `config/database.php`: shared PDO connection; reads the external local config.
-- `database/`: SQL schema and seed (`tidebites.sql`), B-1/B-2/B-3 incremental migrations (`b1.sql`, `b1-seed.sql`, `b1-migration.php`, `b2.sql`, `b2-migration.php`, `b3.sql`, `b3-migration.php`), and install / check / migrate / admin / test tools.
+- `database/`: SQL schema and seed (`tidebites.sql`), B-1/B-2/B-3/B-4 incremental migrations (`b1.sql`, `b1-seed.sql`, `b1-migration.php`, `b2.sql`, `b2-migration.php`, `b3.sql`, `b3-migration.php`, `b4.sql`, `b4-migration.php`), and install / check / migrate / admin / test tools.
 - `uploads/foods/`: images uploaded from the admin (ignored by Git).
 - `assets/`: food photos, decorative images, and icons.
 - `docs/`: database contract, setup, admin system, and test records.
