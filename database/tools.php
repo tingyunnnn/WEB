@@ -93,11 +93,13 @@ function tb_provision(PDO $root, string $database, string $username, #[Sensitive
         $root->exec('CREATE DATABASE `' . $database . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci');
         $databaseOwned = true;
         tb_import($root, $database);
+        tb_migrate($root, $database);
         $account = $root->quote($username) . "@'localhost'";
         $root->exec('CREATE USER ' . $account . ' IDENTIFIED BY ' . $root->quote($password));
         $accountOwned = true;
-        foreach (['food_items' => 'SELECT, INSERT, UPDATE, DELETE', 'admins' => 'SELECT, INSERT',
-                  'orders' => 'SELECT, INSERT', 'order_items' => 'SELECT, INSERT'] as $table => $privileges) {
+        foreach (['food_items' => 'SELECT, INSERT, UPDATE, DELETE', 'admins' => 'SELECT, INSERT', 'members' => 'SELECT, INSERT',
+                  'member_points_accounts' => 'SELECT, INSERT, UPDATE', 'member_points_ledger' => 'SELECT, INSERT',
+                  'orders' => 'SELECT, INSERT', 'order_items' => 'SELECT, INSERT', 'drink_options'=>'SELECT, INSERT, UPDATE, DELETE', 'utensils'=>'SELECT', 'order_utensils'=>'SELECT, INSERT'] as $table => $privileges) {
             $root->exec("GRANT $privileges ON `$database`.`$table` TO $account");
         }
     } catch (Throwable $e) {
@@ -174,9 +176,15 @@ function tb_migrate(PDO $root, string $database): array
     if ((int)$q->fetchColumn() !== 1) throw new RuntimeException('Database or orders table not found; nothing was changed.');
     $q = $root->prepare('SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?');
     $q->execute([$database, 'orders', 'pickup_time']);
-    if ((int)$q->fetchColumn() !== 0) return ['orders.pickup_time' => 'ALREADY_PRESENT'];
-    $root->exec('ALTER TABLE `' . $database . '`.`orders` ADD COLUMN pickup_time DATETIME NULL AFTER notes, ADD KEY idx_orders_pickup (pickup_time)');
-    return ['orders.pickup_time' => 'ADDED'];
+    $result = [];
+    if ((int)$q->fetchColumn() === 0) {
+        $root->exec('ALTER TABLE `' . $database . '`.`orders` ADD COLUMN pickup_time DATETIME NULL AFTER notes, ADD KEY idx_orders_pickup (pickup_time)');
+        $result['orders.pickup_time'] = 'ADDED';
+    }
+    require_once __DIR__ . '/b1-migration.php';
+    require_once __DIR__ . '/b2-migration.php';
+    require_once __DIR__ . '/b3-migration.php';
+    return $result + tb_b1_migrate($root, $database) + tb_b2_migrate($root, $database) + tb_b3_migrate($root, $database);
 }
 
 function tb_create_admin(PDO $pdo, string $username, #[SensitiveParameter] string $password): int

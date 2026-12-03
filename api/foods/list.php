@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 try {
     $pdo = tidebites_pdo();
     $stmt = $pdo->prepare(
-        'SELECT id, name, description, price, category, image_path, image_alt, sort_order
+        'SELECT id, name, description, price, category, image_path, image_alt, promo_tag, sort_order
          FROM food_items
          WHERE is_active = 1
          ORDER BY sort_order, id'
@@ -30,6 +30,8 @@ try {
 
     // Cast types so JSON output is well-typed for JS.
     foreach ($items as &$item) {
+        $item['includes_drink'] = $item['category'] === 'meals';
+        $item['promo_tag']  = ($item['promo_tag'] !== null && trim((string)$item['promo_tag']) !== '') ? (string)$item['promo_tag'] : null;
         $item['id']         = (int)   $item['id'];
         $item['price']      = (float) $item['price'];
         $item['sort_order'] = (int)   $item['sort_order'];

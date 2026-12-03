@@ -74,3 +74,5 @@ document.querySelectorAll('form[method="post"]').forEach(form => {
 window.addEventListener('pageshow', () => {
   document.querySelectorAll('button[type="submit"]').forEach(button => { button.disabled = false; });
 });
+
+(() => {const category=document.querySelector('.food-form #category'), image=document.querySelector('.food-form #image'), settings=document.getElementById('drink-settings');if(!category||!image||!settings)return;function update(){settings.hidden=category.value!=='drinks';image.required=image.dataset.newFood==='1'&&category.value!=='drinks';}category.addEventListener('change',update);update();})();

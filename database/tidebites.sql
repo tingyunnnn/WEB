@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS food_items (
     category VARCHAR(20) NOT NULL,
     image_path VARCHAR(500) NOT NULL,
     image_alt VARCHAR(500) NOT NULL,
+    promo_tag VARCHAR(50) NULL DEFAULT NULL,
     sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     is_active TINYINT UNSIGNED NOT NULL DEFAULT 1,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -27,7 +28,7 @@ CREATE TABLE IF NOT EXISTS food_items (
     CONSTRAINT chk_food_name CHECK (CHAR_LENGTH(TRIM(name)) > 0),
     CONSTRAINT chk_food_description CHECK (CHAR_LENGTH(TRIM(description)) > 0),
     CONSTRAINT chk_food_price CHECK (price >= 0),
-    CONSTRAINT chk_food_category CHECK (category COLLATE utf8mb4_0900_as_cs IN ('meals', 'desserts')),
+    CONSTRAINT chk_food_category CHECK (category COLLATE utf8mb4_0900_as_cs IN ('meals', 'desserts', 'drinks')),
     CONSTRAINT chk_food_image CHECK (CHAR_LENGTH(TRIM(image_path)) > 0),
     CONSTRAINT chk_food_active CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -43,20 +44,51 @@ CREATE TABLE IF NOT EXISTS admins (
     CONSTRAINT chk_admin_hash CHECK (CHAR_LENGTH(password_hash) >= 60)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 -- statement
+CREATE TABLE IF NOT EXISTS members (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(32) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_member_email (email),
+    CONSTRAINT chk_member_name CHECK (CHAR_LENGTH(TRIM(name)) > 0),
+    CONSTRAINT chk_member_email CHECK (CHAR_LENGTH(TRIM(email)) > 0),
+    CONSTRAINT chk_member_phone CHECK (CHAR_LENGTH(TRIM(phone)) > 0),
+    CONSTRAINT chk_member_hash CHECK (CHAR_LENGTH(password_hash) >= 60)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- statement
 CREATE TABLE IF NOT EXISTS orders (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    member_id INT UNSIGNED NULL,
     customer_name VARCHAR(100) NULL,
     phone VARCHAR(32) NULL,
     delivery_location VARCHAR(255) NOT NULL,
     notes VARCHAR(500) NULL,
     pickup_time DATETIME NULL,
+    drink_upgrade_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    utensil_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    discount_type VARCHAR(32) NOT NULL DEFAULT 'legacy',
+    pricing_version SMALLINT NOT NULL DEFAULT 1,
+    eligible_subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
+    member_discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    points_discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    points_spent INT UNSIGNED NOT NULL DEFAULT 0,
+    points_earned INT UNSIGNED NOT NULL DEFAULT 0,
+    request_token VARCHAR(64) NULL,
+    request_hash CHAR(64) NULL,
     subtotal DECIMAL(10,2) NOT NULL,
     discount_amount DECIMAL(10,2) NOT NULL,
     total_amount DECIMAL(10,2) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_orders_request_token (request_token),
+    KEY idx_orders_member (member_id, created_at, id),
     KEY idx_orders_created (created_at, id),
     KEY idx_orders_pickup (pickup_time),
+    CONSTRAINT fk_orders_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL,
     CONSTRAINT chk_order_location CHECK (CHAR_LENGTH(TRIM(delivery_location)) > 0),
     CONSTRAINT chk_order_subtotal CHECK (subtotal >= 0),
     CONSTRAINT chk_order_discount CHECK (discount_amount >= 0 AND discount_amount <= subtotal),
@@ -70,6 +102,11 @@ CREATE TABLE IF NOT EXISTS order_items (
     food_name VARCHAR(150) NOT NULL,
     unit_price DECIMAL(10,2) NOT NULL,
     quantity SMALLINT UNSIGNED NOT NULL,
+    drink_food_item_id INT UNSIGNED NULL,
+    drink_name VARCHAR(150) NULL,
+    drink_upgrade_unit_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+    drink_choice VARCHAR(20) NULL,
+    CONSTRAINT fk_order_drink FOREIGN KEY(drink_food_item_id) REFERENCES food_items(id) ON DELETE SET NULL,
     PRIMARY KEY (id),
     KEY idx_order_items_order (order_id),
     KEY idx_order_items_food (food_item_id),
@@ -124,3 +161,99 @@ FROM (
     SELECT 20, 'Seafood Pasta', 'Al dente spaghetti loaded with plump shrimp, squid rings, and clams in a savory garlic-white wine tomato sauce. Fresh coastal flavors in every bite.', 189.00, 'meals', 'assets/images/seafood-pasta.jpg', 'Spaghetti tossed with shrimp, squid, and clams in a garlic tomato sauce.', 20
 ) AS seed
 WHERE NOT EXISTS (SELECT 1 FROM food_items LIMIT 1);
+
+-- statement
+CREATE TABLE IF NOT EXISTS drink_options (
+ food_item_id INT UNSIGNED PRIMARY KEY,
+ upgrade_price DECIMAL(10,2) NOT NULL CHECK (upgrade_price >= 0),
+ is_default TINYINT NOT NULL DEFAULT 0 CHECK (is_default IN (0,1)),
+ is_active TINYINT NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+ default_slot TINYINT GENERATED ALWAYS AS (CASE WHEN is_default=1 THEN 1 ELSE NULL END) STORED UNIQUE,
+ FOREIGN KEY (food_item_id) REFERENCES food_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+-- statement
+CREATE TABLE IF NOT EXISTS utensils (
+ code VARCHAR(32) PRIMARY KEY, name VARCHAR(150) NOT NULL,
+ price DECIMAL(10,2) NOT NULL CHECK(price>=0),
+ max_quantity SMALLINT NOT NULL DEFAULT 10 CHECK(max_quantity BETWEEN 0 AND 10),
+ is_active TINYINT NOT NULL DEFAULT 1 CHECK(is_active IN (0,1))
+) ENGINE=InnoDB;
+-- statement
+CREATE TABLE IF NOT EXISTS order_utensils (
+ order_id INT UNSIGNED NOT NULL, code VARCHAR(32) NOT NULL,
+ name VARCHAR(150) NOT NULL, unit_price DECIMAL(10,2) NOT NULL CHECK(unit_price>=0),
+ quantity SMALLINT NOT NULL CHECK(quantity BETWEEN 1 AND 10),
+ PRIMARY KEY(order_id,code), FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+-- statement
+CREATE TABLE IF NOT EXISTS ordering_seeds (code VARCHAR(50) PRIMARY KEY) ENGINE=InnoDB;
+-- statement
+CREATE TABLE IF NOT EXISTS member_points_accounts (
+    member_id INT UNSIGNED NOT NULL,
+    balance INT UNSIGNED NOT NULL DEFAULT 0,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (member_id),
+    CONSTRAINT fk_points_account_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT,
+    CONSTRAINT chk_points_balance CHECK (balance >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- statement
+CREATE TABLE IF NOT EXISTS member_points_ledger (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    member_id INT UNSIGNED NOT NULL,
+    order_id INT UNSIGNED NOT NULL,
+    event_type VARCHAR(20) NOT NULL,
+    points_delta INT NOT NULL,
+    balance_after INT UNSIGNED NOT NULL,
+    note VARCHAR(255) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_points_order_event (order_id, event_type),
+    KEY idx_points_ledger_member (member_id, created_at, id),
+    CONSTRAINT fk_points_ledger_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_points_ledger_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT,
+    CONSTRAINT chk_points_event_type CHECK (event_type COLLATE utf8mb4_0900_as_cs IN ('earn', 'redeem', 'reversal')),
+    CONSTRAINT chk_points_delta_nonzero CHECK (points_delta <> 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- statement
+START TRANSACTION;
+-- statement
+INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-black-tea');
+-- statement
+SET @b1_seed_new = ROW_COUNT();
+-- statement
+INSERT INTO food_items(name,description,price,category,image_path,image_alt)
+SELECT 'Black Tea','A refreshing black tea to enjoy with your meal.',25,'drinks','assets/images/icon.png','Drink image coming soon' WHERE @b1_seed_new=1;
+-- statement
+INSERT INTO drink_options(food_item_id,upgrade_price,is_default)
+SELECT LAST_INSERT_ID(),0,1 WHERE @b1_seed_new=1;
+-- statement
+INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-milk-tea');
+-- statement
+SET @b1_seed_new = ROW_COUNT();
+-- statement
+INSERT INTO food_items(name,description,price,category,image_path,image_alt)
+SELECT 'Fresh Milk Tea','Smooth black tea with fresh milk for a comforting sip.',45,'drinks','assets/images/icon.png','Drink image coming soon' WHERE @b1_seed_new=1;
+-- statement
+INSERT INTO drink_options(food_item_id,upgrade_price,is_default)
+SELECT LAST_INSERT_ID(),20,0 WHERE @b1_seed_new=1;
+-- statement
+INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-chopsticks');
+-- statement
+SET @b1_seed_new = ROW_COUNT();
+-- statement
+INSERT IGNORE INTO utensils(code,name,price,max_quantity) SELECT 'chopsticks','Chopsticks',5,10 WHERE @b1_seed_new=1;
+-- statement
+INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-spoon');
+-- statement
+SET @b1_seed_new = ROW_COUNT();
+-- statement
+INSERT IGNORE INTO utensils(code,name,price,max_quantity) SELECT 'spoon','Spoon',5,10 WHERE @b1_seed_new=1;
+-- statement
+INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-straw');
+-- statement
+SET @b1_seed_new = ROW_COUNT();
+-- statement
+INSERT IGNORE INTO utensils(code,name,price,max_quantity) SELECT 'straw','Straw',5,10 WHERE @b1_seed_new=1;
+-- statement
+COMMIT;
