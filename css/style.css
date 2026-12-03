@@ -188,7 +188,7 @@ header p{
   margin: 0;
 }
 
-/* ==Student Discount 區塊== */
+/* ==Membership Rewards 區塊== */
 #contact > p {
   font-size: 1.05rem;
   line-height: 1.75;
@@ -981,7 +981,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 #contact .faq-card:nth-child(6n+1) { border-top: 6px solid #ff9e8f !important; }
 #contact .faq-card:nth-child(6n+2) { border-top: 6px solid #7dcde1 !important; }
 #contact .faq-card:nth-child(6n+3) { border-top: 6px solid #ffcc6f !important; }
-#contact .faq-card:nth-child(6n+4) { border-top: 6px solid #b1a0e9 !important; }
+#contact .faq-card:nth-child(6n+4) { border-top: 6px solid #5b9fd6 !important; }
 #contact .faq-card:nth-child(6n+5) { border-top: 6px solid #94d8ac !important; }
 #contact .faq-card:nth-child(6n+6) { border-top: 6px solid #ffb0cd !important; }
 #contact .faq-card:hover { transform: translateY(-4px); box-shadow: 0 15px 32px rgba(11,90,130,.16); }
@@ -1136,7 +1136,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ff9a66; outline-offs
 
 /* 滑鼠移入時觸發 */
 #about .why-choose-grid > div:hover,
-#contact .student-offer:hover {
+#contact .rewards-card:hover {
     animation: shake 0.5s ease-in-out;
 }
 
@@ -1526,7 +1526,7 @@ header #header-title {
 }
 
 
-/* ===== Seamless ocean waves + shared Student Discount gradient ===== */
+/* ===== Seamless ocean waves + shared Membership Rewards gradient ===== */
 /* Same gradient covers the upper transition, #contact and footer transition. */
 .contact-background {
   position: relative;
@@ -2182,7 +2182,7 @@ html, body { font-size: 16px; }
 footer p { font-size: 1.1rem; }/* Larger footer text made the hours table reach the treasure chest; keep room for it. */
 @media (min-width: 601px) { .tb-footer { padding-bottom: 110px !important; } }
 @media (max-width: 600px) { .tb-footer { padding-bottom: 90px !important; } }
-/* ===== Compact homepage: recommendations, brand and student offer ===== */
+/* ===== Compact homepage: recommendations, brand and membership rewards ===== */
 #favorites { position: relative; isolation: isolate; overflow: hidden; }
 #favorites {
   position: relative;
@@ -2416,17 +2416,35 @@ footer p { font-size: 1.1rem; }/* Larger footer text made the hours table reach 
     height: auto;
     aspect-ratio: 1 / 1;
 }
-.student-offer { background:#a091cd; color:#fff; padding:24px 30px; box-shadow:0 8px 24px rgba(80,55,140,.15); }
-.offer-top { display:flex; justify-content:space-between; align-items:center; gap:20px; }
-.offer-top p { margin:0; }
-.offer-eyebrow { font-size:.85rem; letter-spacing:.12em; font-weight:700; color:#f0eaff; }
-.offer-amount { font-size:clamp(3rem,8vw,5.5rem); font-weight:900; line-height:1.15; }
-.offer-amount span { font-size:.48em; }
-.offer-icon { font-size:clamp(3rem,9vw,7rem); color:#e7dcff; }
-.offer-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; border-top:1px solid rgba(255,255,255,.4); padding-top:18px; margin-top:20px; }
-.offer-steps div { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; font-weight:700; }
-.offer-steps i { font-size:1.65rem; }
-.offer-note { color:#53417f; font-size:1.1rem; margin:12px 0 0; }
+.rewards-card { background:linear-gradient(135deg,#12516d 0%,#087da6 100%); color:#fff; padding:28px 30px; border-radius:24px; box-shadow:var(--tb-shadow); }
+.rewards-top { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.rewards-top p { margin:0; }
+.rewards-top h3 { font-size:clamp(1.8rem,4vw,2.6rem); font-weight:900; margin:4px 0 8px; }
+.rewards-eyebrow { font-size:.85rem; letter-spacing:.12em; font-weight:700; color:var(--tb-sky); }
+.rewards-icon { font-size:clamp(3rem,9vw,7rem); color:var(--tb-sky); }
+.rewards-perks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; list-style:none; padding:0; margin:22px 0; }
+.rewards-perks li { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:16px 12px; border-radius:16px; background:var(--tb-cream); color:var(--tb-deep); }
+.rewards-perks i { font-size:1.65rem; color:var(--tb-ocean); }
+.rewards-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+.rewards-btn { min-width:180px; min-height:46px; padding:10px 24px; border:2px solid #fff; border-radius:999px; background:transparent; color:#fff; font-weight:800; cursor:pointer; }
+.rewards-btn.is-primary { background:var(--tb-peach); border-color:var(--tb-peach); color:var(--tb-deep); }
+.rewards-btn:hover { transform:translateY(-2px); }
+.rewards-btn:focus-visible { outline:3px solid var(--tb-coral); outline-offset:3px; }
+.rewards-btn[hidden] { display:none; }
+.rewards-note { color:var(--tb-deep); font-size:1.1rem; text-align:center; margin:12px 0 0; }
+.rewards-note a { font-weight:700; color:var(--tb-deep); }
+.limited-banner { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 20px; border-radius:16px; background:var(--tb-cream); border-left:6px solid var(--tb-coral); color:var(--tb-deep); }
+.limited-banner p { flex:1 1 220px; margin:0; font-size:1rem; }
+.limited-banner strong { margin-right:8px; }
+.limited-banner a { font-weight:700; color:var(--tb-deep); }
+@media (max-width:600px) {
+  #contact > .nav-title { padding-right:80px; }
+  .rewards-card { padding:22px 18px; }
+  .rewards-icon { display:none; }
+  .rewards-perks { grid-template-columns:1fr; }
+  .rewards-btn { width:100%; }
+}
+@media (prefers-reduced-motion:reduce) { #contact .rewards-card:hover { animation:none; } .rewards-btn:hover { transform:none; } }
 #contact .faq-question { padding-bottom:17px !important; }
 .tb-footer > .w3-container {
     padding-left: 40px;
