@@ -5,7 +5,7 @@ INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-black-tea');
 SET @b1_seed_new = ROW_COUNT();
 -- statement
 INSERT INTO food_items(name,description,price,category,image_path,image_alt)
-SELECT 'Black Tea','A refreshing black tea to enjoy with your meal.',25,'drinks','assets/images/icon.png','Drink image coming soon' WHERE @b1_seed_new=1;
+SELECT 'Black Tea','A refreshing black tea to enjoy with your meal.',25,'drinks','assets/images/black-tea.png','A cup of black tea.' WHERE @b1_seed_new=1;
 -- statement
 INSERT INTO drink_options(food_item_id,upgrade_price,is_default)
 SELECT LAST_INSERT_ID(),0,1 WHERE @b1_seed_new=1;
@@ -15,7 +15,7 @@ INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-milk-tea');
 SET @b1_seed_new = ROW_COUNT();
 -- statement
 INSERT INTO food_items(name,description,price,category,image_path,image_alt)
-SELECT 'Fresh Milk Tea','Smooth black tea with fresh milk for a comforting sip.',45,'drinks','assets/images/icon.png','Drink image coming soon' WHERE @b1_seed_new=1;
+SELECT 'Fresh Milk Tea','Smooth black tea with fresh milk for a comforting sip.',45,'drinks','assets/images/fresh-milk-tea.png','A cup of fresh milk tea.' WHERE @b1_seed_new=1;
 -- statement
 INSERT INTO drink_options(food_item_id,upgrade_price,is_default)
 SELECT LAST_INSERT_ID(),20,0 WHERE @b1_seed_new=1;

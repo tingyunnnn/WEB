@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS orders (
     delivery_location VARCHAR(255) NOT NULL,
     notes VARCHAR(500) NULL,
     pickup_time DATETIME NULL,
+    is_preorder TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    order_status VARCHAR(20) NOT NULL DEFAULT 'placed',
     drink_upgrade_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
     utensil_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
     discount_type VARCHAR(32) NOT NULL DEFAULT 'legacy',
@@ -77,19 +79,27 @@ CREATE TABLE IF NOT EXISTS orders (
     points_discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
     points_spent INT UNSIGNED NOT NULL DEFAULT 0,
     points_earned INT UNSIGNED NOT NULL DEFAULT 0,
+    points_credited TINYINT UNSIGNED NOT NULL DEFAULT 1,
     request_token VARCHAR(64) NULL,
     request_hash CHAR(64) NULL,
     subtotal DECIMAL(10,2) NOT NULL,
     discount_amount DECIMAL(10,2) NOT NULL,
     total_amount DECIMAL(10,2) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    cancelled_at DATETIME NULL DEFAULT NULL,
+    completed_at DATETIME NULL DEFAULT NULL,
+    points_credited_at DATETIME NULL DEFAULT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_orders_request_token (request_token),
     KEY idx_orders_member (member_id, created_at, id),
     KEY idx_orders_created (created_at, id),
     KEY idx_orders_pickup (pickup_time),
+    KEY idx_orders_status_pickup (order_status, pickup_time),
     CONSTRAINT fk_orders_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL,
     CONSTRAINT chk_order_location CHECK (CHAR_LENGTH(TRIM(delivery_location)) > 0),
+    CONSTRAINT chk_order_preorder CHECK (is_preorder IN (0, 1)),
+    CONSTRAINT chk_order_status CHECK (order_status COLLATE utf8mb4_0900_as_cs IN ('placed', 'completed', 'cancelled')),
+    CONSTRAINT chk_order_points_credited CHECK (points_credited IN (0, 1)),
     CONSTRAINT chk_order_subtotal CHECK (subtotal >= 0),
     CONSTRAINT chk_order_discount CHECK (discount_amount >= 0 AND discount_amount <= subtotal),
     CONSTRAINT chk_order_total CHECK (total_amount = subtotal - discount_amount)
@@ -249,7 +259,7 @@ INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-black-tea');
 SET @b1_seed_new = ROW_COUNT();
 -- statement
 INSERT INTO food_items(name,description,price,category,image_path,image_alt)
-SELECT 'Black Tea','A refreshing black tea to enjoy with your meal.',25,'drinks','assets/images/icon.png','Drink image coming soon' WHERE @b1_seed_new=1;
+SELECT 'Black Tea','A refreshing black tea to enjoy with your meal.',25,'drinks','assets/images/black-tea.png','A cup of black tea.' WHERE @b1_seed_new=1;
 -- statement
 INSERT INTO drink_options(food_item_id,upgrade_price,is_default)
 SELECT LAST_INSERT_ID(),0,1 WHERE @b1_seed_new=1;
@@ -259,7 +269,7 @@ INSERT IGNORE INTO ordering_seeds(code) VALUES ('b1-milk-tea');
 SET @b1_seed_new = ROW_COUNT();
 -- statement
 INSERT INTO food_items(name,description,price,category,image_path,image_alt)
-SELECT 'Fresh Milk Tea','Smooth black tea with fresh milk for a comforting sip.',45,'drinks','assets/images/icon.png','Drink image coming soon' WHERE @b1_seed_new=1;
+SELECT 'Fresh Milk Tea','Smooth black tea with fresh milk for a comforting sip.',45,'drinks','assets/images/fresh-milk-tea.png','A cup of fresh milk tea.' WHERE @b1_seed_new=1;
 -- statement
 INSERT INTO drink_options(food_item_id,upgrade_price,is_default)
 SELECT LAST_INSERT_ID(),20,0 WHERE @b1_seed_new=1;

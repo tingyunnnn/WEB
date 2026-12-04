@@ -222,7 +222,7 @@ $rows = [
 ];
 
 // B-1 approved seed expectation, independent of SQL extraction.
-$rows[]=['id'=>21,'name'=>'Black Tea','description'=>'A refreshing black tea to enjoy with your meal.','price'=>'25.00','category'=>'drinks','image_path'=>'assets/images/icon.png','image_alt'=>'Drink image coming soon','sort_order'=>0];
-$rows[]=['id'=>22,'name'=>'Fresh Milk Tea','description'=>'Smooth black tea with fresh milk for a comforting sip.','price'=>'45.00','category'=>'drinks','image_path'=>'assets/images/icon.png','image_alt'=>'Drink image coming soon','sort_order'=>0];
+$rows[]=['id'=>21,'name'=>'Black Tea','description'=>'A refreshing black tea to enjoy with your meal.','price'=>'25.00','category'=>'drinks','image_path'=>'assets/images/black-tea.png','image_alt'=>'A cup of black tea.','sort_order'=>0];
+$rows[]=['id'=>22,'name'=>'Fresh Milk Tea','description'=>'Smooth black tea with fresh milk for a comforting sip.','price'=>'45.00','category'=>'drinks','image_path'=>'assets/images/fresh-milk-tea.png','image_alt'=>'A cup of fresh milk tea.','sort_order'=>0];
 usort($rows,static fn($a,$b)=>[$a['sort_order'],$a['id']]<=>[$b['sort_order'],$b['id']]);
 return $rows;

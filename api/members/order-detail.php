@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/member-auth.php';
+require_once dirname(__DIR__, 2) . '/config/order-options.php';
 member_api_headers();
 member_require_method('GET');
 
@@ -19,6 +20,8 @@ try {
     // Strictly enforce ownership by session member_id; never disclose another user's or guest's order.
     $stmt = $pdo->prepare(
         'SELECT id, customer_name, phone, delivery_location, notes, pickup_time,
+                is_preorder, order_status, points_credited,
+                cancelled_at, completed_at, points_credited_at,
                 eligible_subtotal, subtotal, member_discount_amount, points_discount_amount,
                 points_spent, points_earned, discount_amount, discount_type, total_amount,
                 drink_upgrade_amount, utensil_amount, pricing_version, created_at
@@ -74,6 +77,8 @@ try {
         ];
     }
 
+    $cancelMeta = tidebites_order_cancel_meta($order);
+
     member_json(200, [
         'order' => [
             'id' => (int)$order['id'],
@@ -81,6 +86,15 @@ try {
             'phone' => $order['phone'],
             'delivery_location' => (string)$order['delivery_location'],
             'pickup_time' => member_format_taipei($order['pickup_time']),
+            'is_preorder' => $cancelMeta['is_preorder'],
+            'order_status' => $cancelMeta['order_status'],
+            'points_credited' => (int)($order['points_credited'] ?? 1) === 1,
+            'cancelled_at' => member_format_taipei($order['cancelled_at'] ?? null),
+            'completed_at' => member_format_taipei($order['completed_at'] ?? null),
+            'points_credited_at' => member_format_taipei($order['points_credited_at'] ?? null),
+            'can_cancel' => $cancelMeta['can_cancel'],
+            'cancel_deadline' => $cancelMeta['cancel_deadline'],
+            'cancel_reason' => $cancelMeta['cancel_reason'],
             'notes' => $order['notes'] ?? '',
             'created_at' => member_format_taipei((string)$order['created_at']),
             'items' => $items,

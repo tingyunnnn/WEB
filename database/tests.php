@@ -233,7 +233,8 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $reject('schema_ddl_denied', fn() => $pdo->exec('CREATE TABLE forbidden (id INT)'), [1142]);
         $reject('admin_update_denied', fn() => $pdo->exec("UPDATE admins SET username='hijacked' WHERE id=$adminId"), [1142]);
         $reject('admin_delete_denied', fn() => $pdo->exec('DELETE FROM admins'), [1142]);
-        $reject('orders_update_denied', fn() => $pdo->exec("UPDATE orders SET delivery_location='Hijacked' WHERE id=1"), [1142]);
+        $reject('orders_update_denied', fn() => $pdo->exec("UPDATE orders SET delivery_location='Hijacked' WHERE id=1"), [1142, 1143]);
+        $reject('orders_amount_update_denied', fn() => $pdo->exec("UPDATE orders SET total_amount=0 WHERE id=1"), [1142, 1143]);
         $reject('orders_delete_denied', fn() => $pdo->exec('DELETE FROM orders WHERE id=1'), [1142]);
         $reject('order_items_update_denied', fn() => $pdo->exec('UPDATE order_items SET quantity=1 WHERE id=1'), [1142]);
         $reject('order_items_delete_denied', fn() => $pdo->exec('DELETE FROM order_items WHERE id=1'), [1142]);

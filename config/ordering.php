@@ -6,6 +6,8 @@ if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE
     exit;
 }
 
+require_once __DIR__ . '/order-options.php';
+
 const TB_MEMBER_DISCOUNT_PERCENT = 10;
 const TB_POINTS_EARN_UNIT_NTD = 100;
 const TB_POINTS_EARN_PER_UNIT = 1;
@@ -351,6 +353,7 @@ function tb_fetch_order_receipt(PDO $pdo, int $orderId, bool $idempotentReplay =
 
     $memberId = $order['member_id'] !== null ? (int)$order['member_id'] : null;
     $pointsAfter = $memberId !== null ? tb_member_points_balance($pdo, $memberId, false) : null;
+    $cancelMeta = tidebites_order_cancel_meta($order);
 
     return [
         'order_id' => (int)$order['id'],
@@ -359,6 +362,11 @@ function tb_fetch_order_receipt(PDO $pdo, int $orderId, bool $idempotentReplay =
         'delivery_location' => (string)$order['delivery_location'],
         'notes' => (string)($order['notes'] ?? ''),
         'pickup_time' => $pickupLocal,
+        'is_preorder' => $cancelMeta['is_preorder'],
+        'order_status' => $cancelMeta['order_status'],
+        'points_credited' => (int)($order['points_credited'] ?? 1) === 1,
+        'can_cancel' => $cancelMeta['can_cancel'],
+        'cancel_deadline' => $cancelMeta['cancel_deadline'],
         'items' => $items,
         'utensils' => $utensils,
         'eligible_subtotal' => tb_whole_price($order['eligible_subtotal']),
@@ -377,4 +385,200 @@ function tb_fetch_order_receipt(PDO $pdo, int $orderId, bool $idempotentReplay =
         'points_balance_after' => $pointsAfter,
         'idempotent_replay' => $idempotentReplay,
     ];
+}
+
+/**
+ * Atomically cancel a member's own order (P20 & P21):
+ * - Fixed lock order: 1) member_points_accounts FOR UPDATE -> 2) orders FOR UPDATE.
+ * - Verifies ownership, 'placed' status, and >= 24 hours before pickup time.
+ * - Refunds any points_spent with a single 'reversal' ledger entry (guarded by UNIQUE(order_id, event_type)).
+ * - Never credits pending preorder points_earned.
+ */
+function tb_cancel_member_order(PDO $pdo, int $memberId, int $orderId, ?DateTimeImmutable $now = null): array
+{
+    $pdo->beginTransaction();
+    try {
+        $currentBalance = tb_member_points_balance($pdo, $memberId, true);
+
+        $stmt = $pdo->prepare('SELECT * FROM orders WHERE id = ? AND member_id = ? FOR UPDATE');
+        $stmt->execute([$orderId, $memberId]);
+        $order = $stmt->fetch();
+        if (!$order) {
+            throw new TbOrderError('Order not found.', 'ORDER_NOT_FOUND', 404);
+        }
+
+        $status = (string)($order['order_status'] ?? 'placed');
+        if ($status === 'cancelled') {
+            throw new TbOrderError('This order has already been cancelled.', 'ORDER_ALREADY_CANCELLED', 409);
+        }
+        if ($status === 'completed') {
+            throw new TbOrderError('Completed orders cannot be cancelled.', 'ORDER_ALREADY_COMPLETED', 409);
+        }
+
+        $cancelMeta = tidebites_order_cancel_meta($order, $now);
+        if (!$cancelMeta['can_cancel']) {
+            throw new TbOrderError(
+                $cancelMeta['cancel_reason'] ?: 'This order can no longer be cancelled.',
+                'CANCEL_DEADLINE_PASSED',
+                422
+            );
+        }
+
+        $upd = $pdo->prepare(
+            "UPDATE orders
+             SET order_status = 'cancelled', cancelled_at = UTC_TIMESTAMP()
+             WHERE id = ? AND member_id = ? AND order_status = 'placed'"
+        );
+        $upd->execute([$orderId, $memberId]);
+        if ($upd->rowCount() !== 1) {
+            throw new TbOrderError('This order can no longer be cancelled.', 'ORDER_STATUS_CONFLICT', 409);
+        }
+
+        $pointsSpent = (int)($order['points_spent'] ?? 0);
+        $pointsRefunded = 0;
+        $newBalance = $currentBalance;
+
+        if ($pointsSpent > 0) {
+            $checkRev = $pdo->prepare(
+                "SELECT COUNT(*) FROM member_points_ledger WHERE order_id = ? AND event_type = 'reversal'"
+            );
+            $checkRev->execute([$orderId]);
+            if ((int)$checkRev->fetchColumn() === 0) {
+                $newBalance = $currentBalance + $pointsSpent;
+                $ledger = $pdo->prepare(
+                    'INSERT INTO member_points_ledger (member_id, order_id, event_type, points_delta, balance_after, note)
+                     VALUES (?, ?, ?, ?, ?, ?)'
+                );
+                $ledger->execute([
+                    $memberId,
+                    $orderId,
+                    'reversal',
+                    $pointsSpent,
+                    $newBalance,
+                    'Refunded ' . $pointsSpent . ' pts from cancelled Order #' . $orderId,
+                ]);
+                $updPts = $pdo->prepare('UPDATE member_points_accounts SET balance = ? WHERE member_id = ?');
+                $updPts->execute([$newBalance, $memberId]);
+                $pointsRefunded = $pointsSpent;
+            }
+        }
+
+        $pdo->commit();
+
+        return [
+            'order_id' => $orderId,
+            'order_status' => 'cancelled',
+            'points_refunded' => $pointsRefunded,
+            'points_balance_after' => $newBalance,
+        ];
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
+
+/**
+ * Atomically mark an order as manually completed by an admin (P20 & P21 addendum):
+ * - Never completes a cancelled order.
+ * - Idempotent if already completed (never double-credits points).
+ * - If member preorder has pending points (points_credited = 0 && points_earned > 0),
+ *   credits member_points_accounts and inserts 'earn' into member_points_ledger in the same transaction.
+ */
+function tb_admin_complete_order(PDO $pdo, int $orderId): array
+{
+    $pdo->beginTransaction();
+    try {
+        // Peek member_id first so we lock member_points_accounts before orders (deadlock-free lock order).
+        $peek = $pdo->prepare('SELECT member_id FROM orders WHERE id = ?');
+        $peek->execute([$orderId]);
+        $peekRow = $peek->fetch();
+        if (!$peekRow) {
+            throw new TbOrderError('Order not found.', 'ORDER_NOT_FOUND', 404);
+        }
+        $memberId = $peekRow['member_id'] !== null ? (int)$peekRow['member_id'] : null;
+        $currentBalance = $memberId !== null ? tb_member_points_balance($pdo, $memberId, true) : null;
+
+        $stmt = $pdo->prepare('SELECT * FROM orders WHERE id = ? FOR UPDATE');
+        $stmt->execute([$orderId]);
+        $order = $stmt->fetch();
+        if (!$order) {
+            throw new TbOrderError('Order not found.', 'ORDER_NOT_FOUND', 404);
+        }
+
+        $status = (string)($order['order_status'] ?? 'placed');
+        if ($status === 'cancelled') {
+            throw new TbOrderError('Cancelled orders cannot be marked as completed.', 'ORDER_CANCELLED', 409);
+        }
+        if ($status === 'completed') {
+            $pdo->commit();
+            return [
+                'order_id' => $orderId,
+                'order_status' => 'completed',
+                'already_completed' => true,
+                'points_credited_now' => 0,
+                'points_balance_after' => $currentBalance,
+            ];
+        }
+
+        $pointsEarned = (int)($order['points_earned'] ?? 0);
+        $alreadyCredited = (int)($order['points_credited'] ?? 1) === 1;
+        $shouldCredit = ($memberId !== null && !$alreadyCredited && $pointsEarned > 0);
+        $pointsCreditedNow = 0;
+        $newBalance = $currentBalance;
+
+        $upd = $pdo->prepare(
+            "UPDATE orders
+             SET order_status = 'completed',
+                 completed_at = UTC_TIMESTAMP(),
+                 points_credited = 1,
+                 points_credited_at = CASE WHEN points_credited = 0 AND points_earned > 0 THEN UTC_TIMESTAMP() ELSE points_credited_at END
+             WHERE id = ? AND order_status = 'placed'"
+        );
+        $upd->execute([$orderId]);
+        if ($upd->rowCount() !== 1) {
+            throw new TbOrderError('Order status changed concurrently. Please refresh and try again.', 'ORDER_STATUS_CONFLICT', 409);
+        }
+
+        if ($shouldCredit) {
+            $checkEarn = $pdo->prepare(
+                "SELECT COUNT(*) FROM member_points_ledger WHERE order_id = ? AND event_type = 'earn'"
+            );
+            $checkEarn->execute([$orderId]);
+            if ((int)$checkEarn->fetchColumn() === 0) {
+                $newBalance = (int)$currentBalance + $pointsEarned;
+                $ledger = $pdo->prepare(
+                    'INSERT INTO member_points_ledger (member_id, order_id, event_type, points_delta, balance_after, note)
+                     VALUES (?, ?, ?, ?, ?, ?)'
+                );
+                $ledger->execute([
+                    $memberId,
+                    $orderId,
+                    'earn',
+                    $pointsEarned,
+                    $newBalance,
+                    'Earned ' . $pointsEarned . ($pointsEarned === 1 ? ' pt' : ' pts') . ' from completed Preorder #' . $orderId,
+                ]);
+                $updPts = $pdo->prepare('UPDATE member_points_accounts SET balance = ? WHERE member_id = ?');
+                $updPts->execute([$newBalance, $memberId]);
+                $pointsCreditedNow = $pointsEarned;
+            }
+        }
+
+        $pdo->commit();
+
+        return [
+            'order_id' => $orderId,
+            'order_status' => 'completed',
+            'already_completed' => false,
+            'points_credited_now' => $pointsCreditedNow,
+            'points_balance_after' => $newBalance,
+        ];
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
 }
