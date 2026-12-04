@@ -2584,3 +2584,11 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
   #portfolio .header-dolphin { top:auto; bottom:2px; right:0; width:64px; height:auto; }
   #portfolio #header-title .header-slogan { max-width:calc(100% - 72px); }
 }
+
+/* Sidebar: original Phase I look (flat soft pills, no divider lines) */
+#mySidebar { border:0 !important; border-radius:0; box-shadow:none !important; }
+#mySidebar .w3-bar-block { gap:10px; padding:0 18px; }
+#mySidebar .w3-bar-block .w3-bar-item { border:0 !important; border-radius:14px; box-shadow:none; font-size:.95rem; min-height:0; padding:11px 18px !important; }
+#mySidebar .w3-bar-block .w3-bar-item::before { display:none !important; }
+#mySidebar .w3-bar-block .w3-bar-item:hover { box-shadow:0 5px 15px rgba(10,95,130,.13); }
+#mySidebar .w3-bar-item .fa { width:16px; margin-right:8px; text-align:center; }
