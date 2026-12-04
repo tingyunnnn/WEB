@@ -111,39 +111,47 @@ try {
         }
     }
 
-    // Pickup time must be one of the slots bookable right now (Asia/Taipei).
-    $pickupTimeUtc = tidebites_pickup_time_utc($pickupTime);
-    if ($pickupTimeUtc === null) {
-        $schedule = tidebites_pickup_schedule();
+    // Pickup date & time must satisfy Asia/Taipei rules & server-verified member status (P18 & P19).
+    $isMember = $memberId !== null;
+    $pickupCheck = tidebites_validate_pickup_time($pickupTime, $isMember);
+    if (!$pickupCheck['valid']) {
         http_response_code(422);
         echo json_encode([
-            'error' => $schedule['accepting']
-                ? 'The selected pickup time is no longer available. Please choose another pickup time.'
-                : $schedule['message'],
-            'code' => 'PICKUP_TIME_UNAVAILABLE',
-            'pickup_schedule' => $schedule,
+            'error' => $pickupCheck['error'],
+            'code' => $pickupCheck['code'],
+            'pickup_schedule' => $pickupCheck['schedule'],
         ]);
         exit;
     }
+    $pickupTimeUtc = $pickupCheck['utc'];
+    $isPreorder = (bool)$pickupCheck['is_preorder'];
+    // Same-day member orders credit points immediately; advance preorders defer earning until admin marks completed.
+    $creditPointsNow = ($isMember && !$isPreorder);
+    $pointsCreditedFlag = $isMember ? ($creditPointsNow ? 1 : 0) : 1;
 
     $pdo->beginTransaction();
 
     // Fixed lock order: 1) member_points_accounts FOR UPDATE -> 2) drink_options / utensils / food_items.
     $availablePoints = $memberId !== null ? tb_member_points_balance($pdo, $memberId, true) : 0;
     $quote = tb_quote($pdo, $data, true);
-    $rewards = tb_calculate_rewards($quote, $memberId !== null, $availablePoints, $redeemPoints);
+    $rewards = tb_calculate_rewards($quote, $isMember, $availablePoints, $redeemPoints);
     $orderItems = $quote['items'];
 
     try {
         $stmtOrder = $pdo->prepare(
             'INSERT INTO orders
                  (member_id, customer_name, phone, delivery_location, notes, pickup_time,
+                  is_preorder, order_status,
                   eligible_subtotal, member_discount_amount, points_discount_amount,
-                  points_spent, points_earned, request_token, request_hash,
+                  points_spent, points_earned, points_credited, points_credited_at,
+                  request_token, request_hash,
                   subtotal, discount_amount, total_amount, drink_upgrade_amount, utensil_amount,
                   discount_type, pricing_version)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
+        $creditedAtUtc = ($creditPointsNow && $rewards['points_earned'] > 0)
+            ? (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s')
+            : null;
         $stmtOrder->execute([
             $memberId,
             $customerName,
@@ -151,11 +159,15 @@ try {
             $deliveryLocation,
             $notes !== '' ? $notes : null,
             $pickupTimeUtc,
+            $isPreorder ? 1 : 0,
+            'placed',
             $rewards['eligible_subtotal'],
             $rewards['member_discount_amount'],
             $rewards['points_discount_amount'],
             $rewards['points_spent'],
             $rewards['points_earned'],
+            $pointsCreditedFlag,
+            $creditedAtUtc,
             $requestToken,
             $requestHash,
             $rewards['subtotal'],
@@ -217,7 +229,7 @@ try {
         $stmtTool->execute([$orderId, $u['code'], $u['name'], $u['unit_price'], $u['quantity']]);
     }
 
-    // Atomic member points deduction (redeem) and credit (earn) in the exact same transaction.
+    // Atomic member points deduction (always immediate if redeemed) and earning (immediate for same-day only; deferred for preorders).
     $pointsBalanceAfter = null;
     if ($memberId !== null) {
         $runningBalance = $availablePoints;
@@ -225,6 +237,7 @@ try {
             'INSERT INTO member_points_ledger (member_id, order_id, event_type, points_delta, balance_after, note)
              VALUES (?, ?, ?, ?, ?, ?)'
         );
+        $balanceChanged = false;
         if ($rewards['points_spent'] > 0) {
             $runningBalance -= $rewards['points_spent'];
             $ledgerStmt->execute([
@@ -235,8 +248,9 @@ try {
                 $runningBalance,
                 'Redeemed ' . $rewards['points_spent'] . ' pts for NT$' . $rewards['points_discount_amount'] . ' off on Order #' . $orderId,
             ]);
+            $balanceChanged = true;
         }
-        if ($rewards['points_earned'] > 0) {
+        if ($creditPointsNow && $rewards['points_earned'] > 0) {
             $runningBalance += $rewards['points_earned'];
             $ledgerStmt->execute([
                 $memberId,
@@ -246,8 +260,9 @@ try {
                 $runningBalance,
                 'Earned ' . $rewards['points_earned'] . ($rewards['points_earned'] === 1 ? ' pt' : ' pts') . ' from Order #' . $orderId,
             ]);
+            $balanceChanged = true;
         }
-        if ($rewards['points_spent'] > 0 || $rewards['points_earned'] > 0) {
+        if ($balanceChanged) {
             $updPoints = $pdo->prepare('UPDATE member_points_accounts SET balance = ? WHERE member_id = ?');
             $updPoints->execute([$runningBalance, $memberId]);
         }
@@ -256,6 +271,12 @@ try {
 
     $pdo->commit();
 
+    $cancelMeta = tidebites_order_cancel_meta([
+        'order_status' => 'placed',
+        'is_preorder' => $isPreorder ? 1 : 0,
+        'pickup_time' => $pickupTimeUtc,
+    ]);
+
     echo json_encode([
         'order_id' => $orderId,
         'customer_name' => $customerName,
@@ -263,6 +284,11 @@ try {
         'delivery_location' => $deliveryLocation,
         'notes' => $notes,
         'pickup_time' => $pickupTime,
+        'is_preorder' => $isPreorder,
+        'order_status' => 'placed',
+        'points_credited' => $pointsCreditedFlag === 1,
+        'can_cancel' => $cancelMeta['can_cancel'],
+        'cancel_deadline' => $cancelMeta['cancel_deadline'],
         'items' => $orderItems,
         'utensils' => $quote['utensils'],
         'eligible_subtotal' => $rewards['eligible_subtotal'],
@@ -277,7 +303,7 @@ try {
         'discount_type' => $rewards['discount_type'],
         'total_amount' => $rewards['total_amount'],
         'pricing_version' => $rewards['pricing_version'],
-        'order_type' => $memberId !== null ? 'member' : 'guest',
+        'order_type' => $isMember ? 'member' : 'guest',
         'points_balance_after' => $pointsBalanceAfter,
         'idempotent_replay' => false,
     ], JSON_UNESCAPED_UNICODE);

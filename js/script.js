@@ -143,64 +143,149 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   }
 
 
-  // ── Pickup locations and times come from the server (single source: config/order-options.php) ──
-  // Times are computed on the server in Asia/Taipei, so the customer's device clock does not matter.
+  // ── Pickup locations, dates, and times come from the server (single source: config/order-options.php) ──
+  // Dates & times are computed on the server in Asia/Taipei, so the customer's device clock does not matter.
   const pickupSelect = document.getElementById('pickup-location');
+  const pickupDateSelect = document.getElementById('pickup-date');
+  const pickupDateHint = document.getElementById('pickup-date-hint');
   const pickupTimeSelect = document.getElementById('pickup-time');
   let pickupStatus = 'loading'; // 'loading' | 'ready' | 'failed'
-  let pickupSchedule = null;    // { accepting, day, date, slots, message }
+  let pickupSchedule = null;    // { accepting, is_member, today_date, max_advance_days, dates: [...], today_message, message }
+
+  function findDateEntry(dateStr) {
+    if (!pickupSchedule || !Array.isArray(pickupSchedule.dates)) return null;
+    return pickupSchedule.dates.find(function (d) { return d.date === dateStr; }) || null;
+  }
+
+  function selectedPickupDateEntry() {
+    if (!pickupDateSelect) return null;
+    return findDateEntry(pickupDateSelect.value);
+  }
 
   function pickupTimeLabel(value) {
     // value: "YYYY-MM-DD HH:MM" (Asia/Taipei)
     if (!value) return '';
-    const parts = value.split(' ');
-    const day = pickupSchedule && pickupSchedule.date === parts[0]
-      ? (pickupSchedule.day === 'tomorrow' ? 'Tomorrow' : 'Today') + ' · '
-      : '';
-    return day + parts[0] + ' ' + parts[1];
+    const parts = String(value).trim().split(/\s+/);
+    if (parts.length < 2) return String(value);
+    const datePart = parts[0];
+    const timePart = parts[1];
+    const entry = findDateEntry(datePart);
+    if (entry && entry.short_label) {
+      return entry.short_label + ' ' + timePart;
+    }
+    if (pickupSchedule && pickupSchedule.today_date === datePart) {
+      return 'Today · ' + datePart + ' ' + timePart;
+    }
+    return datePart + ' ' + timePart;
   }
+
   function updatePickupWarning() {
     const warning = document.getElementById('pickup-time-warning');
     const review = document.getElementById('review-order');
+    const dates = (pickupSchedule && Array.isArray(pickupSchedule.dates)) ? pickupSchedule.dates : [];
+    const selectedEntry = selectedPickupDateEntry();
     const available = pickupStatus === 'ready' && pickupSchedule && pickupSchedule.accepting &&
-      Array.isArray(pickupSchedule.slots) && pickupSchedule.slots.length > 0;
+      selectedEntry && Array.isArray(selectedEntry.slots) && selectedEntry.slots.length > 0;
+
     let message = '';
     if (pickupStatus === 'failed') {
-      message = 'Pickup times are unavailable. Go back and try again.';
+      message = 'Pickup dates and times are unavailable. Go back and try again.';
     } else if (pickupStatus === 'ready' && pickupSchedule) {
-      if (!available) {
+      if (!pickupSchedule.accepting || dates.length === 0) {
         message = pickupSchedule.message || 'No pickup times are currently available.';
-      } else if (pickupSchedule.day === 'tomorrow') {
-        message = "Today's ordering hours have ended. Only pickup times for tomorrow are available.";
+      } else if (!pickupSchedule.today_available && pickupSchedule.message) {
+        message = pickupSchedule.message;
       }
     }
+
+    if (pickupDateHint) {
+      if (pickupStatus === 'ready' && pickupSchedule) {
+        if (!pickupSchedule.is_member) {
+          pickupDateHint.textContent = 'Guests can book same-day pickup only. Sign in or join TideBites Rewards to preorder up to 7 days in advance.';
+        } else if (selectedEntry && selectedEntry.is_preorder) {
+          pickupDateHint.textContent = 'Advance preorder (Asia/Taipei) · Free cancellation up to 24 hours before pickup. Points are credited once pickup is confirmed.';
+        } else {
+          pickupDateHint.textContent = 'Members can book today or preorder up to 7 days in advance (Asia/Taipei).';
+        }
+      } else {
+        pickupDateHint.textContent = '';
+      }
+    }
+
     warning.querySelector('span').textContent = message;
     warning.hidden = !message;
+    if (pickupDateSelect) {
+      pickupDateSelect.disabled = (pickupStatus !== 'ready' || !pickupSchedule || !pickupSchedule.is_member || dates.length === 0);
+    }
     pickupTimeSelect.disabled = !available;
     review.disabled = !available;
   }
-  function renderPickupTimes(schedule) {
-    pickupSchedule = schedule;
-    updatePickupWarning();
-    const previous = pickupTimeSelect.value;
-    if (!schedule || !schedule.accepting || !Array.isArray(schedule.slots) || schedule.slots.length === 0) {
-      pickupTimeSelect.replaceChildren(new Option((schedule && schedule.message) || 'No pickup times available', ''));
+
+  function renderSlotsForSelectedDate(preservePreviousTime) {
+    const previous = preservePreviousTime ? pickupTimeSelect.value : '';
+    const entry = selectedPickupDateEntry();
+    if (!entry || !Array.isArray(entry.slots) || entry.slots.length === 0) {
+      pickupTimeSelect.replaceChildren(new Option((pickupSchedule && pickupSchedule.message) || 'No pickup times available', ''));
+      pickupTimeSelect.value = '';
+      updatePickupWarning();
       return;
     }
-    const options = schedule.slots.map(function (slot) {
-      const value = schedule.date + ' ' + slot;
-      return new Option(pickupTimeLabel(value), value);
+    const options = entry.slots.map(function (slot) {
+      const value = entry.date + ' ' + slot;
+      return new Option(slot + ' (' + entry.short_label + ')', value);
     });
     pickupTimeSelect.replaceChildren(new Option('Choose a pickup time', ''), ...options);
-    if (options.some(function (o) { return o.value === previous; })) pickupTimeSelect.value = previous;
+    if (previous && options.some(function (o) { return o.value === previous; })) {
+      pickupTimeSelect.value = previous;
+    } else {
+      pickupTimeSelect.value = '';
+    }
+    updatePickupWarning();
   }
+
+  function renderPickupTimes(schedule) {
+    pickupSchedule = schedule;
+    const dates = (schedule && Array.isArray(schedule.dates)) ? schedule.dates : [];
+    const prevDate = pickupDateSelect ? pickupDateSelect.value : '';
+
+    if (pickupDateSelect) {
+      if (!schedule || !schedule.is_member) {
+        const todayStr = (schedule && schedule.today_date) ? schedule.today_date : '';
+        const todayLabel = todayStr ? ('Today · ' + todayStr + ' (Same-day only)') : 'Today (Same-day only)';
+        pickupDateSelect.replaceChildren(new Option(todayLabel, todayStr));
+        pickupDateSelect.value = todayStr;
+      } else if (dates.length === 0) {
+        pickupDateSelect.replaceChildren(new Option('No pickup dates available', ''));
+        pickupDateSelect.value = '';
+      } else {
+        const dateOptions = dates.map(function (d) { return new Option(d.label, d.date); });
+        pickupDateSelect.replaceChildren(...dateOptions);
+        if (prevDate && dates.some(function (d) { return d.date === prevDate; })) {
+          pickupDateSelect.value = prevDate;
+        } else {
+          pickupDateSelect.value = dates[0].date;
+        }
+      }
+    }
+
+    renderSlotsForSelectedDate(true);
+  }
+
+  if (pickupDateSelect) {
+    pickupDateSelect.addEventListener('change', function () {
+      pendingRequestToken = null;
+      // Clear any previous time selection when switching dates so an invalid slot can never remain selected.
+      renderSlotsForSelectedDate(false);
+    });
+  }
+
   let optionsRequest = 0;
   async function loadOrderOptions() {
     const request = ++optionsRequest;
     pickupStatus = 'loading';
     updatePickupWarning();
     try {
-      const res = await fetch('api/orders/options.php');
+      const res = await fetch('api/orders/options.php', { credentials: 'same-origin' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (request !== optionsRequest) return;
@@ -221,6 +306,7 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       console.error('Order options API failed:', err);
       if (pickupStatus !== 'ready') {
         pickupSelect.replaceChildren(new Option('Pickup locations unavailable — please reload the page', ''));
+        if (pickupDateSelect) pickupDateSelect.replaceChildren(new Option('Pickup dates unavailable', ''));
         pickupTimeSelect.replaceChildren(new Option('Pickup times unavailable — please reload the page', ''));
         pickupStatus = 'failed';
         updatePickupWarning();
@@ -302,9 +388,12 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     return words.length > 15 ? words.slice(0, 15).join(' ') + '…' : text;
   }
 
-  // ── Render article cards into #menu-grid ──
+  // ── Render article cards into #menu-grid (drinks after non-drinks before pagination, preserving relative order) ──
+  const orderedMenu = menu
+    .filter(function (item) { return item.category !== 'drinks'; })
+    .concat(menu.filter(function (item) { return item.category === 'drinks'; }));
   grid.replaceChildren();
-  menu.forEach(function (item) {
+  orderedMenu.forEach(function (item) {
     const article = document.createElement('article');
     article.dataset.id = String(item.id);
     article.dataset.category = item.category;
@@ -927,7 +1016,10 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   if (nameField) {
     nameField.addEventListener('input', function () { contactEdited.name = true; });
   }
-  window.addEventListener('tidebites:member-changed', syncMemberCheckout);
+  window.addEventListener('tidebites:member-changed', function () {
+    syncMemberCheckout();
+    loadOrderOptions();
+  });
 
   document.getElementById('checkout-next').addEventListener('click', function () {
     if (checkoutStep < 1 || checkoutStep >= 3 || isPlacingOrder) return;
@@ -950,6 +1042,145 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
   }
   phoneField.addEventListener('input', function () { contactEdited.phone = true; phoneField.setCustomValidity(''); });
 
+  // ── Shared receipt-style renderer for Order Summary & Order Complete (P14, P19, P21) ──
+  function renderOrderReceipt(target, receipt) {
+    target.replaceChildren();
+    const wrap = document.createElement('div');
+    wrap.className = 'tb-receipt';
+
+    function makeSection(title) {
+      const sec = document.createElement('section');
+      sec.className = 'tb-receipt-section';
+      const h = document.createElement('h3');
+      h.className = 'tb-receipt-heading';
+      h.textContent = title;
+      sec.appendChild(h);
+      wrap.appendChild(sec);
+      return sec;
+    }
+
+    function addRow(sec, labelText, valueText, opts) {
+      const options = opts || {};
+      const row = document.createElement('div');
+      row.className = 'tb-receipt-row' + (options.rowClass ? ' ' + options.rowClass : '');
+
+      const left = document.createElement('div');
+      left.className = 'tb-receipt-label';
+      const main = document.createElement('span');
+      main.className = 'tb-receipt-label-main';
+      main.textContent = labelText;
+      left.appendChild(main);
+      if (options.subText) {
+        const sub = document.createElement('small');
+        sub.className = 'tb-receipt-sub';
+        sub.textContent = options.subText;
+        left.appendChild(sub);
+      }
+
+      const right = document.createElement('div');
+      right.className = 'tb-receipt-value' + (options.valueClass ? ' ' + options.valueClass : '');
+      right.textContent = valueText;
+
+      row.append(left, right);
+      sec.appendChild(row);
+    }
+
+    // 1. Your Selections
+    const selSec = makeSection('Your Selections');
+    receipt.items.forEach(function (it) {
+      addRow(selSec, it.title, it.amountText, {
+        subText: it.subText || '',
+        valueClass: 'tb-receipt-amount',
+      });
+    });
+    if (receipt.utensils && receipt.utensils.length > 0) {
+      receipt.utensils.forEach(function (u) {
+        addRow(selSec, 'Utensil: ' + u.name + ' × ' + u.quantity, money(u.unit_price * u.quantity), {
+          valueClass: 'tb-receipt-amount',
+        });
+      });
+    }
+
+    // 2. Pickup Information
+    const pickSec = makeSection('Pickup Information');
+    addRow(pickSec, 'Name', receipt.pickup.name);
+    addRow(pickSec, 'Phone', receipt.pickup.phone);
+    addRow(pickSec, 'Pickup Location', receipt.pickup.location);
+    addRow(pickSec, 'Pickup Date & Time', receipt.pickup.time + ' (Taipei)');
+    if (receipt.pickup.isPreorder) {
+      addRow(pickSec, 'Order Schedule', 'Advance Preorder');
+      if (receipt.pickup.cancelDeadline) {
+        addRow(pickSec, 'Free Cancellation Until', receipt.pickup.cancelDeadline + ' (Taipei)');
+      }
+    }
+    addRow(pickSec, 'Notes', receipt.pickup.notes || '(None)', { rowClass: 'tb-receipt-row-notes' });
+
+    // 3. Payment Summary
+    const paySec = makeSection('Payment Summary');
+    addRow(paySec, 'Food & Drinks', money(receipt.payment.foodDrinks), { valueClass: 'tb-receipt-amount' });
+    addRow(paySec, 'Utensils', money(receipt.payment.utensils), { valueClass: 'tb-receipt-amount' });
+    if (receipt.payment.memberDiscount > 0) {
+      addRow(paySec, 'Member Discount (10%)', '−' + money(receipt.payment.memberDiscount), {
+        valueClass: 'tb-receipt-amount tb-receipt-discount',
+      });
+    }
+    if (receipt.payment.pointsDiscount > 0) {
+      addRow(paySec, 'Points Redeemed (' + receipt.payment.pointsSpent + ' pts)', '−' + money(receipt.payment.pointsDiscount), {
+        valueClass: 'tb-receipt-amount tb-receipt-discount',
+      });
+    }
+    addRow(paySec, 'Total', money(receipt.payment.total), {
+      rowClass: 'tb-receipt-total-row',
+      valueClass: 'tb-receipt-amount tb-receipt-total-amount',
+    });
+    addRow(paySec, 'Payment Method', 'Pay on Pickup');
+    if (receipt.rewards.mode === 'complete') {
+      const payNote = document.createElement('p');
+      payNote.className = 'tb-receipt-guest-note';
+      payNote.textContent = 'Please pay the total amount when you pick up your order.';
+      paySec.appendChild(payNote);
+    }
+
+    // 4. Rewards Information
+    const rewSec = makeSection('Rewards Information');
+    if (receipt.rewards.isMember) {
+      const earned = Number(receipt.rewards.pointsEarned || 0);
+      const isDeferred = Boolean(receipt.rewards.isPreorder && !receipt.rewards.pointsCredited);
+      const earnedLabel = isDeferred
+        ? 'Expected Points (Pending Pickup)'
+        : (receipt.rewards.mode === 'review' ? 'Estimated Points to Earn' : 'Points Earned');
+      addRow(rewSec, earnedLabel, '+' + earned + (earned === 1 ? ' pt' : ' pts'), {
+        valueClass: 'tb-receipt-amount tb-receipt-points',
+      });
+      if (Number(receipt.rewards.pointsSpent || 0) > 0) {
+        const spentLabel = receipt.rewards.mode === 'review' ? 'Points to Redeem' : 'Points Redeemed';
+        addRow(rewSec, spentLabel, '−' + Number(receipt.rewards.pointsSpent) + ' pts', {
+          valueClass: 'tb-receipt-amount',
+        });
+      }
+      if (receipt.rewards.mode === 'complete' && typeof receipt.rewards.pointsBalanceAfter === 'number') {
+        addRow(rewSec, 'Current Points Balance', receipt.rewards.pointsBalanceAfter + (receipt.rewards.pointsBalanceAfter === 1 ? ' pt' : ' pts'), {
+          valueClass: 'tb-receipt-amount',
+        });
+      }
+      if (isDeferred) {
+        const noteEl = document.createElement('p');
+        noteEl.className = 'tb-receipt-guest-note';
+        noteEl.textContent = 'Preorder points are credited to your balance once pickup is confirmed completed. If cancelled at least 24 hours before pickup, any redeemed points are refunded.';
+        rewSec.appendChild(noteEl);
+      }
+    } else {
+      const guestNote = document.createElement('p');
+      guestNote.className = 'tb-receipt-guest-note';
+      guestNote.textContent = receipt.rewards.mode === 'review'
+        ? 'Guest checkout — sign in as a member to enjoy 10% off, preorder up to 7 days ahead, and earn reward points.'
+        : 'Guest order — no reward points were earned for this order.';
+      rewSec.appendChild(guestNote);
+    }
+
+    target.appendChild(wrap);
+  }
+
   // ── Review Order: validate fields, fetch authoritative server quote, and build summary ──
   document.getElementById('review-order').addEventListener('click', async function () {
     if (checkoutStep !== 3 || cartQuantity() === 0 || isPlacingOrder) return;
@@ -970,6 +1201,12 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     if (!pickup.value) { pickup.reportValidity(); pickup.focus(); return; }
     if (!pickupSchedule || !pickupSchedule.accepting) {
       alert((pickupSchedule && pickupSchedule.message) || 'No pickup times are available right now.');
+      return;
+    }
+    const chosenDateEntry = selectedPickupDateEntry();
+    if (!chosenDateEntry) {
+      alert('Please select a valid pickup date.');
+      if (pickupDateSelect) pickupDateSelect.focus();
       return;
     }
     if (!pickupTimeSelect.value) { pickupTimeSelect.reportValidity(); pickupTimeSelect.focus(); return; }
@@ -1030,13 +1267,6 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     pendingRequestToken = generateRequestToken();
 
     const summary = document.getElementById('review-details');
-    summary.replaceChildren();
-    Object.entries(cart).forEach(function ([id, qty]) {
-      const line = document.createElement('p');
-      line.textContent = byId.get(id).name + ' × ' + qty + ' — ' + money(qty * byId.get(id).price);
-      summary.appendChild(line);
-    });
-    appendUtensils(summary, reviewedUtensils.map(u => ({ ...u, name: ordering.utensils.find(v => v.code === u.code).name, unit_price: u.expected_price })));
     const note = document.getElementById('cart-note').value.trim();
     const q = quoteData || {
       eligible_subtotal: localAmounts.eligibleSubtotal,
@@ -1048,28 +1278,58 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       points_earned: localAmounts.pointsEarned,
       total_amount: localAmounts.total,
     };
-    const detailRows = [
-      ['Customer Name', nameInput.value.trim()],
-      ['Phone', phoneInput.value.trim()],
-      ['Food & Drinks', money(q.eligible_subtotal)],
-    ];
-    if (q.member_discount_amount > 0) detailRows.push(['Member Discount (10%)', '−' + money(q.member_discount_amount)]);
-    if (q.points_discount_amount > 0) detailRows.push(['Points Redeemed (' + q.points_spent + ' pts)', '−' + money(q.points_discount_amount)]);
-    if (q.utensil_amount > 0) detailRows.push(['Utensils', money(q.utensil_amount)]);
-    detailRows.push(['Total', money(q.total_amount)]);
-    if (localAmounts.isMember || q.points_earned > 0) {
-      detailRows.push(['Points to Earn', '+' + q.points_earned + (q.points_earned === 1 ? ' pt' : ' pts')]);
-    }
-    detailRows.push(
-      ['Campus Pickup Location', pickup.value],
-      ['Pickup Time', pickupTimeLabel(pickupTimeSelect.value)],
-      ['Notes', note || '(None)']
-    );
-    detailRows.forEach(function ([label, value]) {
-      const row = document.createElement('p');
-      const strong = document.createElement('strong'); strong.textContent = label + ': ';
-      row.append(strong, document.createTextNode(value));
-      summary.appendChild(row);
+    const reviewSelectionItems = Object.entries(cart).map(function ([id, qty]) {
+      const lineItem = byId.get(id);
+      const baseDish = byId.get(String(lineItem.foodId));
+      const dishTitle = (baseDish ? baseDish.name : lineItem.name) + ' × ' + qty;
+      let drinkSub = '';
+      if (lineItem.category === 'meals') {
+        const dOpt = lineItem.drinkId ? drinks.get(String(lineItem.drinkId)) : null;
+        if (dOpt) {
+          drinkSub = 'Drink: ' + dOpt.name + (dOpt.upgrade_price > 0 ? ' (+' + money(dOpt.upgrade_price) + ')' : ' (Included)');
+        } else {
+          drinkSub = 'Drink: No Drink';
+        }
+      }
+      return {
+        title: dishTitle,
+        subText: drinkSub,
+        amountText: money(qty * lineItem.price),
+      };
+    });
+    const reviewUtensilItems = reviewedUtensils.map(function (u) {
+      const meta = ordering.utensils.find(function (v) { return v.code === u.code; });
+      return { code: u.code, quantity: u.quantity, name: meta ? meta.name : u.code, unit_price: u.expected_price };
+    });
+    const reviewIsPreorder = Boolean(chosenDateEntry && chosenDateEntry.is_preorder);
+    renderOrderReceipt(summary, {
+      items: reviewSelectionItems,
+      utensils: reviewUtensilItems,
+      pickup: {
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        location: pickup.value,
+        time: pickupTimeLabel(pickupTimeSelect.value),
+        isPreorder: reviewIsPreorder,
+        cancelDeadline: null,
+        notes: note,
+      },
+      payment: {
+        foodDrinks: Number(q.eligible_subtotal || 0),
+        utensils: Number(q.utensil_amount || 0),
+        memberDiscount: Number(q.member_discount_amount || 0),
+        pointsDiscount: Number(q.points_discount_amount || 0),
+        pointsSpent: Number(q.points_spent || 0),
+        total: Number(q.total_amount || 0),
+      },
+      rewards: {
+        mode: 'review',
+        isMember: Boolean(localAmounts.isMember || q.points_earned > 0 || q.points_spent > 0),
+        isPreorder: reviewIsPreorder,
+        pointsCredited: false,
+        pointsEarned: Number(q.points_earned || 0),
+        pointsSpent: Number(q.points_spent || 0),
+      },
     });
     closeDialog(cartDialog); openDialog(reviewDialog);
   });
@@ -1161,10 +1421,9 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
             window.location.reload();
             return;
         }
-        if (res.status === 422 && data && data.code === 'PICKUP_TIME_UNAVAILABLE') {
-            // The chosen slot expired while the customer was reviewing; show fresh times in the cart.
+        if (res.status === 422 && data && ['PICKUP_TIME_UNAVAILABLE', 'MEMBER_PREORDER_REQUIRED', 'PICKUP_DATE_OUT_OF_RANGE'].includes(data.code)) {
             if (data.pickup_schedule) renderPickupTimes(data.pickup_schedule);
-            alert(data.error || 'The selected pickup time is no longer available. Please choose another pickup time.');
+            alert(data.error || 'The selected pickup date or time is no longer available. Please choose another slot.');
             closeDialog(reviewDialog); renderCart(); setCheckoutStep(3); openDialog(cartDialog);
             return;
         }
@@ -1218,47 +1477,58 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
       const orderIdEl = document.getElementById('complete-order-id');
       if (orderIdEl) orderIdEl.textContent = '#' + data.order_id;
 
-      // Render the actual order details returned by the server.
+      // Render the actual order details returned by the server using the shared receipt layout.
       const completeDetails = document.getElementById('complete-details');
-      completeDetails.replaceChildren();
-
-      // Display actual ordered items returned by PHP.
-      data.items.forEach(function (item) {
-        const line = document.createElement('p');
-        line.textContent = item.name + (item.drink_choice ? ' + ' + (item.drink_name || 'No Drink') : '') + ' × ' + item.quantity + ' — ' + money((item.unit_price + item.drink_upgrade_unit_price) * item.quantity);
-        completeDetails.appendChild(line);
+      const completeItems = data.items.map(function (item) {
+        const upg = Number(item.drink_upgrade_unit_price || 0);
+        let drinkSub = '';
+        if (item.drink_choice) {
+          if (item.drink_name) {
+            drinkSub = 'Drink: ' + item.drink_name + (upg > 0 ? ' (+' + money(upg) + ')' : ' (Included)');
+          } else {
+            drinkSub = 'Drink: No Drink';
+          }
+        }
+        return {
+          title: item.name + ' × ' + item.quantity,
+          subText: drinkSub,
+          amountText: money((Number(item.unit_price || 0) + upg) * Number(item.quantity || 1)),
+        };
       });
-      appendUtensils(completeDetails, data.utensils || []);
+      const completeUtensilsAmt = Number(data.utensil_amount || 0);
+      const completeFoodAmt = typeof data.eligible_subtotal === 'number'
+        ? data.eligible_subtotal
+        : Math.max(0, Number(data.subtotal || 0) - completeUtensilsAmt);
 
-      // Display actual order information returned by PHP.
-      const completeRows = [
-        ['Customer Name', data.customer_name],
-        ['Phone', data.phone],
-        ['Subtotal', money(data.subtotal)],
-      ];
-      if (Number(data.member_discount_amount || 0) > 0) {
-        completeRows.push(['Member Discount (10%)', '−' + money(data.member_discount_amount)]);
-      }
-      if (Number(data.points_discount_amount || 0) > 0) {
-        completeRows.push(['Points Redeemed (' + Number(data.points_spent || 0) + ' pts)', '−' + money(data.points_discount_amount)]);
-      }
-      completeRows.push(['Total', money(data.total_amount)]);
-      if (data.order_type === 'member') {
-        const earned = Number(data.points_earned || 0);
-        const balNote = typeof data.points_balance_after === 'number' ? ' (Balance: ' + data.points_balance_after + ' pts)' : '';
-        completeRows.push(['Reward Points Earned', '+' + earned + (earned === 1 ? ' pt' : ' pts') + balNote]);
-      }
-      completeRows.push(
-        ['Campus Pickup Location', data.delivery_location],
-        ['Pickup Time', pickupTimeLabel(data.pickup_time)],
-        ['Notes', data.notes || '(None)']
-      );
-      completeRows.forEach(function ([label, value]) {
-        const row = document.createElement('p');
-        const strong = document.createElement('strong');
-        strong.textContent = label + ': ';
-        row.append(strong, document.createTextNode(String(value)));
-        completeDetails.appendChild(row);
+      renderOrderReceipt(completeDetails, {
+        items: completeItems,
+        utensils: data.utensils || [],
+        pickup: {
+          name: String(data.customer_name || ''),
+          phone: String(data.phone || ''),
+          location: String(data.delivery_location || ''),
+          time: pickupTimeLabel(data.pickup_time),
+          isPreorder: Boolean(data.is_preorder),
+          cancelDeadline: data.cancel_deadline || null,
+          notes: String(data.notes || ''),
+        },
+        payment: {
+          foodDrinks: completeFoodAmt,
+          utensils: completeUtensilsAmt,
+          memberDiscount: Number(data.member_discount_amount || 0),
+          pointsDiscount: Number(data.points_discount_amount || 0),
+          pointsSpent: Number(data.points_spent || 0),
+          total: Number(data.total_amount || 0),
+        },
+        rewards: {
+          mode: 'complete',
+          isMember: data.order_type === 'member',
+          isPreorder: Boolean(data.is_preorder),
+          pointsCredited: Boolean(data.points_credited),
+          pointsEarned: Number(data.points_earned || 0),
+          pointsSpent: Number(data.points_spent || 0),
+          pointsBalanceAfter: typeof data.points_balance_after === 'number' ? data.points_balance_after : null,
+        },
       });
 
       closeDialog(reviewDialog);

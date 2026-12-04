@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/member-auth.php';
+require_once dirname(__DIR__, 2) . '/config/order-options.php';
 member_api_headers();
 member_require_method('GET');
 
@@ -23,6 +24,8 @@ try {
 
     $stmt = $pdo->prepare(
         'SELECT o.id, o.customer_name, o.phone, o.delivery_location, o.pickup_time,
+                o.is_preorder, o.order_status, o.points_credited,
+                o.cancelled_at, o.completed_at, o.points_credited_at,
                 o.eligible_subtotal, o.subtotal, o.member_discount_amount, o.points_discount_amount,
                 o.points_spent, o.points_earned, o.discount_amount, o.discount_type, o.total_amount,
                 o.drink_upgrade_amount, o.utensil_amount, o.pricing_version, o.created_at,
@@ -42,12 +45,22 @@ try {
 
     $orders = [];
     foreach ($rows as $row) {
+        $cancelMeta = tidebites_order_cancel_meta($row);
         $orders[] = [
             'id' => (int)$row['id'],
             'customer_name' => $row['customer_name'],
             'phone' => $row['phone'],
             'delivery_location' => (string)$row['delivery_location'],
             'pickup_time' => member_format_taipei($row['pickup_time']),
+            'is_preorder' => $cancelMeta['is_preorder'],
+            'order_status' => $cancelMeta['order_status'],
+            'points_credited' => (int)($row['points_credited'] ?? 1) === 1,
+            'cancelled_at' => member_format_taipei($row['cancelled_at'] ?? null),
+            'completed_at' => member_format_taipei($row['completed_at'] ?? null),
+            'points_credited_at' => member_format_taipei($row['points_credited_at'] ?? null),
+            'can_cancel' => $cancelMeta['can_cancel'],
+            'cancel_deadline' => $cancelMeta['cancel_deadline'],
+            'cancel_reason' => $cancelMeta['cancel_reason'],
             'created_at' => member_format_taipei((string)$row['created_at']),
             'item_count' => (int)$row['item_count'],
             'eligible_subtotal' => member_ntd_amount($row['eligible_subtotal']),

@@ -47,44 +47,61 @@
       <button type="button" id="mobile-menu-button" class="w3-button w3-hide-large" onclick="w3_open()" aria-label="Open navigation menu" title="Open Menu">
         <i class="fa fa-bars" aria-hidden="true"></i>
       </button>
-      <div class="w3-container">
-        <div id="header-title">
-          <img src="assets/images/dolphin.png" alt="" class="header-dolphin" width="503" height="496">
-          <div class="hero-bubbles" aria-hidden="true">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-          </div>
-          <p class="header-eyebrow">CAMPUS FOOD DELIVERY</p>
-          <h1>TIDEBITES</h1>
-          <p class="header-slogan">Comforting meals, cool treats, and a splash of summer for your next study break.</p>
-
-        </div>
-        <div class="menu-toolbar">
-            <h2 class="nav-title">Our Menu</h2>
-            <div class="w3-section w3-bottombar w3-padding-16 filter-bar">
-                <p>Filter:</p>
-                <button type="button" class="w3-button w3-white filter-button" data-category="drinks">Drinks</button>
-                <button type="button" class="w3-button w3-black filter-button" data-category="all">ALL</button>
-                <button type="button" class="w3-button w3-white filter-button" data-category="meals">
-                    <img src="assets/icons/lunch.png" alt="Food">MEALS
-                </button>
-                <button type="button" class="w3-button w3-white filter-button" data-category="desserts">
-                    <img src="assets/icons/cupcake.png" alt="Dessert">DESSERTS
-                </button>
+      <div class="header-hero">
+        <div class="w3-container header-hero-inner">
+          <div id="header-title">
+            <div class="hero-bubbles" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
             </div>
+            <img src="assets/images/dolphin.png" alt="" class="header-dolphin" width="503" height="496">
+            <p class="header-eyebrow">CAMPUS FOOD DELIVERY</p>
+            <h1>TIDEBITES</h1>
+            <p class="header-slogan">Comforting meals, cool treats, and a splash of summer for your next study break.</p>
+          </div>
+        </div>
+        <div class="header-wave" aria-hidden="true">
+          <svg viewBox="0 0 2880 80" preserveAspectRatio="none">
+            <path d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 C1560,10 1680,10 1800,40 C1920,70 2040,70 2160,40 C2280,10 2400,10 2520,40 C2640,70 2760,70 2880,40 L2880,80 L0,80 Z"/>
+          </svg>
         </div>
       </div>
-      <div class="header-wave" aria-hidden="true">
-        <svg viewBox="0 0 2880 80" preserveAspectRatio="none">
-          <path d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 C1560,10 1680,10 1800,40 C1920,70 2040,70 2160,40 C2280,10 2400,10 2520,40 C2640,70 2760,70 2880,40 L2880,80 L0,80 Z"/>
-        </svg>
+      <div class="header-menu-band">
+        <div class="tb-swim-layer" aria-hidden="true">
+          <span class="tb-swimmer tb-swim-ltr tb-swimmer-menu-top"><img src="assets/images/fish2.png" alt="" class="tb-swimmer-img"></span>
+        </div>
+        <img src="assets/images/fish1.png" alt="" class="tb-section-decor tb-decor-menu-fish" aria-hidden="true">
+        <div class="w3-container header-menu-inner">
+          <div class="menu-toolbar">
+              <h2 class="nav-title">Our Menu</h2>
+              <div class="w3-section w3-bottombar w3-padding-16 filter-bar">
+                  <p>Filter:</p>
+                  <button type="button" class="w3-button w3-black filter-button" data-category="all">ALL</button>
+                  <button type="button" class="w3-button w3-white filter-button" data-category="meals">
+                      <img src="assets/icons/lunch.png" alt="Meals">MEALS
+                  </button>
+                  <button type="button" class="w3-button w3-white filter-button" data-category="desserts">
+                      <img src="assets/icons/cupcake.png" alt="Desserts">DESSERTS
+                  </button>
+                  <button type="button" class="w3-button w3-white filter-button" data-category="drinks">
+                      <img src="assets/icons/soft-drink.png" alt="Drinks">DRINKS
+                  </button>
+              </div>
+          </div>
+        </div>
       </div>
     </header>
 
     <!-- Food items grid + Pagination wrapper -->
     <div class="menu-section-wrap">
+    <div class="tb-swim-layer" aria-hidden="true">
+      <span class="tb-swimmer tb-swim-ltr tb-swimmer-menu-upper tb-swim-desktop-only"><img src="assets/images/fish3.png" alt="" class="tb-swimmer-img"></span>
+      <span class="tb-swimmer tb-swim-rtl tb-swimmer-menu-mid tb-swim-desktop-only"><img src="assets/images/fish5.png" alt="" class="tb-swimmer-img"></span>
+      <span class="tb-swimmer tb-swim-rtl tb-swimmer-menu-lower tb-swim-desktop-only"><img src="assets/images/fish4.png" alt="" class="tb-swimmer-img"></span>
+      <span class="tb-swimmer tb-swim-ltr tb-swimmer-menu-low"><img src="assets/images/fish6.png" alt="" class="tb-swimmer-img"></span>
+    </div>
     <div class="menu-grid" id="menu-grid">
       <p class="tb-muted" id="menu-loading" style="grid-column:1/-1;padding:2rem;text-align:center">Loading menu…</p>
     </div>
@@ -94,10 +111,18 @@
       <div class="w3-bar" id="pagination-bar">
       </div>
     </div>
+    <img src="assets/images/fish4.png" alt="" class="tb-section-decor tb-decor-fav-right-fish" aria-hidden="true">
     </div> <!-- end menu-section-wrap -->
 
     <!-- Recommendations use the same live menu data as the ordering dialog. -->
     <section id="favorites" aria-labelledby="favorites-title">
+      <div class="tb-swim-layer" aria-hidden="true">
+        <span class="tb-swimmer tb-swim-rtl tb-swimmer-fav-top"><img src="assets/images/fish1.png" alt="" class="tb-swimmer-img"></span>
+        <span class="tb-swimmer tb-swim-ltr tb-swimmer-fav-mid tb-swim-desktop-only"><img src="assets/images/fish6.png" alt="" class="tb-swimmer-img"></span>
+        <span class="tb-swimmer tb-swim-rtl tb-swimmer-fav-jelly tb-swim-desktop-only"><img src="assets/images/fish7.png" alt="" class="tb-swimmer-img"></span>
+        <span class="tb-swimmer tb-swim-ltr tb-swimmer-fav-low tb-swim-desktop-only"><img src="assets/images/fish2.png" alt="" class="tb-swimmer-img"></span>
+      </div>
+      <img src="assets/images/fish3.png" alt="" class="tb-section-decor tb-decor-fav-fish" aria-hidden="true">
       <h2 class="nav-title" id="favorites-title">Student Favorites</h2>
       <!-- 章魚 -->
       <div class="octopus-container" onclick="spawnRandomInk(event)">
@@ -106,7 +131,7 @@
       <p class="favorites-intro">Find your next study-break favorite.</p>
       <div class="limited-banner">
         <i class="fa fa-calendar" aria-hidden="true"></i>
-        <p><strong>Limited-Time Bites</strong> Watch for Midterm, Finals and Limited Edition badges on our menu.</p>
+        <p><strong>Limited-Time Bites</strong> </br>Watch for Midterm, Finals and Limited Edition badges on our menu.</p>
         <a href="#portfolio">Explore Menu <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
       </div>
       <div id="todays-recommendations">
@@ -119,14 +144,17 @@
 
     <div class="wave-divider wave-before-about">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2880 80" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="#f1fbff" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 L1440,80 L0,80 Z"/>
-        <path fill="#f1fbff" transform="translate(1440 0)" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 L1440,80 L0,80 Z"/>
+        <path fill="#f1fbff" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 C1560,10 1680,10 1800,40 C1920,70 2040,70 2160,40 C2280,10 2400,10 2520,40 C2640,70 2760,70 2880,40 L2880,80 L0,80 Z"/>
       </svg>
     </div>
 
     <!-- About Us section -->
     <section id="about" class="w3-container w3-padding-large" >
       <div id="fishContainer" class="fish-background-layer"></div>
+      <div class="tb-swim-layer" aria-hidden="true">
+        <span class="tb-swimmer tb-swim-ltr tb-swimmer-about-top"><img src="assets/images/fish4.png" alt="" class="tb-swimmer-img"></span>
+        <span class="tb-swimmer tb-swim-rtl tb-swimmer-about-low tb-swim-desktop-only"><img src="assets/images/fish3.png" alt="" class="tb-swimmer-img"></span>
+      </div>
       <h2 class="nav-title">About Us</h2>
       <!-- 河豚 -->
       <img id="pufferfish" src="assets/images/pufferfish1.png" alt="Pufferfish" class="floating-pufferfish" onclick="togglePufferfish()">
@@ -187,8 +215,7 @@
     <div class="contact-background">
     <div class="wave-divider wave-before-contact">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2880 80" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="#f1fbff" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 L1440,0 L0,0 Z"/>
-        <path fill="#f1fbff" transform="translate(1440 0)" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 L1440,0 L0,0 Z"/>
+        <path fill="#f1fbff" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 C1560,10 1680,10 1800,40 C1920,70 2040,70 2160,40 C2280,10 2400,10 2520,40 C2640,70 2760,70 2880,40 L2880,0 L0,0 Z"/>
       </svg>
     </div>
     
@@ -197,6 +224,11 @@
     <!-- Membership Rewards section -->
     <section class="w3-container w3-padding-large w3-white" id="contact">
       <div id="contactFishContainer" class="section-fish-layer"></div>
+      <div class="tb-swim-layer" aria-hidden="true">
+        <span class="tb-swimmer tb-swim-rtl tb-swimmer-rewards-top"><img src="assets/images/fish6.png" alt="" class="tb-swimmer-img"></span>
+        <span class="tb-swimmer tb-swim-ltr tb-swimmer-rewards-mid tb-swim-desktop-only"><img src="assets/images/fish5.png" alt="" class="tb-swimmer-img"></span>
+        <span class="tb-swimmer tb-swim-ltr tb-swimmer-rewards-low tb-swim-desktop-only"><img src="assets/images/fish2.png" alt="" class="tb-swimmer-img"></span>
+      </div>
       <h2 class="nav-title">Membership Rewards</h2>
 
 
@@ -219,9 +251,24 @@
           <i class="fa fa-anchor rewards-icon" aria-hidden="true"></i>
         </div>
         <ul class="rewards-perks">
-          <li><i class="fa fa-tag" aria-hidden="true"></i><strong>Member Discounts</strong><span>Special savings for signed-in members.</span></li>
-          <li><i class="fa fa-star" aria-hidden="true"></i><strong>Earn Points</strong><span>Collect points on eligible orders.</span></li>
-          <li><i class="fa fa-gift" aria-hidden="true"></i><strong>Member Rewards</strong><span>Turn your points into tasty perks.</span></li>
+          <li class="rewards-perk-blue">
+            <span class="rewards-perk-icon" aria-hidden="true"><i class="fa fa-tag"></i></span>
+            <strong>Member Discounts</strong>
+            <span class="rewards-perk-value">10% OFF</span>
+            <span class="rewards-perk-desc">Special savings for signed-in members.</span>
+          </li>
+          <li class="rewards-perk-yellow">
+            <span class="rewards-perk-icon" aria-hidden="true"><i class="fa fa-star"></i></span>
+            <strong>Earn Points</strong>
+            <span class="rewards-perk-value">NT$100 = 1 pt</span>
+            <span class="rewards-perk-desc">Collect points on eligible orders.</span>
+          </li>
+          <li class="rewards-perk-coral">
+            <span class="rewards-perk-icon" aria-hidden="true"><i class="fa fa-gift"></i></span>
+            <strong>Member Rewards</strong>
+            <span class="rewards-perk-value">10 pts = NT$30</span>
+            <span class="rewards-perk-desc">Turn your points into tasty perks.</span>
+          </li>
         </ul>
         <!-- Member entry points: handled by js/member.js through data-member-* hooks -->
         <div class="rewards-actions" id="rewards-actions">
@@ -231,8 +278,6 @@
         </div>
       </div>
       <p class="rewards-note">Free to join. Not a member? You can always <a href="#portfolio">order as a guest</a>.</p>
-
-      <hr class="w3-opacity w3-margin-top">
 
       <!-- FAQ -->
        <section id="question">
@@ -266,14 +311,27 @@
               <div class="faq-answer"><p>Yes. Select an available pickup time during checkout.</p></div>
               <img src="assets/images/coral6.png" alt="" style="position:absolute;right:10px;bottom:4px;width:55px;pointer-events:none">
             </div>
+            <div class="w3-border faq-card">
+              <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
+                <p><b>How do I pay for my order?</b></p><span class="faq-arrow-wrap" aria-hidden="true"><i class="fa fa-chevron-down"></i></span>
+              </div>
+              <div class="faq-answer"><p>All orders are paid in person at your selected campus pickup location. No online payment is required when placing an order.</p></div>
+              <img src="assets/images/coral1.png" alt="" style="position:absolute;right:10px;bottom:4px;width:55px;pointer-events:none">
+            </div>
+            <div class="w3-border faq-card">
+              <div class="faq-question" role="button" tabindex="0" aria-expanded="false">
+                <p><b>Will I be charged if I cancel my reservation?</b></p><span class="faq-arrow-wrap" aria-hidden="true"><i class="fa fa-chevron-down"></i></span>
+              </div>
+              <div class="faq-answer"><p>No payment is collected before pickup. If you cancel an eligible reservation, any reward points used for the order will be returned to your account.</p></div>
+              <img src="assets/images/coral2.png" alt="" style="position:absolute;right:10px;bottom:4px;width:55px;pointer-events:none">
+            </div>
           </div>
        </section> <!-- end FAQ #question -->
     </section> <!-- end Membership Rewards #contact -->
 
     <div class="wave-divider wave-before-footer">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2880 80" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="#12516d" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 L1440,80 L0,80 Z"/>
-        <path fill="#12516d" transform="translate(1440 0)" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 L1440,80 L0,80 Z"/>
+        <path fill="#12516d" d="M0,40 C120,10 240,10 360,40 C480,70 600,70 720,40 C840,10 960,10 1080,40 C1200,70 1320,70 1440,40 C1560,10 1680,10 1800,40 C1920,70 2040,70 2160,40 C2280,10 2400,10 2520,40 C2640,70 2760,70 2880,40 L2880,80 L0,80 Z"/>
       </svg>
     </div>
     </div> <!-- end contact-background -->
@@ -445,6 +503,8 @@
           <div id="cart-points-discount-row" class="tb-total-line tb-discount-line" hidden><span>Points Redeemed (10 pts)</span><span id="cart-points-discount">−NT$30</span></div>
           <div class="tb-total-line"><span>Utensils <small class="tb-muted">(no discount / points)</small></span><span id="cart-utensil-total">NT$0</span></div>
           <div class="tb-total-line"><strong>Total</strong><strong id="cart-total">NT$0</strong></div>
+          <div class="tb-total-line tb-payment-method-line"><span>Payment Method</span><strong>Pay on Pickup</strong></div>
+          <p class="tb-payment-note">No online payment is required.</p>
           <div id="cart-points-earn-row" class="tb-earn-line" hidden>
             <span><i class="fa fa-gift" aria-hidden="true"></i> Points to Earn: <strong id="cart-points-earn">+0 pts</strong></span>
             <small>1 pt per NT$100 on eligible food &amp; drinks after discounts</small>
@@ -467,8 +527,14 @@
             <option value="">Loading pickup locations…</option>
           </select>
         </label>
+        <label class="tb-field" for="pickup-date">Pickup Date
+          <select id="pickup-date" required aria-describedby="pickup-date-hint pickup-time-warning">
+            <option value="">Loading pickup dates…</option>
+          </select>
+          <small id="pickup-date-hint" class="tb-field-hint"></small>
+        </label>
         <label class="tb-field" for="pickup-time">Pickup Time
-          <select id="pickup-time" required aria-describedby="pickup-time-note pickup-time-warning">
+          <select id="pickup-time" required aria-describedby="pickup-time-warning">
             <option value="">Loading pickup times…</option>
           </select>
         </label>
@@ -505,8 +571,7 @@
     <div class="tb-dialog-body">
       <h2 id="complete-title">Thanks for riding the wave!</h2>
       <p id="complete-notice">Your order has been placed! Our team will arrange delivery to your chosen campus location.</p>
-      <p class="tb-muted">Order <strong id="complete-order-id"></strong></p>
-      <h3>Your Selections</h3>
+      <p class="tb-muted tb-complete-order-ref">Order <strong id="complete-order-id"></strong></p>
       <div id="complete-details"></div>
       <button type="button" id="complete-member-orders" class="tb-secondary" data-member-action="center" data-member-tab="orders" hidden><i class="fa fa-list-alt" aria-hidden="true"></i> View in Member Center</button>
       <button type="button" data-close-dialog="complete-dialog" class="tb-primary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Continue Shopping</button>
@@ -741,26 +806,34 @@
             </div>
             <p id="member-points-progress-copy" class="tb-points-progress-copy">Collect 10 points to redeem NT$30 off an eligible order. Points never expire!</p>
           </div>
-          <div class="tb-rewards-grid">
-            <div class="tb-reward-slot" id="member-reward-points-slot">
-              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-percent"></i></span>
-              <h4>Member 10% Off</h4>
-              <p class="tb-reward-slot-status">Automatic at Checkout</p>
-              <p>Applies to all meals, desserts, standalone drinks, and drink upgrades (utensils excluded).</p>
+          <details class="tb-rewards-rules-disclosure">
+            <summary class="tb-rewards-rules-toggle">
+              <span>Rewards Rules</span>
+              <i class="fa fa-chevron-down tb-rewards-rules-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="tb-rewards-rules-body">
+              <div class="tb-rewards-grid">
+                <div class="tb-reward-slot" id="member-reward-points-slot">
+                  <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-percent"></i></span>
+                  <h4>Member 10% Off</h4>
+                  <p class="tb-reward-slot-status">Automatic at Checkout</p>
+                  <p>Applies to all meals, desserts, standalone drinks, and drink upgrades (utensils excluded).</p>
+                </div>
+                <div class="tb-reward-slot" id="member-my-rewards-slot">
+                  <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-star"></i></span>
+                  <h4>Earn 1 pt / NT$100</h4>
+                  <p class="tb-reward-slot-status">Points Never Expire</p>
+                  <p>Calculated on eligible food &amp; drinks after discounts (floored to whole points).</p>
+                </div>
+                <div class="tb-reward-slot" id="member-point-history-slot">
+                  <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-ticket"></i></span>
+                  <h4>10 pts = NT$30 Off</h4>
+                  <p class="tb-reward-slot-status">Combinable with 10% Off</p>
+                  <p>Opt-in once per order when eligible food &amp; drinks after 10% off is at least NT$30.</p>
+                </div>
+              </div>
             </div>
-            <div class="tb-reward-slot" id="member-my-rewards-slot">
-              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-star"></i></span>
-              <h4>Earn 1 pt / NT$100</h4>
-              <p class="tb-reward-slot-status">Points Never Expire</p>
-              <p>Calculated on eligible food &amp; drinks after discounts (floored to whole points).</p>
-            </div>
-            <div class="tb-reward-slot" id="member-point-history-slot">
-              <span class="tb-reward-slot-icon" aria-hidden="true"><i class="fa fa-ticket"></i></span>
-              <h4>10 pts = NT$30 Off</h4>
-              <p class="tb-reward-slot-status">Combinable with 10% Off</p>
-              <p>Opt-in once per order when eligible food &amp; drinks after 10% off is at least NT$30.</p>
-            </div>
-          </div>
+          </details>
         </article>
       </section>
 

@@ -47,7 +47,8 @@ try {
             'food_count' => $count, 'configuration' => $configPath, 'message' => 'Fresh installation complete.'];
     } elseif ($action === 'migrate') {
         $database = tb_database_name((string)($input['database'] ?? 'tidebites'));
-        $result = ['result' => 'PASS', 'database' => $database, 'changes' => tb_migrate(tb_admin_connection($input), $database)];
+        $appUser = tb_account_name((string)($input['app_user'] ?? 'tidebites_app'));
+        $result = ['result' => 'PASS', 'database' => $database, 'changes' => tb_migrate(tb_admin_connection($input), $database, $appUser)];
     } elseif ($action === 'test') {
         require_once __DIR__ . '/tests.php';
         $result = tb_run_tests($input);
