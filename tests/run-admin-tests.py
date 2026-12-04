@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import select
 import shutil
 import socket
 import stat
@@ -97,7 +98,8 @@ class Client:
                 + (f'Cookie: {cookies}\r\n' if cookies else '') + '\r\n')
         with socket.create_connection((parsed.hostname, parsed.port), timeout=15) as sock:
             sock.sendall(head.encode())
-            status = self._read_status(sock)
+            # PHP versions without Expect support wait for a body; mirror curl's bounded wait.
+            status = self._read_status(sock) if select.select([sock], [], [], 1)[0] else 100
             if status == 100:
                 try:
                     sock.sendall(b'x' * size)
@@ -131,6 +133,7 @@ def field(html, name):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--node-modules', default='')
+    parser.add_argument('--isolated-only', action='store_true', help='Do not read the production database baseline.')
     parser.add_argument('--browser', default=r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     args = parser.parse_args()
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
@@ -185,8 +188,9 @@ def main():
         return client
 
     try:
-        baseline = fixture('baseline', target_env=os.environ.copy())
-        check('production_connection_read_only', all(baseline[table]['count'] >= 0 and len(baseline[table]['digest']) == 64 for table in ['food_items', 'admins', 'orders', 'order_items']))
+        if not args.isolated_only:
+            baseline = fixture('baseline', target_env=os.environ.copy())
+            check('production_connection_read_only', all(baseline[table]['count'] >= 0 and len(baseline[table]['digest']) == 64 for table in ['food_items', 'admins', 'orders', 'order_items']))
         run([mysqld, '--no-defaults', '--initialize-insecure', '--datadir=' + str(data_dir)], timeout=60)
         memory_name = 'TideBitesQA' + suffix
         common = [mysqld, '--no-defaults', '--datadir=' + str(data_dir), '--mysqlx=0', '--skip-log-bin',
@@ -217,7 +221,7 @@ def main():
         setup = True
         regression = json.loads(run([php, 'database/manage.php', 'test'], json.dumps(credentials), env, timeout=60))
         REPORT['database_regression'] = regression
-        check('pr1_59_regressions', regression['result'] == 'PASS' and len(regression['checks']) == 59)
+        check('database_60_regressions', regression['result'] == 'PASS' and len(regression['checks']) == 60)
         check('pr1_cleanup', all(v.startswith('REMOVED') for v in regression['cleanup'].values()))
         http_port = port()
         server = spawn([php, '-d', 'display_errors=0', '-d', 'log_errors=0', '-S', f'127.0.0.1:{http_port}', '-t', '.', 'router.php'], 'php', env)
@@ -272,7 +276,7 @@ def main():
         check('login_limit_survives_new_cookie_and_case', blocked[0] == 429 and blocked[1]['Retry-After'] == '900')
         admin = login(Client(base))
         listing = admin.request('/admin/foods/index.php')
-        check('database_list', listing[0] == 200 and listing[2].count(b'data-food-id=') == 20)
+        check('database_list', listing[0] == 200 and listing[2].count(b'data-food-id=') == 22)
         token = field(listing[2], 'csrf')
         for endpoint in ['create.php', 'edit.php?id=1', 'delete.php', 'status.php']:
             for csrf_value in ['', 'wrong']:
@@ -328,7 +332,7 @@ def main():
         check('public_upload_mime', guest.request('/' + old_path)[1]['Content-Type'] == 'image/png')
         check('upload_post_forbidden', guest.request('/' + old_path, {})[0] == 405)
         check('create_replay_blocked', admin.request('/admin/foods/create.php', values, image)[0] == 409)
-        check('refresh_is_read_only', admin.request('/admin/foods/index.php')[0] == 200 and len(fixture('snapshot')['foods']) == 21)
+        check('refresh_is_read_only', admin.request('/admin/foods/index.php')[0] == 200 and len(fixture('snapshot')['foods']) == 23)
         fixture('order', {'id': food_id})
         history = fixture('snapshot')['items'][0]
         edited = dict(values, name='<script>alert("xss")</script> 海味', description="O'Reilly x'); DROP TABLE food_items; -- <img src=x onerror=alert(1)>",
@@ -456,7 +460,8 @@ def main():
         REPORT['launcher'] = launcher
         check('launcher_ready_protected_and_stopped', launcher['result'] == 'PASS' and launcher['server_stopped'])
         check('original_assets_unchanged', all(hashlib.sha256((ROOT / p).read_bytes()).hexdigest() == digest for p, digest in original_assets.items()))
-        check('production_rows_unchanged', fixture('baseline', target_env=os.environ.copy()) == baseline)
+        if baseline is not None:
+            check('production_rows_unchanged', fixture('baseline', target_env=os.environ.copy()) == baseline)
         REPORT['result'] = 'PASS'
     except Exception as error:
         REPORT['result'] = 'FAIL'

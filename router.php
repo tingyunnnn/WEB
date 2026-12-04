@@ -46,7 +46,7 @@ if (str_starts_with(strtolower($relative), 'uploads/')) {
 }
 if ($extension === 'php') {
     if (strtolower($relative) === 'router.php') $deny();
-    if (str_starts_with(strtolower($relative), 'admin/') && !preg_match('~\Aadmin/(?:index|login|logout|foods/(?:index|create|edit|delete|status)|orders/(?:index|detail))\.php\z~', $relative)) $deny();
+    if (str_starts_with(strtolower($relative), 'admin/') && !preg_match('~\Aadmin/(?:index|login|logout|foods/(?:index|create|edit|delete|status)|orders/(?:index|detail|complete)|feedback/(?:index|status))\.php\z~', $relative)) $deny();
     // Explicit exact-file execution avoids PHP's fallback to a parent index for unknown paths.
     $_SERVER['SCRIPT_NAME'] = '/' . $relative;
     $_SERVER['SCRIPT_FILENAME'] = $file;

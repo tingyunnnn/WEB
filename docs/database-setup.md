@@ -1,12 +1,11 @@
-# TideBites PR 1 本機設定
+# TideBites 本機資料庫設定與升級指南
 
 ## 範圍與前提
 
-PHP 8.4 以上、MySQL 8.4 LTS 以上（不可用 MariaDB／XAMPP 內建資料庫，因為使用 MySQL 8 的 `utf8mb4_0900_*` 排序規則；已另在 PHP 8.6.0 + MySQL 26.10.0 驗證）。網站連線需 PDO、pdo_mysql；資料庫測試的 UTF-8 DOM 檢查需 PHP DOM，種子比對則使用獨立 fixture `database/seed-fixture.php`；PR 2 後續使用 fileinfo、mbstring、session。
-不需要 Composer、框架、Docker 或 Workbench。既有 Phase 0 環境不用重裝或重跑。
+PHP 8.4 以上、MySQL 8.4 LTS 以上（不可用 MariaDB／XAMPP 內建資料庫，因為使用 MySQL 8 的 `utf8mb4_0900_*` 排序規則；已於 PHP 8.4.28 + MySQL 8.4.13 完成全新安裝、增量遷移與 76 項隔離測試）。網站連線需 PDO、pdo_mysql、fileinfo、mbstring、session；資料庫測試的 UTF-8 DOM 檢查需 PHP DOM，種子比對則使用獨立 fixture `database/seed-fixture.php`。
+不需要 Composer、框架、Docker 或 Workbench。
 完整候選欄位與權限見 [database-contract.md](database-contract.md)，測試紀錄見 [database-testing.md](database-testing.md)。
 
-本次開發已在**隔離的 MySQL 8.4.9 測試實例**驗證，未替你的常用 MySQL84／3306 建立正式 `tidebites`、`tidebites_app` 或本機設定。
 下面的 Install 需要你親自在終端機輸入密碼；不要把任何密碼傳到聊天或放入指令參數。
 
 ## Windows：建議安裝流程
@@ -34,8 +33,8 @@ Install 會：
 
 1. 先驗證目標設定檔路徑位於專案與 document root 之外且尚未存在，不會因不合法路徑或安裝失敗在專案內留下空目錄。
 2. 確認 `tidebites` 不存在、`tidebites_app` 在任何 host 都不存在；若已存在即停止，不改密碼、不接管資料。
-3. 建立資料庫，執行 `database/tidebites.sql` 的四表與二十道正式餐點。
-4. 建立 `tidebites_app@localhost`，逐表授予合約所列的最小權限，無全域權限。
+3. 建立資料庫，執行 `database/tidebites.sql` 的完整 12 張表、22 道正式餐點（含 13 道主餐、7 道甜點、2 款正式照片飲料 `Black Tea`／`Fresh Milk Tea`）與 3 項可選餐具。
+4. 建立 `tidebites_app@localhost`，逐表授予合約所列的最小權限（含 `orders` 僅允許更新 `order_status`、`cancelled_at`、`completed_at`、`points_credited`、`points_credited_at` 的欄位級 `UPDATE` 權限），無全域權限。
 5. 透過共用 PDO 實際登入，再建立所需的外部設定目錄並以不可覆寫方式寫入設定檔。
 6. 若新安裝中途失敗，嘗試只清理本次成功建立的資料庫、帳號及空設定目錄（不刪除原有目錄或檔案）；若清理失敗，回報名稱供檢查，不隱藏問題。
 
@@ -50,13 +49,13 @@ $env:TIDEBITES_CONFIG = '<專案外的設定檔絕對路徑>'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Check
 ```
 
-`Check` 應輸出 PASS、資料庫／帳號及 food_count=10，不會輸出密碼。
+`Check` 應輸出 `PASS`、資料庫／帳號及 `food_count: 22`，不會輸出密碼。
 `config/database.example.php` 是可提交的空密碼範例；有既定、已授權帳號時可自行複製到外部位置並填入自己的設定，不使用 root。
 自訂 Install 可用 `-Database tidebitesreview -AppUser tidebites_review -ConfigPath <外部設定檔路徑>`。
 安裝工具的資料庫名稱只接受小寫字母／數字且由字母起頭，避免 MySQL 權限中的 `_`、`%` 萬用字元。
 工具目前建立 localhost 帳號，適用各組員各自的本機 MySQL；遠端部署帳號／TLS 另行規劃。
 
-## 管理員初始化（只建立雜湊）
+## 管理員初始化
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action CreateAdmin
@@ -64,20 +63,22 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -A
 
 輸入網頁管理員 username 與兩次隱藏密碼。username 限 3–100 個 ASCII 英數字及 `._-`，密碼 12–72 bytes（多位元中文字按 bytes 計）。
 使用 `password_hash(PASSWORD_DEFAULT)`；同名（含只差大小寫）會失敗，不覆寫舊帳號、不重設密碼。
-這不是 MySQL 帳號，也還不能登入網站；登入／權限保護是 PR 2。
+建立完成後即可透過 `http://127.0.0.1:8000/admin/login.php` 登入 Control Deck（管理餐點、確認預約單取餐完成與管理顧客回饋）。
 
 ## 開啟網站
 
-從 repo 根目錄啟動，**不要**將其父目錄設為 document root：
+請使用專案提供之啟動腳本（透過 `router.php` 啟動，確保封鎖 `config/`、`database/`、`docs/`、`tests/`、`admin/includes/` 等內部目錄），**不要**將父目錄設為 document root：
 
 ```powershell
-php -d display_errors=0 -d log_errors=1 -S 127.0.0.1:8000 -t .
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-自行在 Chrome 開啟 `http://127.0.0.1:8000/index.html`。原入口與所有前端保持不變。
-此 PR 不提供動態菜單 API；資料庫成功建立不會自動將靜態卡片改成動態。
-PHP 內建伺服器僅供本機開發。外部 CSS／字型仍需要網路；本 PR 未更動這些依賴。
-結束時在該終端按 Ctrl+C。
+或雙擊專案根目錄的 `start.bat`。啟動後於瀏覽器開啟：
+
+- 顧客端首頁：`http://127.0.0.1:8000/index.html`
+- 管理員後台：`http://127.0.0.1:8000/admin/login.php`
+
+PHP 內建伺服器僅供本機開發，外部 CSS／字型（Quicksand／Nunito、Font Awesome、W3.CSS）需要網路。結束時於終端按 `Ctrl+C`。
 
 ## 直接匯入 SQL 與重複執行語意
 
@@ -96,12 +97,32 @@ SOURCE <專案根目錄>/database/tidebites.sql;
 
 **建議新安裝直接使用上面的 Install**，它已包含 SQL 匯入與專用帳號設定。
 直接 SOURCE 只建立 schema／seed，不建立 MySQL 帳號或本機設定；若先 SOURCE，Install 會因資料庫已存在而停止。
-此時先與 A 確認該資料庫用途與擁有者，再安排專用帳號／連線設定，不能刪除它只為讓 Install 通過。
+SQL 沒有 DROP、TRUNCATE、DELETE 或 UPDATE：表以 IF NOT EXISTS 建立；只有 `food_items` **整張表為空**時才插入初始種子資料，飲料與餐具則透過 `ordering_seeds` 防重覆寫入。
+IF NOT EXISTS **不會**修復或升級不相容的既有表；升級既有資料庫請一律使用下方 `Migrate` 流程。
 
-SQL 沒有 DROP、TRUNCATE、DELETE 或 UPDATE：表以 IF NOT EXISTS 建立；只有 `food_items` **整張表為空**時，一個 INSERT statement 才插入二十道種子資料。
-重跑時若已有任何餐點，不插入新 seed、不覆寫修改，也不復原部分已刪除餐點。
-若全部餐點都被刻意刪除，重跑 bootstrap 會重新填入二十道種子餐點；請不要把 bootstrap 當作日常同步或內容更新工具。
-IF NOT EXISTS **不會**修復或升級不相容的既有表。不要向用途不明的資料庫直接 SOURCE；schema 變更先備份並另做遷移。
+## 既有資料庫增量升級（B-1 ～ B-5：飲料餐具、會員點數、意見回饋、提前預約／取消／手動確認取餐與正式飲料照片）
+
+已安裝舊版資料庫的組員，請勿使用 `-Action Install` 或直接 `SOURCE database/tidebites.sql` 覆蓋既有庫；請先停止本機 PHP 伺服器，將備份存於專案根目錄外，再依序執行：
+
+```powershell
+mysqldump --host=127.0.0.1 --port=3306 --user=root --password --single-transaction --routines --triggers --events --no-tablespaces --result-file="..\tidebites-before-upgrade.sql" tidebites
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Migrate -Database tidebites
+```
+
+`Migrate` 會逐項檢查並冪等執行 B-1 ～ B-5 升級，並自動為既有應用帳號（預設 `tidebites_app@localhost`，可透過 `-AppUser` 指定）補上 B-5 所需的 `orders` 欄位級 `UPDATE` 權限。若是由 B-4 以前版本升級，請一併確認補齊 B-1 ～ B-4 新增資料表的最小權限，再執行連線檢查：
+
+```powershell
+mysql --host=127.0.0.1 --port=3306 --user=root --password --execute="GRANT SELECT,INSERT,UPDATE,DELETE ON tidebites.drink_options TO 'tidebites_app'@'localhost'; GRANT SELECT ON tidebites.utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.order_utensils TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT ON tidebites.members TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT,UPDATE ON tidebites.member_points_accounts TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT,UPDATE ON tidebites.member_points_ledger TO 'tidebites_app'@'localhost'; GRANT SELECT,INSERT,UPDATE ON tidebites.feedback TO 'tidebites_app'@'localhost'; GRANT UPDATE (order_status,cancelled_at,completed_at,points_credited,points_credited_at) ON tidebites.orders TO 'tidebites_app'@'localhost';"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Check
+```
+
+- `Migrate` 涵蓋：
+  - **B-1**：`drinks` 分類約束、`drink_options`、`utensils`、`order_utensils`、`ordering_seeds` 及 `orders`／`order_items` 對應欄位。
+  - **B-2**：`members` 資料表、`orders.member_id` nullable 欄位、索引 `idx_orders_member` 及外鍵 `fk_orders_member`（`ON DELETE SET NULL`）。
+  - **B-3**：`member_points_accounts`、`member_points_ledger`、`orders` 優惠／點數／防重送欄位與 `uq_orders_request_token` 唯一索引、`food_items.promo_tag`。
+  - **B-4**：`feedback` 資料表（`member_id` 外鍵 `ON DELETE SET NULL`、五分類與長度 CHECK 約束、已讀／未讀狀態、`uq_feedback_request_token`）。
+  - **B-5（`b5-migration.php`）**：`orders.is_preorder`、`order_status`（`placed` / `completed` / `cancelled`）、`points_credited`（既有歷史訂單預設維持 `1`）、`cancelled_at`、`completed_at`、`points_credited_at`、對應 CHECK 約束與 `idx_orders_status_pickup` 索引、欄位級 `UPDATE` 權限，以及將仍為預設佔位圖（`assets/images/icon.png`）的 `Black Tea` 與 `Fresh Milk Tea` 安全升級為正式照片（`assets/images/black-tea.png`、`assets/images/fresh-milk-tea.png`），絕不覆蓋管理員自訂圖片。
+- 原有餐點、管理員帳號、歷史學生折扣訂單與訪客訂單（`member_id = NULL`）及金額快照皆完整保留。全新環境直接使用 `-Action Install` 即可一次完成所有 B-1 ～ B-5 建表、種子資料與最小權限。
 
 ## 隔離測試（不動正式餐點）
 
@@ -157,7 +178,8 @@ macOS／Linux 操作範例本次沒有在那些作業系統上實測。
 為避免公開個人憑證，**另外建立只供課程驗收的資料庫與專用帳號**：例如以 Install 指定 `-Database tidebitesreview -AppUser tidebites_review`，由小組自行選擇驗收 app 密碼及外部設定位置。
 C 在課程提交用 readme.txt 記錄該驗收 DB／帳號／密碼與安裝命令；不要記錄個人 root 密碼，也不要把含驗收密碼的提交版本推到公開 GitHub。
 驗收者可用自己的 MySQL 管理員密碼執行同一 Install，輸入小組提供的驗收 app 密碼，重建相同環境；外部設定隨安裝重建，不靠複製 A 的機器路徑。
-PR 2 完成後，C 再補管理員初始化、登入位置與權限取得方式；目前只提供 CreateAdmin 雜湊初始化，尚無登入介面。
+管理員透過 `.\database\manage.ps1 -Action CreateAdmin` 建立帳號後，可於 `http://127.0.0.1:8000/admin/login.php` 登入 Control Deck（管理餐點、手動確認預約單取餐與管理顧客回饋）；C 可於課程提交用 `readme.txt` 一併記錄驗收管理員帳號與取得權限流程。
+顧客端所有訂單均採 **Pay on Pickup**（取餐現場付款，無線上金流），訪客限當日時段、已登入會員可提前 7 天預約並於取餐前至少 24 小時取消退點。
 
 其餘最終繳交要求保留給 C/D：2026/12/11 12:10 截止、全部檔案合計 ≤300MB、英文簡報及展示總長 <8 分鐘、4:3 PDF slides、影片 <3.5 分鐘且 1280×720、MP4/M4V/MOV；展示 375／1024／1366px、團隊編號與成員、特色、設計理由、團隊貢獻與引用來源。限一位組員主講，其他人可協助問答；影片標籤或旁白使用英文。教授允許一般框架但禁止 CMS；本 PR 不新增框架。
 原 README 的音訊大小描述可能隨 Phase I 壓縮提交而過時，C 應以最終檔案大小更新驗收文件；本 PR 不修改既有 README。

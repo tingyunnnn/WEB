@@ -6,7 +6,7 @@ admin_method(['GET', 'POST']);
 admin_require();
 require dirname(__DIR__) . '/includes/foods.php';
 $editing = false;
-$values = ['name' => '', 'description' => '', 'price' => '', 'category' => 'meals', 'image_alt' => '', 'sort_order' => '0', 'is_active' => '1'];
+$values = ['name' => '', 'description' => '', 'price' => '', 'category' => 'meals', 'image_alt' => '', 'promo_tag' => '', 'sort_order' => '0', 'is_active' => '1'];
 $errors = [];
 $formToken = $_SERVER['REQUEST_METHOD'] === 'POST' ? admin_post('form_token') : admin_form_token();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newImage = null;
         try {
             $pdo = tidebites_pdo();
-            $newImage = admin_upload(isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null, true);
+            $newImage = admin_upload(isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null, $values['category'] !== 'drinks');
             admin_save_food($pdo, null, $values, $newImage);
             unset($_SESSION['create_tokens'][$formToken]);
             admin_flash('Food item added. Your menu is up to date.');

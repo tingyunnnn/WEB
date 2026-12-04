@@ -73,10 +73,10 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $check('connection_charset', $pdo->query('SELECT @@character_set_connection')->fetchColumn() === 'utf8mb4');
         $check('utc_session', $pdo->query('SELECT @@session.time_zone')->fetchColumn() === '+00:00');
         $tables = $root->query("SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.tables WHERE table_schema='$database' ORDER BY TABLE_NAME")->fetchAll();
-        $check('four_expected_tables', array_column($tables, 'TABLE_NAME') === ['admins', 'food_items', 'order_items', 'orders']);
-        $check('innodb_and_utf8mb4', count(array_filter($tables, static fn($t) => $t['ENGINE'] === 'InnoDB' && $t['TABLE_COLLATION'] === 'utf8mb4_0900_ai_ci')) === 4);
-        $check('primary_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='$database' AND constraint_type='PRIMARY KEY'")->fetchColumn() === 4);
-        $check('foreign_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='$database'")->fetchColumn() === 2);
+        $check('twelve_expected_tables', array_column($tables, 'TABLE_NAME') === ['admins', 'drink_options', 'feedback', 'food_items', 'member_points_accounts', 'member_points_ledger', 'members', 'order_items', 'order_utensils', 'ordering_seeds', 'orders', 'utensils']);
+        $check('innodb_and_utf8mb4', count(array_filter($tables, static fn($t) => $t['ENGINE'] === 'InnoDB' && $t['TABLE_COLLATION'] === 'utf8mb4_0900_ai_ci')) === 12);
+        $check('primary_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='$database' AND constraint_type='PRIMARY KEY'")->fetchColumn() === 12);
+        $check('foreign_keys', (int)$root->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema='$database'")->fetchColumn() === 10);
         $columns = 'id, name, description, price, category, image_path, image_alt, sort_order';
         $menu = $pdo->query("SELECT $columns FROM food_items ORDER BY sort_order, id")->fetchAll();
         $expected = tb_original_menu();
@@ -88,7 +88,7 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $report['categories'] = array_count_values(array_column($menu, 'category'));
         $check('image_files_exist', count(array_filter($menu, static fn($row) => is_file(dirname(__DIR__) . '/' . $row['image_path']))) === count($menu));
         $category = $pdo->prepare('SELECT id FROM food_items WHERE is_active=1 AND category=? ORDER BY sort_order,id');
-        foreach (['meals', 'desserts'] as $value) {
+        foreach (['meals', 'desserts', 'drinks'] as $value) {
             $category->execute([$value]);
             $check('category_order_' . $value, $category->fetchAll(PDO::FETCH_COLUMN) === array_values(array_column(array_filter($expected, static fn($row) => $row['category'] === $value), 'id')));
         }
@@ -183,12 +183,58 @@ function tb_run_tests(#[SensitiveParameter] array $input): array
         $hash = $pdo->query("SELECT password_hash FROM admins WHERE id=$adminId")->fetchColumn();
         $check('admin_hash_roundtrip', $hash !== $adminPassword && password_verify($adminPassword, $hash));
         $reject('admin_username_unique', fn() => tb_create_admin($pdo, 'TEST_ADMIN', $adminPassword), [1062]);
+
+        $memberHash = password_hash('MemberPass123!', PASSWORD_DEFAULT);
+        $memberInsert = $pdo->prepare('INSERT INTO members (name,email,phone,password_hash) VALUES (?,?,?,?)');
+        $memberInsert->execute(['Wave Member', 'wave@example.com', '0912-345-678', $memberHash]);
+        $memberId = (int)$pdo->lastInsertId();
+        $reject('member_email_unique', fn() => $memberInsert->execute(['Dup', 'WAVE@EXAMPLE.COM', '0912-345-678', $memberHash]), [1062]);
+        $reject('member_update_denied', fn() => $pdo->exec("UPDATE members SET name='Hijacked' WHERE id=$memberId"), [1142]);
+        $reject('member_delete_denied', fn() => $pdo->exec("DELETE FROM members WHERE id=$memberId"), [1142]);
+        $memberOrderInsert = $pdo->prepare('INSERT INTO orders (member_id,customer_name,phone,delivery_location,subtotal,discount_amount,total_amount) VALUES (?,?,?,?,?,?,?)');
+        $memberOrderInsert->execute([$memberId, 'Wave Member', '0912-345-678', 'Campus Main Gate', '129.00', '0.00', '129.00']);
+        $memberOrderId = (int)$pdo->lastInsertId();
+        $root->exec("DELETE FROM `$database`.members WHERE id=$memberId");
+        $check('member_delete_sets_order_member_id_null', $pdo->query("SELECT member_id FROM orders WHERE id=$memberOrderId")->fetchColumn() === null);
+        $root->exec("DELETE FROM `$database`.orders WHERE id=$memberOrderId");
+
+        $memberInsert->execute(['Points Tester', 'pts@example.com', '0912-345-679', $memberHash]);
+        $ptsMemberId = (int)$pdo->lastInsertId();
+        $pdo->prepare('INSERT INTO member_points_accounts (member_id,balance) VALUES (?,?)')->execute([$ptsMemberId, 10]);
+        $reject('points_account_delete_denied', fn() => $pdo->exec("DELETE FROM member_points_accounts WHERE member_id=$ptsMemberId"), [1142]);
+        $memberOrderInsert->execute([$ptsMemberId, 'Points Tester', '0912-345-679', 'Campus Main Gate', '200.00', '20.00', '180.00']);
+        $ptsOrderId = (int)$pdo->lastInsertId();
+        $ledgerInsert = $pdo->prepare('INSERT INTO member_points_ledger (member_id,order_id,event_type,points_delta,balance_after,note) VALUES (?,?,?,?,?,?)');
+        $ledgerInsert->execute([$ptsMemberId, $ptsOrderId, 'earn', 1, 11, 'Test earn']);
+        $reject('points_ledger_duplicate_order_event_rejected', fn() => $ledgerInsert->execute([$ptsMemberId, $ptsOrderId, 'earn', 1, 12, 'Dup']), [1062]);
+        $reject('points_ledger_update_denied', fn() => $pdo->exec("UPDATE member_points_ledger SET points_delta=99 WHERE order_id=$ptsOrderId"), [1142]);
+        $reject('points_ledger_delete_denied', fn() => $pdo->exec("DELETE FROM member_points_ledger WHERE order_id=$ptsOrderId"), [1142]);
+        $root->exec("DELETE FROM `$database`.member_points_ledger WHERE order_id=$ptsOrderId");
+        $root->exec("DELETE FROM `$database`.member_points_accounts WHERE member_id=$ptsMemberId");
+        $root->exec("DELETE FROM `$database`.orders WHERE id=$ptsOrderId");
+
+        $fbInsert = $pdo->prepare('INSERT INTO feedback (member_id,name,email,category,message,request_token,request_hash) VALUES (?,?,?,?,?,?,?)');
+        $fbInsert->execute([null, null, null, 'Food Quality', 'Great pasta and fast pickup!', 'fb_tok_guest_123456', hash('sha256', 'guest')]);
+        $guestFbId = (int)$pdo->lastInsertId();
+        $fbInsert->execute([$ptsMemberId, 'Points Tester', 'pts@example.com', 'Suggestions', 'Please keep Mango Snow Ice year-round.', 'fb_tok_member_12345', hash('sha256', 'member')]);
+        $memberFbId = (int)$pdo->lastInsertId();
+        $reject('feedback_invalid_category_rejected', fn() => $fbInsert->execute([null, null, null, 'food quality', 'Wrong case', null, null]), [3819]);
+        $reject('feedback_blank_message_rejected', fn() => $fbInsert->execute([null, null, null, 'Others', '   ', null, null]), [3819]);
+        $reject('feedback_over_1000_chars_rejected', fn() => $fbInsert->execute([null, null, null, 'Others', str_repeat('a', 1001), null, null]), [3819]);
+        $reject('feedback_duplicate_token_rejected', fn() => $fbInsert->execute([null, null, null, 'Others', 'Dup token', 'fb_tok_guest_123456', hash('sha256', 'dup')]), [1062]);
+        $pdo->prepare('UPDATE feedback SET is_read = 1, read_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$guestFbId]);
+        $check('feedback_mark_read_update', (int)$pdo->query("SELECT is_read FROM feedback WHERE id=$guestFbId")->fetchColumn() === 1);
+        $reject('feedback_delete_denied', fn() => $pdo->exec("DELETE FROM feedback WHERE id=$guestFbId"), [1142]);
+        $root->exec("DELETE FROM `$database`.members WHERE id=$ptsMemberId");
+        $check('member_delete_sets_feedback_member_id_null', $pdo->query("SELECT member_id FROM feedback WHERE id=$memberFbId")->fetchColumn() === null);
+        $root->exec("DELETE FROM `$database`.feedback WHERE id IN ($guestFbId, $memberFbId)");
         $reject('other_database_select_denied', fn() => $pdo->query("SELECT * FROM `$other`.permission_probe"), [1142,1044]);
         $reject('system_user_table_denied', fn() => $pdo->query('SELECT * FROM mysql.user'), [1142,1044]);
         $reject('schema_ddl_denied', fn() => $pdo->exec('CREATE TABLE forbidden (id INT)'), [1142]);
         $reject('admin_update_denied', fn() => $pdo->exec("UPDATE admins SET username='hijacked' WHERE id=$adminId"), [1142]);
         $reject('admin_delete_denied', fn() => $pdo->exec('DELETE FROM admins'), [1142]);
-        $reject('orders_update_denied', fn() => $pdo->exec("UPDATE orders SET delivery_location='Hijacked' WHERE id=1"), [1142]);
+        $reject('orders_update_denied', fn() => $pdo->exec("UPDATE orders SET delivery_location='Hijacked' WHERE id=1"), [1142, 1143]);
+        $reject('orders_amount_update_denied', fn() => $pdo->exec("UPDATE orders SET total_amount=0 WHERE id=1"), [1142, 1143]);
         $reject('orders_delete_denied', fn() => $pdo->exec('DELETE FROM orders WHERE id=1'), [1142]);
         $reject('order_items_update_denied', fn() => $pdo->exec('UPDATE order_items SET quantity=1 WHERE id=1'), [1142]);
         $reject('order_items_delete_denied', fn() => $pdo->exec('DELETE FROM order_items WHERE id=1'), [1142]);
