@@ -2567,3 +2567,28 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
 #feedback-status[hidden], #feedback-form [hidden] { display:none; }
 @media (prefers-reduced-motion:reduce) { .header-dolphin, .header-wave svg { animation:none; } }
 @media (max-width:992px) { .tb-footer .treasure-wrapper { top:auto; bottom:-30px; } }
+
+/* Today's Recommendations: show the daily picks side by side (CSS only) */
+.todays-title { text-align:center; color:#12516d; font-weight:700; margin:20px 0 12px; }
+#todays-recommendations .favorites-carousel { background:transparent; box-shadow:none; overflow:visible; }
+#todays-recommendations .favorites-viewport { overflow:visible; }
+#todays-recommendations .favorites-track { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; transform:none !important; }
+#todays-recommendations .favorite-slide { display:flex; flex-direction:column; width:100%; min-width:0; min-height:0; height:auto; padding:0; overflow:hidden; border-radius:20px; background:#fff; }
+#todays-recommendations .favorite-slide-media { display:block; width:100%; height:auto; min-height:0; aspect-ratio:1 / 1; }
+#todays-recommendations .favorite-slide-media img { display:block; width:100%; height:100%; object-fit:cover; }
+#todays-recommendations .favorite-slide-copy { display:flex; flex-direction:column; flex:1; width:100%; padding:16px; box-sizing:border-box; text-align:left; background:#fff; }
+#todays-recommendations .favorite-name { font-size:1.25rem; }
+#todays-recommendations .favorites-dots { display:none; }
+@media (max-width:700px) { #todays-recommendations .favorites-track { grid-template-columns:1fr; } }
+@media (max-width:600px) {
+  #portfolio .header-dolphin { top:auto; bottom:2px; right:0; width:64px; height:auto; }
+  #portfolio #header-title .header-slogan { max-width:calc(100% - 72px); }
+}
+
+/* Sidebar: original Phase I look (flat soft pills, no divider lines) */
+#mySidebar { border:0 !important; border-radius:0; box-shadow:none !important; }
+#mySidebar .w3-bar-block { gap:10px; padding:0 18px; }
+#mySidebar .w3-bar-block .w3-bar-item { border:0 !important; border-radius:14px; box-shadow:none; font-size:.95rem; min-height:0; padding:11px 18px !important; }
+#mySidebar .w3-bar-block .w3-bar-item::before { display:none !important; }
+#mySidebar .w3-bar-block .w3-bar-item:hover { box-shadow:0 5px 15px rgba(10,95,130,.13); }
+#mySidebar .w3-bar-item .fa { width:16px; margin-right:8px; text-align:center; }
