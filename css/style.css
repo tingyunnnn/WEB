@@ -2433,10 +2433,6 @@ footer p { font-size: 1.1rem; }/* Larger footer text made the hours table reach 
 .rewards-btn[hidden] { display:none; }
 .rewards-note { color:var(--tb-deep); font-size:1.1rem; text-align:center; margin:12px 0 0; }
 .rewards-note a { font-weight:700; color:var(--tb-deep); }
-.limited-banner { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 20px; border-radius:16px; background:var(--tb-cream); border-left:6px solid var(--tb-coral); color:var(--tb-deep); }
-.limited-banner p { flex:1 1 220px; margin:0; font-size:1rem; }
-.limited-banner strong { margin-right:8px; }
-.limited-banner a { font-weight:700; color:var(--tb-deep); }
 @media (max-width:600px) {
   #contact > .nav-title { padding-right:80px; }
   .rewards-card { padding:22px 18px; }
@@ -2569,7 +2565,6 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
 @media (max-width:992px) { .tb-footer .treasure-wrapper { top:auto; bottom:-30px; } }
 
 /* Today's Recommendations: show the daily picks side by side (CSS only) */
-.todays-title { text-align:center; color:#12516d; font-weight:700; margin:20px 0 12px; }
 #todays-recommendations .favorites-carousel { background:transparent; box-shadow:none; overflow:visible; }
 #todays-recommendations .favorites-viewport { overflow:visible; }
 #todays-recommendations .favorites-track { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; transform:none !important; }
@@ -2893,9 +2888,7 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
 #favorites > .favorites-intro {
   color: #f1fbff;
   font-weight: 600;
-}
-#favorites .todays-title {
-  color: #ffffff;
+  margin-bottom: 24px;
 }
 
 /* P08: Why Choose Us — keep 6 macaron colors, remove grey border, unified 16px radius & soft pastel border */
@@ -3006,56 +2999,9 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
 #portfolio .header-menu-inner,
 .menu-section-wrap .menu-grid,
 .menu-section-wrap .pagination-wrap,
-#favorites > :not(.tb-section-decor):not(.tb-swim-layer):not(.octopus-container) {
+#favorites > :not(.tb-swim-layer):not(.octopus-container) {
   position: relative;
   z-index: 1;
-}
-.tb-section-decor {
-  position: absolute;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-  height: auto;
-  object-fit: contain;
-}
-.tb-decor-menu-fish {
-  top: 22px;
-  left: max(18px, calc((100% - 1020px) / 2));
-  width: clamp(46px, 5vw, 66px);
-  opacity: 0.88;
-}
-.tb-decor-fav-right-fish {
-  right: max(36px, calc((100% - 960px) / 2));
-  bottom: 14px;
-  width: clamp(50px, 5.2vw, 68px);
-  opacity: 0.85;
-  transform: scaleX(-1);
-}
-.tb-decor-fav-fish {
-  top: 40px;
-  left: max(22px, calc((100% - 980px) / 2));
-  width: clamp(48px, 5.2vw, 68px);
-  opacity: 0.88;
-}
-@media (max-width: 760px) {
-  .tb-decor-menu-fish {
-    top: 14px;
-    left: 12px;
-    width: 40px;
-    opacity: 0.72;
-  }
-  .tb-decor-fav-right-fish {
-    right: 16px;
-    bottom: 10px;
-    width: 44px;
-    opacity: 0.72;
-  }
-  .tb-decor-fav-fish {
-    top: 24px;
-    left: 12px;
-    width: 42px;
-    opacity: 0.75;
-  }
 }
 
 /* P13: Solid ocean colors for Cart, Checkout, Order Summary & Order Complete (no gradients) */
@@ -3856,4 +3802,186 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
     right: 82px;
     bottom: 10px;
   }
+}
+
+/* ===== B-5.6: P30–P33 UI Refinement ===== */
+
+/* P30: Membership Rewards compact cards, enlarged metrics & per-card gentle sway (no outer card shake) */
+#contact .rewards-card {
+  padding: 24px 26px;
+}
+#contact .rewards-card:hover {
+  animation: none !important;
+}
+#contact .rewards-perks {
+  gap: 14px;
+  margin: 18px 0 20px;
+}
+#contact .rewards-perks li {
+  padding: 16px 14px;
+  gap: 8px;
+  cursor: default;
+}
+#contact .rewards-perks li:hover {
+  animation: shake 0.5s ease-in-out;
+}
+#contact .rewards-perks li.rewards-perk-blue .rewards-perk-icon i,
+#contact .rewards-perks li.rewards-perk-yellow .rewards-perk-icon i,
+#contact .rewards-perks li.rewards-perk-coral .rewards-perk-icon i {
+  font-size: 2rem;
+}
+#contact .rewards-perks li strong {
+  font-size: 1.18rem;
+}
+#contact .rewards-perks .rewards-perk-value {
+  padding: 5px 14px;
+  font-size: 1.06rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  #contact .rewards-perks li:hover {
+    animation: none !important;
+  }
+}
+
+/* P30: Scannable Delivery Hours list */
+.tb-footer .tb-hours-rules {
+  list-style: disc;
+  padding-left: 1.2rem;
+  margin: 0 0 14px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: #e2f5fb;
+}
+
+/* P30: About Us 375px mobile compact icon + title cards (desktop & tablet unchanged) */
+@media (max-width: 600px) {
+  #about .why-choose-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+  #about .why-choose-grid > div {
+    padding: 16px 10px 26px !important;
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #about .why-choose-grid .content-card-copy {
+    display: none;
+  }
+  #about .why-choose-grid .content-card-title {
+    margin: 8px 0 0;
+    font-size: 0.96rem;
+    line-height: 1.3;
+  }
+  #about .why-coral {
+    width: 30px;
+    max-height: 34px;
+    opacity: 0.38;
+  }
+}
+
+/* P31: Restore Sidebar left blue indicator bar for the single active section */
+#mySidebar .w3-bar-block .w3-bar-item {
+  position: relative;
+  overflow: hidden;
+}
+#mySidebar .w3-bar-block .w3-bar-item.active {
+  padding-left: 22px !important;
+}
+#mySidebar .w3-bar-block .w3-bar-item.active::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 4px;
+  width: 5px;
+  border-radius: 999px;
+  background-color: #0b4f75;
+  pointer-events: none;
+}
+
+/* P32: Featured Dishes / Today's Recommendations balanced RWD (3 / 2 / 1 cols + 4:3 media) */
+#todays-recommendations .favorites-track {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+#todays-recommendations .favorite-slide-media {
+  aspect-ratio: 4 / 3;
+}
+#todays-recommendations .favorite-label.is-popular {
+  color: #b44335;
+}
+@media (max-width: 992px) {
+  #todays-recommendations .favorites-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (max-width: 600px) {
+  #todays-recommendations .favorites-track {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* P33: FAQ corals positioned cleanly to the left of the expand arrow & Menu beach.jpg top-right anchor */
+#contact .faq-card > img {
+  left: auto !important;
+  right: 68px !important;
+  bottom: 0 !important;
+  width: 42px !important;
+  opacity: 0.16 !important;
+  z-index: 0 !important;
+}
+@media (max-width: 600px) {
+  #contact .faq-card > img {
+    right: 60px !important;
+    width: 36px !important;
+  }
+}
+/* P37: Menu card sand base + ~65% scaled top-right seashells & starfish (zero seam, tiling, or text collision) */
+.menu-grid article .w3-container {
+  position: relative;
+  overflow: hidden;
+  background-image: none;
+}
+.menu-grid article .w3-container::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), url("../assets/images/beach.jpg");
+  background-size: cover;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  transform: scale(1.45);
+  transform-origin: left bottom;
+  pointer-events: none;
+  z-index: 0;
+}
+.menu-grid article .w3-container::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 106px;
+  height: 74px;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), url("../assets/images/beach.jpg");
+  background-size: 300px auto;
+  background-position: right top;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 90% 10%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 88% at 90% 10%, #000 58%, transparent 100%);
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 0;
 }
