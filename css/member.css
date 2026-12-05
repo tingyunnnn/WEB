@@ -1938,3 +1938,137 @@
     padding: 14px 16px 18px;
   }
 }
+
+/* ===== B-5.7 P40: Member Center 2-Tab Layout, Unified Hover & Compact My Orders ===== */
+.tb-point-history-card {
+  border-top-color: #4aa6c1;
+}
+.tb-center-nav-btn,
+.tb-center-logout-btn,
+.tb-order-view-btn,
+.tb-order-cancel-btn,
+.tb-order-detail-back,
+.tb-orders-pagination button,
+.tb-member-tab {
+  transition: transform .18s ease, background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.tb-center-nav-btn:not(.is-active):hover {
+  background: rgba(8, 125, 166, 0.12);
+  color: var(--tb-ocean, #087da6);
+  transform: translateY(-1px);
+}
+.tb-center-nav-btn.is-active:hover {
+  background: #0e435b;
+}
+.tb-center-nav-btn:focus-visible,
+.tb-center-logout-btn:focus-visible,
+.tb-order-view-btn:focus-visible,
+.tb-order-cancel-btn:focus-visible,
+.tb-order-detail-back:focus-visible,
+.tb-orders-pagination button:focus-visible,
+.tb-member-tab:focus-visible {
+  outline: 2.5px solid var(--tb-ocean, #087da6);
+  outline-offset: 2px;
+}
+.tb-center-logout-btn:hover {
+  background: #ffe4de;
+  border-color: #d98e82;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(158, 51, 51, 0.14);
+}
+.tb-order-view-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(8, 125, 166, 0.22);
+}
+.tb-order-cancel-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(166, 52, 40, 0.16);
+}
+.tb-order-detail-back:hover {
+  background: #e6f6fb;
+  border-color: var(--tb-ocean, #087da6);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(8, 125, 166, 0.12);
+}
+.tb-orders-pagination button:hover:not(:disabled) {
+  background: #eaf7fb;
+  border-color: var(--tb-ocean, #087da6);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(8, 125, 166, 0.14);
+}
+.tb-member-tab:not(.is-active):hover {
+  background: rgba(8, 125, 166, 0.08);
+  color: var(--tb-ocean, #087da6);
+  transform: translateY(-1px);
+}
+.tb-member-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(8, 125, 166, 0.28);
+}
+.tb-order-card {
+  gap: 8px;
+}
+.tb-order-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #e6f2f6;
+}
+.tb-order-pickup-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3d6170;
+}
+.tb-order-pickup-summary i {
+  color: var(--tb-ocean, #087da6);
+}
+@media (max-width: 600px) {
+  .tb-center-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tb-center-nav-btn {
+    flex-direction: row;
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 0.84rem;
+  }
+  .tb-order-card-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tb-order-card-btns {
+    justify-content: flex-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-center-nav-btn,
+  .tb-center-logout-btn,
+  .tb-order-view-btn,
+  .tb-order-cancel-btn,
+  .tb-order-detail-back,
+  .tb-orders-pagination button,
+  .tb-member-tab,
+  .tb-center-nav-btn:hover,
+  .tb-center-logout-btn:hover,
+  .tb-order-view-btn:hover,
+  .tb-order-cancel-btn:hover,
+  .tb-order-detail-back:hover,
+  .tb-orders-pagination button:hover,
+  .tb-member-tab:hover,
+  .tb-member-submit:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Hide browser-native Edge password reveal button so only our consistent eye toggle shows. */
+.tb-member-input-wrap input::-ms-reveal,
+.tb-member-input-wrap input::-ms-clear {
+  display: none;
+}

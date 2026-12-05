@@ -3985,3 +3985,113 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
   pointer-events: none;
   z-index: 0;
 }
+
+/* ===== B-5.7: P38, P39 & P41 Layout & Interaction Polish ===== */
+
+/* P38: Membership Rewards 4th card (Advance Booking — mint ocean accent) & 4-col desktop / 2x2 smaller layout */
+#contact .rewards-perks {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+#contact .rewards-perks li {
+  padding: 15px 10px;
+}
+#contact .rewards-perks li.rewards-perk-mint {
+  background: #e6f7ee;
+  border-color: #b1dec6;
+}
+#contact .rewards-perks li.rewards-perk-mint .rewards-perk-icon i {
+  color: #1c7c54;
+  font-size: 2rem;
+}
+#contact .rewards-perks li.rewards-perk-mint .rewards-perk-value {
+  color: #166847;
+  border: 1px solid #aad9c1;
+}
+#contact .rewards-perks li strong {
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+#contact .rewards-perks .rewards-perk-value {
+  margin-top: auto;
+  padding: 5px 11px;
+  font-size: 0.96rem;
+  white-space: nowrap;
+}
+@media (max-width: 1180px) {
+  #contact .rewards-perks li {
+    padding: 14px 8px;
+  }
+  #contact .rewards-perks li strong {
+    font-size: 0.98rem;
+  }
+  #contact .rewards-perks .rewards-perk-value {
+    padding: 4px 9px;
+    font-size: 0.88rem;
+  }
+}
+@media (max-width: 960px) {
+  #contact .rewards-perks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #contact .rewards-perks li {
+    padding: 16px 10px;
+  }
+  #contact .rewards-perks li strong {
+    font-size: 1.02rem;
+  }
+  #contact .rewards-perks .rewards-perk-value {
+    padding: 4px 10px;
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 420px) {
+  #contact .rewards-perks {
+    gap: 10px;
+  }
+  #contact .rewards-perks li {
+    padding: 14px 8px;
+  }
+  #contact .rewards-perks li strong {
+    font-size: 0.94rem;
+  }
+  #contact .rewards-perks .rewards-perk-value {
+    padding: 4px 8px;
+    font-size: 0.84rem;
+  }
+}
+
+/* P39: About Us 6 explanatory feature cards — crisp minimal radius (other sections unchanged) */
+#about .why-choose-grid > div {
+  border-radius: 2px;
+}
+
+/* P41: Feedback Submit button unified hover lift while preserving colors, size & states */
+#feedback-form button {
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+#feedback-form button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .2);
+}
+#feedback-form button:active:not(:disabled) {
+  transform: translateY(0);
+}
+#feedback-form button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+#feedback-form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #feedback-form button,
+  #feedback-form button:hover:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+}

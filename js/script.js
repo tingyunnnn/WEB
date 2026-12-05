@@ -399,12 +399,9 @@ document.querySelectorAll('.faq-card').forEach(function (card) {
     return words.length > 15 ? words.slice(0, 15).join(' ') + '…' : text;
   }
 
-  // ── Render article cards into #menu-grid (drinks after non-drinks before pagination, preserving relative order) ──
-  const orderedMenu = menu
-    .filter(function (item) { return item.category !== 'drinks'; })
-    .concat(menu.filter(function (item) { return item.category === 'drinks'; }));
+  // Render cards in the menu API order (sort_order, then id).
   grid.replaceChildren();
-  orderedMenu.forEach(function (item) {
+  menu.forEach(function (item) {
     const article = document.createElement('article');
     article.dataset.id = String(item.id);
     article.dataset.category = item.category;

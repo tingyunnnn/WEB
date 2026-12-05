@@ -17,22 +17,23 @@ $publicPage = $publicPage ?? false;
 <body class="<?= $publicPage ? 'public-page' : 'admin-page' ?>">
 <a class="skip-link" href="#main">Skip to content</a>
 <?php if (!$publicPage): ?>
-<header class="site-header">
+<header class="site-header deck-header">
+  <span class="deck-bubble bubble-one" aria-hidden="true"></span>
+  <span class="deck-bubble bubble-two" aria-hidden="true"></span>
+  <img class="deck-dolphin" src="<?= e(admin_base()) ?>assets/images/dolphin.png" alt="" aria-hidden="true">
   <a class="brand" href="<?= e(admin_url('foods/index.php')) ?>"><img src="<?= e(admin_base()) ?>assets/images/icon.png" alt="TideBites"><span>CONTROL<br>DECK</span></a>
   <button type="button" class="nav-toggle button" aria-controls="admin-nav" aria-expanded="false" hidden>Menu</button>
   <nav id="admin-nav" aria-label="Admin navigation">
-    <a href="<?= e(admin_url('foods/index.php')) ?>"<?= !str_contains($_SERVER['SCRIPT_NAME'], '/orders/') && !str_contains($_SERVER['SCRIPT_NAME'], '/feedback/') ? ' aria-current="page"' : '' ?>>Food Management</a>
+    <a href="<?= e(admin_url('foods/index.php')) ?>"<?= !str_contains($_SERVER['SCRIPT_NAME'], '/orders/') && !str_contains($_SERVER['SCRIPT_NAME'], '/members/') && !str_contains($_SERVER['SCRIPT_NAME'], '/feedback/') ? ' aria-current="page"' : '' ?>>Food Management</a>
     <a href="<?= e(admin_url('orders/index.php')) ?>"<?= str_contains($_SERVER['SCRIPT_NAME'], '/orders/') ? ' aria-current="page"' : '' ?>>Orders</a>
+    <a href="<?= e(admin_url('members/index.php')) ?>"<?= str_contains($_SERVER['SCRIPT_NAME'], '/members/') ? ' aria-current="page"' : '' ?>>Members</a>
     <a href="<?= e(admin_url('feedback/index.php')) ?>"<?= str_contains($_SERVER['SCRIPT_NAME'], '/feedback/') ? ' aria-current="page"' : '' ?>>Feedback</a>
     <a href="<?= e(admin_base()) ?>index.html">Return to Website <span aria-hidden="true">↗</span></a>
     <form method="post" action="<?= e(admin_url('logout.php')) ?>"><?php admin_csrf_field(); ?><button type="submit" class="button quiet">Logout</button></form>
   </nav>
 </header>
 <?php endif; ?>
-<?php if (!$publicPage): ?>
-<div class="deck-banner"><div><p class="eyebrow">TideBites Control Deck</p><p class="deck-slogan">Catch a Wave of Flavor!</p><p>A little care behind every campus favorite.</p></div><img src="<?= e(admin_base()) ?>assets/images/dolphin.png" alt="" aria-hidden="true"><span class="deck-bubble bubble-one" aria-hidden="true"></span><span class="deck-bubble bubble-two" aria-hidden="true"></span></div>
-<?php endif; ?>
 <main id="main" class="<?= $publicPage ? 'public-main' : 'main-shell' ?>">
 <?php if (!$publicPage && isset($_SESSION['flash'])): ?>
-<div class="notice" role="status"><?= e($_SESSION['flash']) ?></div>
+<div class="notice admin-toast" role="status" aria-live="polite" data-auto-dismiss="3600"><?= e($_SESSION['flash']) ?></div>
 <?php unset($_SESSION['flash']); endif; ?>
