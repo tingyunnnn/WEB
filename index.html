@@ -756,7 +756,7 @@
 
       <!-- Tab 1: Profile, Rewards & Point History -->
       <section id="member-tab-profile" class="tb-center-stack" role="tabpanel" aria-label="Member profile and rewards">
-        <article class="tb-center-card">
+        <article class="tb-center-card tb-member-profile-card">
           <div class="tb-center-card-head">
             <h3><i class="fa fa-user-circle-o" aria-hidden="true"></i> Member Profile</h3>
             <span id="member-profile-order-count" class="tb-tide-badge">0 orders</span>
@@ -767,7 +767,6 @@
             <div class="tb-profile-item"><dt>Phone Number</dt><dd id="member-profile-phone">—</dd></div>
             <div class="tb-profile-item"><dt>Member Since</dt><dd id="member-profile-since">—</dd></div>
           </dl>
-          <p class="tb-profile-note"><i class="fa fa-info-circle" aria-hidden="true"></i> Auto-filled at checkout without overwriting your saved profile.</p>
         </article>
 
         <!-- Active B-3 TideBites Rewards: Balance, Ocean Stamp Progress & My Rewards Rules -->
@@ -784,17 +783,14 @@
                 <p class="tb-points-balance-value"><strong id="member-points-balance">0</strong> <span>pts</span></p>
               </div>
             </div>
-          </div>
-          <div class="tb-points-stamp-card" aria-label="Ocean reward stamp progress">
-            <div class="tb-points-stamp-head">
-              <span><i class="fa fa-tint" aria-hidden="true"></i> Next NT$30 Reward Stamp Card</span>
-              <span id="member-points-ratio">0 / 10 pts</span>
+            <div class="tb-points-stamp-progress">
+              <div class="tb-points-stamp-head">
+                <span>NT$30 Reward</span>
+                <span id="member-points-ratio">0 / 10 pts</span>
+              </div>
+              <div id="member-points-stamps" class="tb-points-stamps" aria-hidden="true"></div>
+              <p id="member-points-progress-copy" class="tb-points-progress-copy">Points never expire.</p>
             </div>
-            <div id="member-points-stamps" class="tb-points-stamps" aria-hidden="true"></div>
-            <div class="tb-points-bar-track" aria-hidden="true">
-              <div id="member-points-bar-fill" class="tb-points-bar-fill" style="width:0%"></div>
-            </div>
-            <p id="member-points-progress-copy" class="tb-points-progress-copy">Collect 10 points to redeem NT$30 off an eligible order. Points never expire!</p>
           </div>
           <details class="tb-rewards-rules-disclosure">
             <summary class="tb-rewards-rules-toggle">

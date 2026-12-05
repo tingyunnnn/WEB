@@ -418,11 +418,9 @@
     const canRedeem = balance >= threshold;
     const progressPoints = canRedeem ? threshold : balance;
     const pointsNeeded = canRedeem ? 0 : (threshold - balance);
-    const pct = Math.min(100, Math.round((progressPoints / threshold) * 100));
 
     const balEl = document.getElementById('member-points-balance');
     const ratioEl = document.getElementById('member-points-ratio');
-    const barEl = document.getElementById('member-points-bar-fill');
     const copyEl = document.getElementById('member-points-progress-copy');
     const badgeEl = document.getElementById('member-rewards-status-badge');
     const stampsEl = document.getElementById('member-points-stamps');
@@ -430,7 +428,6 @@
 
     if (balEl) balEl.textContent = String(balance);
     if (ratioEl) ratioEl.textContent = progressPoints + ' / ' + threshold + ' pts';
-    if (barEl) barEl.style.width = pct + '%';
     if (histBadgeEl) histBadgeEl.textContent = balance + (balance === 1 ? ' pt available' : ' pts available');
     if (badgeEl) {
       badgeEl.innerHTML = canRedeem
@@ -439,8 +436,8 @@
     }
     if (copyEl) {
       copyEl.textContent = canRedeem
-        ? 'You have ' + balance + ' pts! You can redeem 10 pts for NT$' + rewardValue + ' off at checkout (combinable with 10% member discount).'
-        : 'Only ' + pointsNeeded + ' more ' + (pointsNeeded === 1 ? 'point' : 'points') + ' to unlock NT$' + rewardValue + ' off your next eligible order. Points never expire!';
+        ? 'Choose your reward at checkout.'
+        : 'Points never expire.';
     }
     if (stampsEl) {
       stampsEl.replaceChildren();
@@ -970,7 +967,7 @@
     card.className = 'tb-order-detail-card';
 
     const head = document.createElement('div');
-    head.className = 'tb-order-card-top';
+    head.className = 'tb-order-detail-head';
     const titleWrap = document.createElement('div');
     titleWrap.className = 'tb-order-id-group';
     const title = document.createElement('h3');
@@ -995,10 +992,10 @@
       titleWrap.appendChild(prePill);
     }
 
-    const dateBadge = document.createElement('span');
-    dateBadge.className = 'tb-tide-badge';
-    dateBadge.textContent = 'Placed ' + (order.created_at || '—') + ' (Taipei)';
-    head.append(titleWrap, dateBadge);
+    const placedTime = document.createElement('p');
+    placedTime.className = 'tb-order-placed-time';
+    placedTime.textContent = 'Placed ' + (order.created_at || '—') + ' (Taipei)';
+    head.append(titleWrap, placedTime);
     card.appendChild(head);
 
     // Pickup & Contact info
