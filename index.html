@@ -5,6 +5,8 @@
   <title>TideBites | Campus Food Delivery</title>
   <meta name="description" content="Catch a Wave of Flavor! Explore comforting meals and cool treats for your next campus study break.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="assets/images/icon.png">
+  <link rel="apple-touch-icon" href="assets/images/icon.png">
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -24,7 +26,7 @@
   </div>
   <div class="w3-bar-block">
     <a href="#portfolio" onclick="w3_close()" class="w3-bar-item w3-button w3-padding w3-text-teal"><img src="assets/icons/menu.png" alt="Menu" style="width:16px;height:16px;margin-right:8px;vertical-align:middle">MENU</a>
-    <a href="#favorites" onclick="w3_close()" class="w3-bar-item w3-button w3-padding"><i class="fa fa-star" aria-hidden="true"></i> FAVORITES</a>
+    <a href="#favorites" onclick="w3_close()" class="w3-bar-item w3-button w3-padding"><i class="fa fa-star" aria-hidden="true"></i> FEATURED</a>
     <a href="#about" onclick="w3_close()" class="w3-bar-item w3-button w3-padding"><img src="assets/icons/information-button.png" alt="About Us" style="width:16px;height:16px;margin-right:8px;vertical-align:middle">ABOUT US</a>
     <a href="#contact" onclick="w3_close()" class="w3-bar-item w3-button w3-padding"><i class="fa fa-gift" aria-hidden="true"></i> REWARDS</a>
     <a href="#question" onclick="w3_close()" class="w3-bar-item w3-button w3-padding"><img src="assets/icons/question.png" alt="FAQ" style="width:16px;height:16px;margin-right:8px;vertical-align:middle">FAQ</a>
@@ -72,7 +74,6 @@
         <div class="tb-swim-layer" aria-hidden="true">
           <span class="tb-swimmer tb-swim-ltr tb-swimmer-menu-top"><img src="assets/images/fish2.png" alt="" class="tb-swimmer-img"></span>
         </div>
-        <img src="assets/images/fish1.png" alt="" class="tb-section-decor tb-decor-menu-fish" aria-hidden="true">
         <div class="w3-container header-menu-inner">
           <div class="menu-toolbar">
               <h2 class="nav-title">Our Menu</h2>
@@ -111,7 +112,6 @@
       <div class="w3-bar" id="pagination-bar">
       </div>
     </div>
-    <img src="assets/images/fish4.png" alt="" class="tb-section-decor tb-decor-fav-right-fish" aria-hidden="true">
     </div> <!-- end menu-section-wrap -->
 
     <!-- Recommendations use the same live menu data as the ordering dialog. -->
@@ -122,20 +122,13 @@
         <span class="tb-swimmer tb-swim-rtl tb-swimmer-fav-jelly tb-swim-desktop-only"><img src="assets/images/fish7.png" alt="" class="tb-swimmer-img"></span>
         <span class="tb-swimmer tb-swim-ltr tb-swimmer-fav-low tb-swim-desktop-only"><img src="assets/images/fish2.png" alt="" class="tb-swimmer-img"></span>
       </div>
-      <img src="assets/images/fish3.png" alt="" class="tb-section-decor tb-decor-fav-fish" aria-hidden="true">
-      <h2 class="nav-title" id="favorites-title">Student Favorites</h2>
+      <h2 class="nav-title" id="favorites-title">Featured Dishes</h2>
       <!-- 章魚 -->
       <div class="octopus-container" onclick="spawnRandomInk(event)">
           <img src="assets/images/octopus.png" alt="Octopus" class="octopus-img">
       </div>
-      <p class="favorites-intro">Find your next study-break favorite.</p>
-      <div class="limited-banner">
-        <i class="fa fa-calendar" aria-hidden="true"></i>
-        <p><strong>Limited-Time Bites</strong> </br>Watch for Midterm, Finals and Limited Edition badges on our menu.</p>
-        <a href="#portfolio">Explore Menu <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
-      </div>
+      <p class="favorites-intro">Popular favorites and fresh daily picks.</p>
       <div id="todays-recommendations">
-        <h3 class="todays-title">Today's Recommendations</h3>
         <div id="favorites-grid" class="favorites-grid" aria-live="polite">
         <p>Loading recommendations…</p>
       </div>
@@ -246,7 +239,6 @@
           <div>
             <p class="rewards-eyebrow">FREE MEMBERSHIP</p>
             <h3 id="rewards-title">Join TideBites Rewards</h3>
-            <p>Enjoy exclusive member discounts, earn points with every eligible order, and unlock delicious rewards.</p>
           </div>
           <i class="fa fa-anchor rewards-icon" aria-hidden="true"></i>
         </div>
@@ -255,19 +247,16 @@
             <span class="rewards-perk-icon" aria-hidden="true"><i class="fa fa-tag"></i></span>
             <strong>Member Discounts</strong>
             <span class="rewards-perk-value">10% OFF</span>
-            <span class="rewards-perk-desc">Special savings for signed-in members.</span>
           </li>
           <li class="rewards-perk-yellow">
             <span class="rewards-perk-icon" aria-hidden="true"><i class="fa fa-star"></i></span>
             <strong>Earn Points</strong>
             <span class="rewards-perk-value">NT$100 = 1 pt</span>
-            <span class="rewards-perk-desc">Collect points on eligible orders.</span>
           </li>
           <li class="rewards-perk-coral">
             <span class="rewards-perk-icon" aria-hidden="true"><i class="fa fa-gift"></i></span>
             <strong>Member Rewards</strong>
             <span class="rewards-perk-value">10 pts = NT$30</span>
-            <span class="rewards-perk-desc">Turn your points into tasty perks.</span>
           </li>
         </ul>
         <!-- Member entry points: handled by js/member.js through data-member-* hooks -->
@@ -277,7 +266,7 @@
           <button type="button" id="rewards-center" class="rewards-btn is-primary" data-member-action="center" data-member-auth-only hidden>Open Member Center</button>
         </div>
       </div>
-      <p class="rewards-note">Free to join. Not a member? You can always <a href="#portfolio">order as a guest</a>.</p>
+      <p class="rewards-note">Not a member? <a href="#portfolio">Order as a guest</a>.</p>
 
       <!-- FAQ -->
        <section id="question">
@@ -344,7 +333,11 @@
       </div>
       <div class="w3-container">
         <h3>DELIVERY HOURS</h3>
-        <p>Book an hourly pickup time at your chosen campus location. Before 10:00 you can book any time today; from 10:00, at least one hour ahead. Orders pause 20:00–21:00, and from 21:00 you can book for tomorrow.</p>
+        <ul class="tb-hours-rules">
+          <li>Guests: Same-day orders only.</li>
+          <li>Members: Book up to 7 days in advance.</li>
+          <li>Same-day orders require at least 1 hour's notice.</li>
+        </ul>
         <table class="w3-table">
           <tr>
             <td><i class="fa fa-clock-o w3-margin-right"></i>Monday – Friday</td>
@@ -380,8 +373,7 @@
 
       <div class="w3-container" id="contact-us">
         <h3>CONTACT US</h3>
-        <p>Questions about the menu or your order? Check our FAQ or leave us a note with the feedback form.</p>
-        <p class="demo-label">Class project demo information, not a real contact</p>
+        <p>Check our FAQ or send us feedback anytime.</p>
         <p><i class="fa fa-envelope" aria-hidden="true"></i> hello@tidebites.example</p>
         <p><i class="fa fa-map-marker" aria-hidden="true"></i> TideBites Demo Counter, Campus</p>
         <h3>CUSTOMER SERVICE</h3><p><a href="#question">FAQ</a></p><p><a href="#contact-us">Contact Us</a></p><p><a href="#feedback">Send Feedback</a></p>
@@ -455,12 +447,12 @@
       </div>
       <section id="checkout-step-1" hidden>
         <h3>Confirm Your Items</h3>
-        <p class="tb-muted">Please make sure your selections are correct.</p>
+        <p class="tb-muted">Review your items before continuing.</p>
       </section>
       <div id="cart-items" aria-live="polite"></div>
       <section id="utensil-section" aria-labelledby="utensil-title">
         <h3 id="utensil-title">Optional Utensils</h3>
-        <p class="utensil-hint">Skip unnecessary utensils and help protect our oceans. No straw needed for our drinks.</p>
+        <p class="utensil-hint">Skip utensils to help protect our oceans.</p>
         <div id="utensil-controls"></div>
         <p class="utensil-total"><span>Utensils subtotal</span><strong id="utensil-subtotal" aria-live="polite">NT$0</strong></p>
       </section>
@@ -490,12 +482,12 @@
               <input type="checkbox" id="redeem-points-toggle">
               <span class="tb-redeem-copy">
                 <strong>Redeem 10 pts for NT$30 off</strong>
-                <small id="redeem-points-hint">Optional · Combinable with your 10% member discount (1× per order).</small>
+                <small id="redeem-points-hint">Combinable with 10% member discount (1× per order).</small>
               </span>
             </label>
           </div>
           <div id="checkout-guest-perk-hint" class="tb-checkout-guest-hint" hidden>
-            <p><strong>Member Perks:</strong> Enjoy 10% off eligible meals &amp; drinks and earn 1 pt per NT$100 (10 pts = NT$30 off). Ordering as a guest is always welcome!</p>
+            <p><strong>Member Perks:</strong> 10% off eligible items &amp; earn points (10 pts = NT$30 off).</p>
             <button type="button" data-member-action="login" data-member-from="checkout">Member Login</button>
           </div>
           <div class="tb-total-line"><span>Food &amp; drinks</span><span id="cart-subtotal">NT$0</span></div>
@@ -556,7 +548,7 @@
     <button type="button" class="tb-close" data-close-dialog="review-dialog" aria-label="Close">×</button>
     <div class="tb-dialog-body">
       <h2 id="review-title">Order Summary</h2>
-      <p id="checkout-notice" class="tb-muted">Please review your order carefully. Once confirmed, your order will be submitted to our kitchen.</p>
+      <p id="checkout-notice" class="tb-muted">Review your order before placing it.</p>
       <div id="review-details"></div>
       <button type="button" id="place-order" class="tb-primary" aria-describedby="checkout-notice"><i class="fa fa-check" aria-hidden="true"></i> <span>Place Order</span></button>
       <button type="button" id="back-to-cart" class="tb-secondary"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Information</button>
@@ -570,7 +562,7 @@
     </div>
     <div class="tb-dialog-body">
       <h2 id="complete-title">Thanks for riding the wave!</h2>
-      <p id="complete-notice">Your order has been placed! Our team will arrange delivery to your chosen campus location.</p>
+      <p id="complete-notice">Order placed! We'll have it ready at your pickup location.</p>
       <p class="tb-muted tb-complete-order-ref">Order <strong id="complete-order-id"></strong></p>
       <div id="complete-details"></div>
       <button type="button" id="complete-member-orders" class="tb-secondary" data-member-action="center" data-member-tab="orders" hidden><i class="fa fa-list-alt" aria-hidden="true"></i> View in Member Center</button>
@@ -586,7 +578,7 @@
   </dialog>
 
   <!-- B-2 Member Entry Choice Modal -->
-  <dialog id="member-choice-dialog" class="tb-dialog tb-member-dialog" aria-labelledby="member-choice-title">
+  <dialog id="member-choice-dialog" class="tb-dialog tb-member-dialog tb-member-choice-dialog" aria-labelledby="member-choice-title">
     <button type="button" class="tb-close" data-close-member-dialog="member-choice-dialog" aria-label="Close">&times;</button>
     <div class="tb-member-hero">
       <div class="tb-member-bubbles" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -597,7 +589,6 @@
         <div class="tb-member-hero-copy">
           <p class="tb-member-eyebrow"><i class="fa fa-anchor" aria-hidden="true"></i> Welcome Aboard</p>
           <h2 id="member-choice-title">Ride the TideBites Wave!</h2>
-          <p class="tb-member-hero-sub">Sign in to auto-fill checkout &amp; track your orders, or dive straight into the menu as a guest.</p>
         </div>
       </div>
       <svg class="tb-member-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
@@ -610,7 +601,6 @@
           <span class="tb-choice-icon" aria-hidden="true"><i class="fa fa-sign-in"></i></span>
           <span class="tb-choice-copy">
             <span class="tb-choice-title">Member Login</span>
-            <span class="tb-choice-desc">Sign in with your email and password</span>
           </span>
           <i class="fa fa-chevron-right tb-choice-arrow" aria-hidden="true"></i>
         </button>
@@ -618,7 +608,6 @@
           <span class="tb-choice-icon" aria-hidden="true"><i class="fa fa-user-plus"></i></span>
           <span class="tb-choice-copy">
             <span class="tb-choice-title">Create an Account</span>
-            <span class="tb-choice-desc">Free signup &middot; Save contact details &amp; view order history</span>
           </span>
           <i class="fa fa-chevron-right tb-choice-arrow" aria-hidden="true"></i>
         </button>
@@ -626,12 +615,10 @@
           <span class="tb-choice-icon" aria-hidden="true"><i class="fa fa-compass"></i></span>
           <span class="tb-choice-copy">
             <span class="tb-choice-title">Continue as Guest</span>
-            <span class="tb-choice-desc">Browse &amp; order right away — no account required</span>
           </span>
           <i class="fa fa-chevron-right tb-choice-arrow" aria-hidden="true"></i>
         </button>
       </div>
-      <p class="tb-choice-note">Free to join and always optional. You can sign in anytime from the top-right Member button.</p>
       <img src="assets/images/coral7.png" alt="" class="tb-member-coral-decor">
     </div>
   </dialog>
@@ -648,7 +635,7 @@
         <div class="tb-member-hero-copy">
           <p class="tb-member-eyebrow"><i class="fa fa-life-ring" aria-hidden="true"></i> TideBites Membership</p>
           <h2 id="member-auth-title">Welcome Back!</h2>
-          <p id="member-auth-subtitle" class="tb-member-hero-sub">Sign in with your email and password to open your Member Center.</p>
+          <p id="member-auth-subtitle" class="tb-member-hero-sub">Sign in to your TideBites account.</p>
         </div>
       </div>
       <svg class="tb-member-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
@@ -745,7 +732,7 @@
         <div class="tb-member-hero-copy">
           <p class="tb-member-eyebrow"><i class="fa fa-star" aria-hidden="true"></i> TideBites Member Center</p>
           <h2 id="member-center-greeting">Ahoy, Member!</h2>
-          <p class="tb-member-hero-sub">Track your reward points, enjoy 10% member discounts, and browse your order history.</p>
+          <p class="tb-member-hero-sub">Points, 10% member savings, and order history.</p>
         </div>
       </div>
       <div class="tb-center-top-actions">
@@ -776,7 +763,7 @@
             <div class="tb-profile-item"><dt>Phone Number</dt><dd id="member-profile-phone">—</dd></div>
             <div class="tb-profile-item"><dt>Member Since</dt><dd id="member-profile-since">—</dd></div>
           </dl>
-          <p class="tb-profile-note"><i class="fa fa-info-circle" aria-hidden="true"></i> Your name and phone are automatically pre-filled during checkout. Editing them for a single order will not overwrite your saved profile.</p>
+          <p class="tb-profile-note"><i class="fa fa-info-circle" aria-hidden="true"></i> Auto-filled at checkout without overwriting your saved profile.</p>
         </article>
 
         <!-- Active B-3 TideBites Rewards: Balance, Ocean Stamp Progress & My Rewards Rules -->

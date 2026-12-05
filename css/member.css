@@ -1888,3 +1888,53 @@
     font-size: 0.82rem;
   }
 }
+
+/* ===== P30: Compact Member Entry Choice Modal ===== */
+.tb-member-dialog.tb-member-choice-dialog {
+  width: min(92vw, 430px);
+}
+.tb-member-choice-dialog .tb-member-hero {
+  padding: 20px 52px 28px 22px;
+}
+.tb-member-choice-dialog .tb-member-hero-art {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  padding: 6px;
+}
+.tb-member-choice-dialog .tb-member-hero h2 {
+  font-size: 1.35rem;
+}
+.tb-member-choice-dialog .tb-member-body {
+  padding: 16px 20px 20px;
+}
+.tb-member-choice-dialog .tb-choice-grid {
+  gap: 10px;
+  margin-top: 0;
+}
+.tb-member-choice-dialog .tb-choice-card {
+  padding: 13px 15px;
+  gap: 12px;
+}
+.tb-member-choice-dialog .tb-choice-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+}
+@media (max-width: 600px) {
+  .tb-member-choice-dialog .tb-member-hero {
+    padding: 16px 48px 24px 16px;
+  }
+  .tb-member-choice-dialog .tb-member-hero-art {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .tb-member-choice-dialog .tb-member-hero h2 {
+    font-size: 1.18rem;
+  }
+  .tb-member-choice-dialog .tb-member-body {
+    padding: 14px 16px 18px;
+  }
+}

@@ -86,33 +86,31 @@
     const track = document.createElement('div');
     track.className = 'favorites-track';
 
-    const dots = document.createElement('div');
-    dots.className = 'favorites-dots';
-    dots.setAttribute('aria-label', "Today's recommendations slider");
-
-    items.forEach(function (dish, index) {
+    items.forEach(function (dish) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'favorite-slide';
       button.dataset.dishId = String(dish.id);
       button.dataset.recommendationId = String(dish.id);
+      button.dataset.recommendationSource = String(dish.source || 'daily');
       button.setAttribute('aria-label', 'View ' + dish.name);
 
       const promoHtml = dish.promo_tag
         ? '<span class="tb-promo-badge-wrap"><span class="tb-promo-badge"><i class="fa fa-star" aria-hidden="true"></i> ' + escHtml(dish.promo_tag) + '</span></span>'
         : '';
 
+      const sourceClass = dish.source === 'popular' ? ' is-popular' : '';
       button.innerHTML =
         '<span class="favorite-slide-media">' +
           '<img loading="lazy" src="' + escHtml(dish.image_path) + '" alt="' + escHtml(dish.image_alt) + '">' +
         '</span>' +
         '<span class="favorite-slide-copy">' +
-          '<span class="favorite-label">' + escHtml(dish.badge_label || "TODAY'S PICK") + '</span>' +
+          '<span class="favorite-label' + sourceClass + '">' + escHtml(dish.badge_label || 'DAILY PICK') + '</span>' +
           promoHtml +
           '<span class="favorite-name">' + escHtml(dish.name) + '</span>' +
           '<span class="favorite-desc">' + escHtml(summarize(dish.description)) + '</span>' +
           '<span class="favorite-price">' + escHtml(formatPrice(dish.price)) + '</span>' +
-          '<span class="favorite-link">View Dish <i class="fa fa-arrow-right" aria-hidden="true"></i></span>' +
+          '<span class="favorite-link">Order Now <i class="fa fa-arrow-right" aria-hidden="true"></i></span>' +
         '</span>';
 
       button.addEventListener('click', function () {
@@ -120,59 +118,11 @@
       });
 
       track.appendChild(button);
-
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'favorite-dot';
-      dot.setAttribute('aria-label', 'Go to recommendation ' + (index + 1));
-      dot.addEventListener('click', function () {
-        goTo(index, true);
-      });
-      dots.appendChild(dot);
     });
 
     viewport.appendChild(track);
     carousel.appendChild(viewport);
-    if (items.length > 1) {
-      carousel.appendChild(dots);
-    }
     target.appendChild(carousel);
-
-    const dotButtons = Array.from(dots.querySelectorAll('.favorite-dot'));
-    let current = 0;
-
-    function goTo(index, restartAuto) {
-      current = (index + items.length) % items.length;
-      track.style.transform = 'translateX(-' + (current * 100) + '%)';
-      dotButtons.forEach(function (dot, i) {
-        dot.classList.toggle('is-active', i === current);
-        if (i === current) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
-      if (restartAuto) startAuto();
-    }
-
-    function stopAuto() {
-      clearTimer(target);
-    }
-
-    function startAuto() {
-      stopAuto();
-      if (items.length <= 1) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const timer = setInterval(function () {
-        if (!document.hidden) goTo(current + 1, false);
-      }, 7000);
-      state.timers.set(target, timer);
-    }
-
-    carousel.addEventListener('mouseenter', stopAuto);
-    carousel.addEventListener('mouseleave', startAuto);
-    carousel.addEventListener('focusin', stopAuto);
-    carousel.addEventListener('focusout', startAuto);
-
-    goTo(0, false);
-    startAuto();
   }
 
   function renderCards(target, items) {
@@ -192,10 +142,11 @@
       card.className = 'tb-recommendation-card';
       card.dataset.dishId = String(dish.id);
       card.dataset.recommendationId = String(dish.id);
+      card.dataset.recommendationSource = String(dish.source || 'daily');
       card.dataset.category = dish.category;
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', 'View ' + dish.name);
+      card.setAttribute('aria-label', 'Order ' + dish.name);
 
       const categoryLabel = dish.category === 'meals' ? 'Meals' : 'Desserts';
       const promoHtml = dish.promo_tag
@@ -207,12 +158,12 @@
           '<img loading="lazy" src="' + escHtml(dish.image_path) + '" alt="' + escHtml(dish.image_alt) + '">' +
         '</div>' +
         '<div class="tb-recommendation-body">' +
-          '<p class="tb-recommendation-label">' + escHtml(dish.badge_label || "TODAY'S PICK") + '</p>' +
+          '<p class="tb-recommendation-label">' + escHtml(dish.badge_label || 'DAILY PICK') + '</p>' +
           promoHtml +
           '<h3 class="tb-recommendation-title">' + escHtml(dish.name) + '</h3>' +
           '<p class="tb-recommendation-meta">' + categoryLabel + ' · ' + escHtml(formatPrice(dish.price)) + '</p>' +
           '<p class="tb-recommendation-desc">' + escHtml(summarize(dish.description)) + '</p>' +
-          '<span class="tb-recommendation-cta">View Dish <i class="fa fa-arrow-right" aria-hidden="true"></i></span>' +
+          '<span class="tb-recommendation-cta">Order Now <i class="fa fa-arrow-right" aria-hidden="true"></i></span>' +
         '</div>';
 
       card.addEventListener('click', function () {

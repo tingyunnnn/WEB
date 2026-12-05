@@ -37,30 +37,10 @@ const sidebarLinks = document.querySelectorAll(
     '#mySidebar .w3-bar-block a'
 );
 
-function updateSidebarActive() {
-    let currentSection = 'portfolio';
-
+function setSidebarActiveById(sectionId) {
     sidebarLinks.forEach(function (link) {
-
-        const section = document.querySelector(
-            link.getAttribute('href')
-        );
-
-        if (
-            section &&
-            section.getBoundingClientRect().top <= 150
-        ) {
-            currentSection = section.id;
-        }
-    });
-
-    sidebarLinks.forEach(function (link) {
-
-        const isActive =
-            link.getAttribute('href') === '#' + currentSection;
-
+        const isActive = link.getAttribute('href') === '#' + sectionId;
         link.classList.toggle('active', isActive);
-
         if (isActive) {
             link.setAttribute('aria-current', 'location');
         } else {
@@ -69,8 +49,39 @@ function updateSidebarActive() {
     });
 }
 
+function updateSidebarActive() {
+    let currentSection = 'portfolio';
+    const nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24);
+
+    if (nearBottom && sidebarLinks.length) {
+        const lastHref = sidebarLinks[sidebarLinks.length - 1].getAttribute('href');
+        if (lastHref && lastHref.startsWith('#')) {
+            currentSection = lastHref.slice(1);
+        }
+    } else {
+        sidebarLinks.forEach(function (link) {
+            const href = link.getAttribute('href');
+            const section = href ? document.querySelector(href) : null;
+            if (section && section.getBoundingClientRect().top <= 150) {
+                currentSection = section.id;
+            }
+        });
+    }
+
+    setSidebarActiveById(currentSection);
+}
+
+sidebarLinks.forEach(function (link) {
+    link.addEventListener('click', function () {
+        const href = link.getAttribute('href');
+        if (href && href.startsWith('#')) {
+            setSidebarActiveById(href.slice(1));
+        }
+    });
+});
+
 window.addEventListener('scroll', updateSidebarActive, {
-    passive: true
+    passive: true,
 });
 
 window.addEventListener('resize', updateSidebarActive);

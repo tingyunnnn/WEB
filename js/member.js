@@ -225,8 +225,8 @@
     if (authTitle) authTitle.textContent = isRegister ? 'Create a Free Account' : 'Welcome Back!';
     if (authSubtitle) {
       authSubtitle.textContent = isRegister
-        ? 'Join TideBites for quick checkout autofill and easy access to your order history.'
-        : 'Sign in with your email and password to open your Member Center.';
+        ? 'Join for 10% off, reward points, and 7-day preorders.'
+        : 'Sign in to your TideBites account.';
     }
   }
 
