@@ -95,6 +95,36 @@ Use `-Port <number>` for another port, or `-Php '<full path to php.exe>'` if PHP
 
 Always start the server with `router.php`; it blocks internal folders (`config/`, `database/`, `docs/`, `tests/`, `admin/includes/`). The PHP built-in server is for local development only. `.htaccess` provides equivalent rules for Apache but has not been tested on a real deployment.
 
+## Demo Data (optional)
+
+Pull the version containing `database/demo-data.sql` and open PowerShell in the project folder. Use your usual local MySQL (port 3306) and website (port 8000).
+
+1. **First-time setup only:** run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Install`. Enter your local MySQL root password and choose a new app password when prompted. The installer loads the 22 menu items. `ImportDemo` will create the demo logins.
+2. **Import the demo records:** stop the website if it is running, then run the command below. The importer checks the local website database and shows its target in the result. `imported` means the data was added. `already_imported` means the previous import was kept with its original dates and any later activity.
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action ImportDemo
+   ```
+
+3. **Start the website:** double-click `start.bat`. Open the [customer site](http://127.0.0.1:8000/index.html) or the [admin login](http://127.0.0.1:8000/admin/login.php).
+
+| Demo login | Username or email | Demo-only password |
+| --- | --- | --- |
+| Admin | `demo_admin` | `TideBitesDemoAdmin26!` |
+| Member | `mia.demo@tidebites.example` | `TideBitesDemoMember26!` |
+| Member | `liam.demo@tidebites.example` | `TideBitesDemoMember26!` |
+
+The import is opt-in and preserves existing accounts, orders and points. If the importer reports an outdated schema, follow the migration steps above. If it reports a conflict with the menu, tags, logins or a partial demo import, keep your existing database and run the following in a **new PowerShell window** to use a separate database on the same MySQL server. Close that window after the demo to return to your usual configuration.
+
+```powershell
+$env:TIDEBITES_CONFIG = Join-Path (Get-Location).Path '..\tidebites-local\demo-shared.php'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Install -Database tidebitesdemoshared -AppUser tidebites_demo_shared
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action ImportDemo -Database tidebitesdemoshared
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+**Recording:** pickup hours are Mon–Fri 11:00–21:00, Sat 12:00–21:00, and Sun 12:00–20:00 (Taipei time). Guests can choose only available same-day slots. From 10:00, slots need at least one hour of lead time, and same-day booking stops when the last slot is gone. Members can book up to seven days ahead and cancel a placed order at least 24 hours before pickup. Try the guest checkout earlier in the day. Use a member login to demonstrate advance booking after the same-day cutoff. Demo dates are set on first import, so use a fresh demo database if upcoming sample orders have passed or the sample sales have aged out of the 30-day recommendation window.
+
 ## Structure
 
 - `index.html`: customer page content, dialogs, and resource links.

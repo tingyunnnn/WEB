@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet('Install','Check','CreateAdmin','Migrate','Test')][string]$Action,
+    [Parameter(Mandatory=$true)][ValidateSet('Install','Check','CreateAdmin','Migrate','ImportDemo','Test')][string]$Action,
     [string]$DbHost='127.0.0.1', [int]$Port=3306,
     [string]$Database='tidebites', [string]$AppUser='tidebites_app',
     [string]$ConfigPath='', [string]$Php='php'

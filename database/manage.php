@@ -49,11 +49,14 @@ try {
         $database = tb_database_name((string)($input['database'] ?? 'tidebites'));
         $appUser = tb_account_name((string)($input['app_user'] ?? 'tidebites_app'));
         $result = ['result' => 'PASS', 'database' => $database, 'changes' => tb_migrate(tb_admin_connection($input), $database, $appUser)];
+    } elseif ($action === 'importdemo') {
+        require_once __DIR__ . '/demo-import.php';
+        $result = tb_import_demo_data($input);
     } elseif ($action === 'test') {
         require_once __DIR__ . '/tests.php';
         $result = tb_run_tests($input);
     } else {
-        throw new InvalidArgumentException('Use install, check, createadmin, migrate, or test. See docs/database-setup.md.');
+        throw new InvalidArgumentException('Use install, check, createadmin, migrate, importdemo, or test. See the README.');
     }
 } catch (PDOException $e) {
     $result['error'] = 'Database operation failed (SQLSTATE ' . $e->getCode() . '). No credentials or SQL are logged.';
