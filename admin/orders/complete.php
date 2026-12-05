@@ -28,4 +28,20 @@ try {
     $_SESSION['flash_error'] = 'Could not update order status right now. Please try again.';
 }
 
+if (($_POST['return_to'] ?? '') === 'list') {
+    $q = is_string($_POST['return_q'] ?? null) ? trim(mb_substr($_POST['return_q'], 0, 150)) : '';
+    $status = is_string($_POST['return_status'] ?? null) ? trim($_POST['return_status']) : '';
+    if (!in_array($status, ['placed', 'preorder', 'completed', 'cancelled'], true)) {
+        $status = '';
+    }
+    $pageRaw = is_string($_POST['return_page'] ?? null) ? trim($_POST['return_page']) : '';
+    $page = preg_match('/\A[1-9][0-9]{0,6}\z/', $pageRaw) ? $pageRaw : '';
+    $query = http_build_query(array_filter([
+        'q' => $q,
+        'status' => $status,
+        'page' => $page !== '' && $page !== '1' ? $page : '',
+    ], static fn($v) => $v !== ''));
+    admin_redirect('orders/index.php' . ($query !== '' ? '?' . $query : ''));
+}
+
 admin_redirect('orders/detail.php?id=' . $id);

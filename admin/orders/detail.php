@@ -57,7 +57,6 @@ require dirname(__DIR__) . '/includes/header.php';
 <?php endif; ?>
 <div class="page-heading">
   <div>
-    <p class="eyebrow">A little joy, on record</p>
     <h1>Order #<?= e($id) ?></h1>
     <p class="muted">Placed <?= e(admin_order_time($order['created_at'])) ?> · Asia/Taipei (UTC+08:00)</p>
   </div>
