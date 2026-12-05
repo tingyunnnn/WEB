@@ -250,8 +250,8 @@
       btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
       const icon = btn.querySelector('i');
       if (icon) {
-        icon.classList.toggle('fa-eye', !show);
-        icon.classList.toggle('fa-eye-slash', show);
+        icon.classList.toggle('fa-eye', show);
+        icon.classList.toggle('fa-eye-slash', !show);
       }
     });
   });
@@ -418,11 +418,9 @@
     const canRedeem = balance >= threshold;
     const progressPoints = canRedeem ? threshold : balance;
     const pointsNeeded = canRedeem ? 0 : (threshold - balance);
-    const pct = Math.min(100, Math.round((progressPoints / threshold) * 100));
 
     const balEl = document.getElementById('member-points-balance');
     const ratioEl = document.getElementById('member-points-ratio');
-    const barEl = document.getElementById('member-points-bar-fill');
     const copyEl = document.getElementById('member-points-progress-copy');
     const badgeEl = document.getElementById('member-rewards-status-badge');
     const stampsEl = document.getElementById('member-points-stamps');
@@ -430,7 +428,6 @@
 
     if (balEl) balEl.textContent = String(balance);
     if (ratioEl) ratioEl.textContent = progressPoints + ' / ' + threshold + ' pts';
-    if (barEl) barEl.style.width = pct + '%';
     if (histBadgeEl) histBadgeEl.textContent = balance + (balance === 1 ? ' pt available' : ' pts available');
     if (badgeEl) {
       badgeEl.innerHTML = canRedeem
@@ -439,8 +436,8 @@
     }
     if (copyEl) {
       copyEl.textContent = canRedeem
-        ? 'You have ' + balance + ' pts! You can redeem 10 pts for NT$' + rewardValue + ' off at checkout (combinable with 10% member discount).'
-        : 'Only ' + pointsNeeded + ' more ' + (pointsNeeded === 1 ? 'point' : 'points') + ' to unlock NT$' + rewardValue + ' off your next eligible order. Points never expire!';
+        ? 'Choose your reward at checkout.'
+        : 'Points never expire.';
     }
     if (stampsEl) {
       stampsEl.replaceChildren();
@@ -454,29 +451,49 @@
   }
 
   function setCenterTab(tab) {
-    state.activeCenterTab = (tab === 'orders' || tab === 'points') ? tab : 'profile';
+    const requestedPoints = tab === 'points';
+    state.activeCenterTab = tab === 'orders' ? 'orders' : 'profile';
     centerDialog.querySelectorAll('[data-center-tab]').forEach(function (btn) {
       const active = btn.dataset.centerTab === state.activeCenterTab;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
+      btn.setAttribute('tabindex', active ? '0' : '-1');
     });
     if (tabProfilePanel) tabProfilePanel.hidden = state.activeCenterTab !== 'profile';
-    if (tabPointsPanel) tabPointsPanel.hidden = state.activeCenterTab !== 'points';
+    if (tabPointsPanel) tabPointsPanel.hidden = true;
     if (tabOrdersPanel) tabOrdersPanel.hidden = state.activeCenterTab !== 'orders';
     if (state.activeCenterTab === 'orders') {
       if (orderDetailView) orderDetailView.hidden = true;
       if (ordersListView) ordersListView.hidden = false;
       loadMemberOrders(state.ordersPage);
-    } else if (state.activeCenterTab === 'points') {
-      loadMemberPoints(1);
     } else {
       loadMemberProfile();
+      loadMemberPoints(1);
+      if (requestedPoints) {
+        const histCard = document.getElementById('member-point-history-card');
+        if (histCard) histCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   }
 
-  centerDialog.querySelectorAll('[data-center-tab]').forEach(function (btn) {
+  const centerTabButtons = Array.from(centerDialog.querySelectorAll('[data-center-tab]'));
+  centerTabButtons.forEach(function (btn, idx) {
     btn.addEventListener('click', function () {
       setCenterTab(btn.dataset.centerTab);
+    });
+    btn.addEventListener('keydown', function (ev) {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) return;
+      ev.preventDefault();
+      let nextIdx = idx;
+      if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % centerTabButtons.length;
+      else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + centerTabButtons.length) % centerTabButtons.length;
+      else if (ev.key === 'Home') nextIdx = 0;
+      else if (ev.key === 'End') nextIdx = centerTabButtons.length - 1;
+      const target = centerTabButtons[nextIdx];
+      if (target) {
+        setCenterTab(target.dataset.centerTab);
+        target.focus();
+      }
     });
   });
 
@@ -732,9 +749,7 @@
       return;
     }
 
-    function makeStatusBadge(status, isPreorder) {
-      const wrap = document.createElement('span');
-      wrap.className = 'tb-order-status-group';
+    function makeStatusBadge(status) {
       const st = document.createElement('span');
       if (status === 'cancelled') {
         st.className = 'tb-order-status-pill is-cancelled';
@@ -746,21 +761,12 @@
         st.className = 'tb-order-status-pill is-placed';
         st.textContent = 'Placed';
       }
-      wrap.appendChild(st);
-      if (isPreorder) {
-        const pre = document.createElement('span');
-        pre.className = 'tb-order-status-pill is-preorder';
-        pre.textContent = 'Preorder';
-        wrap.appendChild(pre);
-      }
-      return wrap;
+      return st;
     }
 
     orders.forEach(function (order) {
       const orderStatus = order.order_status || 'placed';
       const isCancelled = orderStatus === 'cancelled';
-      const isPreorder = Boolean(order.is_preorder);
-      const pointsCredited = order.points_credited !== false;
 
       const card = document.createElement('article');
       card.className = 'tb-order-card' + (isCancelled ? ' is-cancelled' : '');
@@ -774,53 +780,22 @@
       const idEl = document.createElement('span');
       idEl.className = 'tb-order-id';
       idEl.textContent = 'Order #' + order.id;
-      leftGroup.append(idEl, makeStatusBadge(orderStatus, isPreorder));
+      leftGroup.append(idEl, makeStatusBadge(orderStatus));
 
-      const rightGroup = document.createElement('span');
-      rightGroup.style.display = 'inline-flex';
-      rightGroup.style.alignItems = 'center';
-      rightGroup.style.gap = '8px';
-      if (!isCancelled && Number(order.points_earned || 0) > 0) {
-        const ptPill = document.createElement('span');
-        ptPill.className = 'tb-tide-badge';
-        ptPill.textContent = pointsCredited
-          ? ('+' + order.points_earned + ' pts')
-          : ('Est. +' + order.points_earned + ' pts');
-        rightGroup.appendChild(ptPill);
-      }
       const totalEl = document.createElement('span');
       totalEl.className = 'tb-order-total';
       totalEl.textContent = money(order.total_amount);
-      rightGroup.appendChild(totalEl);
-      top.append(leftGroup, rightGroup);
+      top.append(leftGroup, totalEl);
 
-      const meta = document.createElement('div');
-      meta.className = 'tb-order-meta';
-      [
-        ['fa-calendar', 'Ordered: ' + (order.created_at || '—')],
-        ['fa-map-marker', order.delivery_location],
-        ['fa-clock-o', 'Pickup: ' + (order.pickup_time || 'Not scheduled') + ' (Taipei)'],
-        ['fa-cutlery', order.item_count + (order.item_count === 1 ? ' item' : ' items')],
-      ].forEach(function ([iconClass, text]) {
-        const span = document.createElement('span');
-        const icon = document.createElement('i');
-        icon.className = 'fa ' + iconClass;
-        icon.setAttribute('aria-hidden', 'true');
-        span.append(icon, document.createTextNode(' ' + text));
-        meta.appendChild(span);
-      });
+      const bottom = document.createElement('div');
+      bottom.className = 'tb-order-card-bottom';
 
-      const actions = document.createElement('div');
-      actions.className = 'tb-order-card-actions';
-      const recipient = document.createElement('span');
-      recipient.className = 'tb-muted';
-      if (order.can_cancel && order.cancel_deadline) {
-        recipient.textContent = 'Free cancel before ' + order.cancel_deadline + ' (Taipei)';
-      } else if (isCancelled) {
-        recipient.textContent = 'Cancelled' + (order.cancelled_at ? ' · ' + order.cancelled_at : '');
-      } else {
-        recipient.textContent = 'Pickup contact: ' + (order.customer_name || 'Member');
-      }
+      const pickupEl = document.createElement('span');
+      pickupEl.className = 'tb-order-pickup-summary';
+      const clockIcon = document.createElement('i');
+      clockIcon.className = 'fa fa-clock-o';
+      clockIcon.setAttribute('aria-hidden', 'true');
+      pickupEl.append(clockIcon, document.createTextNode(' Pickup: ' + (order.pickup_time || 'Not scheduled') + ' (Taipei)'));
 
       const btnGroup = document.createElement('div');
       btnGroup.className = 'tb-order-card-btns';
@@ -842,9 +817,9 @@
         loadMemberOrderDetail(order.id);
       });
       btnGroup.appendChild(viewBtn);
-      actions.append(recipient, btnGroup);
+      bottom.append(pickupEl, btnGroup);
 
-      card.append(top, meta, actions);
+      card.append(top, bottom);
       container.appendChild(card);
     });
 
@@ -992,7 +967,7 @@
     card.className = 'tb-order-detail-card';
 
     const head = document.createElement('div');
-    head.className = 'tb-order-card-top';
+    head.className = 'tb-order-detail-head';
     const titleWrap = document.createElement('div');
     titleWrap.className = 'tb-order-id-group';
     const title = document.createElement('h3');
@@ -1017,10 +992,10 @@
       titleWrap.appendChild(prePill);
     }
 
-    const dateBadge = document.createElement('span');
-    dateBadge.className = 'tb-tide-badge';
-    dateBadge.textContent = 'Placed ' + (order.created_at || '—') + ' (Taipei)';
-    head.append(titleWrap, dateBadge);
+    const placedTime = document.createElement('p');
+    placedTime.className = 'tb-order-placed-time';
+    placedTime.textContent = 'Placed ' + (order.created_at || '—') + ' (Taipei)';
+    head.append(titleWrap, placedTime);
     card.appendChild(head);
 
     // Pickup & Contact info
@@ -1100,8 +1075,9 @@
     // Items & Drinks
     const itemsSec = document.createElement('div');
     itemsSec.className = 'tb-order-detail-section';
+    const totalItemQty = (order.items || []).reduce(function (sum, it) { return sum + (Number(it.quantity) || 0); }, 0);
     const itemsHeading = document.createElement('h4');
-    itemsHeading.textContent = 'Dishes & Drinks';
+    itemsHeading.textContent = 'Dishes & Drinks (' + totalItemQty + (totalItemQty === 1 ? ' item' : ' items') + ')';
     const itemsList = document.createElement('div');
     itemsList.className = 'tb-detail-lines';
     (order.items || []).forEach(function (item) {

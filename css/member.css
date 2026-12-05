@@ -688,15 +688,12 @@
 .tb-profile-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 12px 22px;
   margin: 0;
 }
 
-.tb-profile-item {
-  padding: 12px 14px;
-  border-radius: 13px;
-  background: #f5fbfd;
-  border: 1px solid #dceef3;
+.tb-member-profile-card {
+  padding-block: 16px;
 }
 
 .tb-profile-item dt {
@@ -717,13 +714,11 @@
 }
 
 .tb-profile-note {
-  margin: 14px 0 0;
-  padding: 10px 13px;
-  border-radius: 12px;
-  background: #eff9fb;
+  margin: 10px 0 0;
   color: #3f6676;
   font-size: 0.88rem;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 /* ── Reserved B-3 Rewards Preview Grid ── */
@@ -976,8 +971,22 @@
   gap: 16px;
 }
 
+.tb-order-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.tb-order-placed-time {
+  margin: 0;
+  font-size: 0.83rem;
+  color: #50707e;
+}
+
 .tb-order-detail-section h4 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 0.95rem;
   font-weight: 900;
   color: var(--tb-deep, #12516d);
@@ -985,20 +994,16 @@
   letter-spacing: 0.06em;
 }
 
-.tb-detail-lines {
-  display: grid;
-  gap: 8px;
-}
-
 .tb-detail-line {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f6fbfd;
-  border: 1px solid #e1eff4;
+  padding: 7px 0;
+}
+
+.tb-detail-lines > .tb-detail-line + .tb-detail-line {
+  border-top: 1px solid #dceef3;
 }
 
 .tb-detail-line-main {
@@ -1019,6 +1024,7 @@
   margin-top: 2px;
   font-size: 0.84rem;
   color: #50707e;
+  overflow-wrap: anywhere;
 }
 
 .tb-detail-line-price {
@@ -1031,8 +1037,8 @@
 
 .tb-detail-totals {
   display: grid;
-  gap: 8px;
-  padding: 14px 16px;
+  gap: 6px;
+  padding: 12px 14px;
   border-radius: 14px;
   background: #edf8fb;
   border: 1px solid #cbe4ec;
@@ -1046,27 +1052,36 @@
   color: #365c6b;
 }
 
+.tb-detail-total-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tb-detail-total-row > strong {
+  flex-shrink: 0;
+  max-width: 50%;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .tb-detail-total-row.is-grand {
   margin-top: 4px;
   padding-top: 10px;
   border-top: 1.5px solid #b8dce7;
-  font-size: 1.08rem;
+  font-size: 1.16rem;
   font-weight: 900;
   color: #0e6f56;
 }
 
 /* ── B-3 Live Rewards Card, Ocean Stamp Progress & Point History ── */
 .tb-points-hero {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 16px 18px;
-  margin-bottom: 14px;
+  gap: 12px 20px;
+  padding: 12px 14px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #d7f5fa 0%, #eefbfc 52%, #fff3dc 100%);
-  border: 1.5px solid #b5e2ec;
+  background: #e6f6fa;
 }
 
 .tb-points-hero-left {
@@ -1106,12 +1121,8 @@
   color: var(--tb-ocean, #087da6);
 }
 
-.tb-points-stamp-card {
-  padding: 14px 16px;
-  margin-bottom: 14px;
-  border-radius: 15px;
-  background: #ffffff;
-  border: 1.5px solid #d4eaef;
+.tb-points-stamp-progress {
+  min-width: 0;
 }
 
 .tb-points-stamp-head {
@@ -1120,7 +1131,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   font-size: 0.88rem;
   font-weight: 800;
   color: var(--tb-deep, #12516d);
@@ -1129,8 +1140,8 @@
 .tb-points-stamps {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 4px;
+  max-width: 376px;
 }
 
 .tb-point-bubble {
@@ -1154,23 +1165,8 @@
   box-shadow: 0 3px 8px rgba(8, 125, 166, .24);
 }
 
-.tb-points-bar-track {
-  width: 100%;
-  height: 10px;
-  border-radius: 999px;
-  background: #e2f3f7;
-  overflow: hidden;
-}
-
-.tb-points-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--tb-ocean, #087da6), #1eb9c7, var(--tb-coral, #ff867f));
-  transition: width .3s ease;
-}
-
 .tb-points-progress-copy {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   font-size: 0.86rem;
   line-height: 1.45;
   color: #426877;
@@ -1441,6 +1437,10 @@
   }
   .tb-profile-grid {
     grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .tb-points-hero {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1514,7 +1514,23 @@
   }
   .tb-points-stamps {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
+    max-width: 190px;
+    gap: 6px;
+  }
+  .tb-member-profile-card > .tb-center-card-head,
+  #member-rewards-preview > .tb-center-card-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px;
+  }
+  .tb-member-profile-card > .tb-center-card-head h3,
+  #member-rewards-preview > .tb-center-card-head h3 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+  #member-rewards-status-badge {
+    max-width: 120px;
   }
   .tb-center-logout-btn {
     justify-content: center;
@@ -1578,13 +1594,7 @@
 .tb-center-card.is-rewards {
   background: #ffffff;
 }
-.tb-points-hero {
-  background: #e6f6fa;
-}
 .tb-point-bubble.is-filled {
-  background: var(--tb-ocean, #087da6);
-}
-.tb-points-bar-fill {
   background: var(--tb-ocean, #087da6);
 }
 .tb-cart-member-preview {
@@ -1718,29 +1728,24 @@
   font-size: 0.84rem;
 }
 
-/* P22: Collapsible Rewards Rules disclosure in Member Center (solid colors, rounded, no gradients) */
+/* Collapsible Rewards Rules in Member Center */
 .tb-rewards-rules-disclosure {
-  margin-top: 14px;
-  border: 1.5px solid #cde4ec;
-  border-radius: 14px;
-  background: #f4fafc;
-  overflow: hidden;
+  margin-top: 10px;
+  border-top: 1px solid #cde4ec;
 }
 .tb-rewards-rules-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 9px 0 1px;
   list-style: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 0.96rem;
   font-weight: 800;
   color: var(--tb-deep, #12516d);
-  background: #f4fafc;
   user-select: none;
-  transition: background-color .18s ease;
 }
 .tb-rewards-rules-toggle::-webkit-details-marker {
   display: none;
@@ -1749,7 +1754,7 @@
   content: '';
 }
 .tb-rewards-rules-toggle:hover {
-  background: #e7f4f9;
+  color: var(--tb-ocean, #087da6);
 }
 .tb-rewards-rules-toggle:focus-visible {
   outline: 2.5px solid var(--tb-ocean, #087da6);
@@ -1764,13 +1769,21 @@
   transform: rotate(180deg);
 }
 .tb-rewards-rules-body {
-  padding: 14px;
-  border-top: 1px solid #d5e8ef;
-  background: #ffffff;
+  padding: 12px 0 0;
+}
+.tb-rewards-rules-body .tb-reward-slot {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+@media (max-width: 720px) {
+  .tb-rewards-rules-body .tb-reward-slot + .tb-reward-slot {
+    padding-top: 10px;
+    border-top: 1px solid #d5e8ef;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tb-rewards-rules-chevron,
-  .tb-rewards-rules-toggle {
+  .tb-rewards-rules-chevron {
     transition: none;
   }
 }
@@ -1937,4 +1950,138 @@
   .tb-member-choice-dialog .tb-member-body {
     padding: 14px 16px 18px;
   }
+}
+
+/* ===== B-5.7 P40: Member Center 2-Tab Layout, Unified Hover & Compact My Orders ===== */
+.tb-point-history-card {
+  border-top-color: #4aa6c1;
+}
+.tb-center-nav-btn,
+.tb-center-logout-btn,
+.tb-order-view-btn,
+.tb-order-cancel-btn,
+.tb-order-detail-back,
+.tb-orders-pagination button,
+.tb-member-tab {
+  transition: transform .18s ease, background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.tb-center-nav-btn:not(.is-active):hover {
+  background: rgba(8, 125, 166, 0.12);
+  color: var(--tb-ocean, #087da6);
+  transform: translateY(-1px);
+}
+.tb-center-nav-btn.is-active:hover {
+  background: #0e435b;
+}
+.tb-center-nav-btn:focus-visible,
+.tb-center-logout-btn:focus-visible,
+.tb-order-view-btn:focus-visible,
+.tb-order-cancel-btn:focus-visible,
+.tb-order-detail-back:focus-visible,
+.tb-orders-pagination button:focus-visible,
+.tb-member-tab:focus-visible {
+  outline: 2.5px solid var(--tb-ocean, #087da6);
+  outline-offset: 2px;
+}
+.tb-center-logout-btn:hover {
+  background: #ffe4de;
+  border-color: #d98e82;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(158, 51, 51, 0.14);
+}
+.tb-order-view-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(8, 125, 166, 0.22);
+}
+.tb-order-cancel-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(166, 52, 40, 0.16);
+}
+.tb-order-detail-back:hover {
+  background: #e6f6fb;
+  border-color: var(--tb-ocean, #087da6);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(8, 125, 166, 0.12);
+}
+.tb-orders-pagination button:hover:not(:disabled) {
+  background: #eaf7fb;
+  border-color: var(--tb-ocean, #087da6);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(8, 125, 166, 0.14);
+}
+.tb-member-tab:not(.is-active):hover {
+  background: rgba(8, 125, 166, 0.08);
+  color: var(--tb-ocean, #087da6);
+  transform: translateY(-1px);
+}
+.tb-member-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(8, 125, 166, 0.28);
+}
+.tb-order-card {
+  gap: 8px;
+}
+.tb-order-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #e6f2f6;
+}
+.tb-order-pickup-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3d6170;
+}
+.tb-order-pickup-summary i {
+  color: var(--tb-ocean, #087da6);
+}
+@media (max-width: 600px) {
+  .tb-center-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tb-center-nav-btn {
+    flex-direction: row;
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 0.84rem;
+  }
+  .tb-order-card-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tb-order-card-btns {
+    justify-content: flex-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-center-nav-btn,
+  .tb-center-logout-btn,
+  .tb-order-view-btn,
+  .tb-order-cancel-btn,
+  .tb-order-detail-back,
+  .tb-orders-pagination button,
+  .tb-member-tab,
+  .tb-center-nav-btn:hover,
+  .tb-center-logout-btn:hover,
+  .tb-order-view-btn:hover,
+  .tb-order-cancel-btn:hover,
+  .tb-order-detail-back:hover,
+  .tb-orders-pagination button:hover,
+  .tb-member-tab:hover,
+  .tb-member-submit:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Hide browser-native Edge password reveal button so only our consistent eye toggle shows. */
+.tb-member-input-wrap input::-ms-reveal,
+.tb-member-input-wrap input::-ms-clear {
+  display: none;
 }

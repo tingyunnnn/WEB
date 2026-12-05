@@ -258,6 +258,11 @@
             <strong>Member Rewards</strong>
             <span class="rewards-perk-value">10 pts = NT$30</span>
           </li>
+          <li class="rewards-perk-mint">
+            <span class="rewards-perk-icon" aria-hidden="true"><i class="fa fa-calendar"></i></span>
+            <strong>Advance Booking</strong>
+            <span class="rewards-perk-value">Up to 7 Days</span>
+          </li>
         </ul>
         <!-- Member entry points: handled by js/member.js through data-member-* hooks -->
         <div class="rewards-actions" id="rewards-actions">
@@ -661,7 +666,7 @@
           <div class="tb-member-input-wrap">
             <input type="password" id="member-login-password" name="password" maxlength="72" autocomplete="current-password" placeholder="Enter your password" required>
             <button type="button" class="tb-password-toggle" data-toggle-password="member-login-password" aria-label="Show password">
-              <i class="fa fa-eye" aria-hidden="true"></i>
+              <i class="fa fa-eye-slash" aria-hidden="true"></i>
             </button>
           </div>
           <span class="tb-member-field-error" data-field-error="password" hidden></span>
@@ -695,7 +700,7 @@
           <div class="tb-member-input-wrap">
             <input type="password" id="member-reg-password" name="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create a password (8–72 chars)" required>
             <button type="button" class="tb-password-toggle" data-toggle-password="member-reg-password" aria-label="Show password">
-              <i class="fa fa-eye" aria-hidden="true"></i>
+              <i class="fa fa-eye-slash" aria-hidden="true"></i>
             </button>
           </div>
           <span class="tb-member-field-error" data-field-error="password" hidden></span>
@@ -705,7 +710,7 @@
           <div class="tb-member-input-wrap">
             <input type="password" id="member-reg-confirm" name="confirm_password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter your password" required>
             <button type="button" class="tb-password-toggle" data-toggle-password="member-reg-confirm" aria-label="Show password">
-              <i class="fa fa-eye" aria-hidden="true"></i>
+              <i class="fa fa-eye-slash" aria-hidden="true"></i>
             </button>
           </div>
           <span class="tb-member-field-error" data-field-error="confirm_password" hidden></span>
@@ -737,9 +742,8 @@
       </div>
       <div class="tb-center-top-actions">
         <div class="tb-center-nav" role="tablist" aria-label="Member Center sections">
-          <button type="button" role="tab" class="tb-center-nav-btn is-active" data-center-tab="profile" aria-selected="true"><i class="fa fa-id-badge" aria-hidden="true"></i> Profile &amp; Rewards</button>
-          <button type="button" role="tab" class="tb-center-nav-btn" data-center-tab="points" aria-selected="false"><i class="fa fa-star" aria-hidden="true"></i> Point History</button>
-          <button type="button" role="tab" class="tb-center-nav-btn" data-center-tab="orders" aria-selected="false"><i class="fa fa-shopping-bag" aria-hidden="true"></i> My Orders</button>
+          <button type="button" role="tab" class="tb-center-nav-btn is-active" data-center-tab="profile" aria-selected="true" aria-controls="member-tab-profile"><i class="fa fa-id-badge" aria-hidden="true"></i> Profile &amp; Rewards</button>
+          <button type="button" role="tab" class="tb-center-nav-btn" data-center-tab="orders" aria-selected="false" aria-controls="member-tab-orders"><i class="fa fa-shopping-bag" aria-hidden="true"></i> My Orders</button>
         </div>
         <button type="button" id="member-logout-btn" class="tb-center-logout-btn" data-member-action="logout"><i class="fa fa-sign-out" aria-hidden="true"></i> Log Out</button>
       </div>
@@ -750,9 +754,9 @@
     <div class="tb-member-body">
       <div id="member-center-alert" class="tb-member-alert" role="alert" hidden></div>
 
-      <!-- Tab 1: Profile + Reserved Rewards Section -->
-      <section id="member-tab-profile" class="tb-center-stack" aria-label="Member profile and rewards">
-        <article class="tb-center-card">
+      <!-- Tab 1: Profile, Rewards & Point History -->
+      <section id="member-tab-profile" class="tb-center-stack" role="tabpanel" aria-label="Member profile and rewards">
+        <article class="tb-center-card tb-member-profile-card">
           <div class="tb-center-card-head">
             <h3><i class="fa fa-user-circle-o" aria-hidden="true"></i> Member Profile</h3>
             <span id="member-profile-order-count" class="tb-tide-badge">0 orders</span>
@@ -763,7 +767,6 @@
             <div class="tb-profile-item"><dt>Phone Number</dt><dd id="member-profile-phone">—</dd></div>
             <div class="tb-profile-item"><dt>Member Since</dt><dd id="member-profile-since">—</dd></div>
           </dl>
-          <p class="tb-profile-note"><i class="fa fa-info-circle" aria-hidden="true"></i> Auto-filled at checkout without overwriting your saved profile.</p>
         </article>
 
         <!-- Active B-3 TideBites Rewards: Balance, Ocean Stamp Progress & My Rewards Rules -->
@@ -780,18 +783,14 @@
                 <p class="tb-points-balance-value"><strong id="member-points-balance">0</strong> <span>pts</span></p>
               </div>
             </div>
-            <button type="button" id="member-view-point-history" class="tb-order-view-btn" data-center-tab-jump="points">Point History <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
-          </div>
-          <div class="tb-points-stamp-card" aria-label="Ocean reward stamp progress">
-            <div class="tb-points-stamp-head">
-              <span><i class="fa fa-tint" aria-hidden="true"></i> Next NT$30 Reward Stamp Card</span>
-              <span id="member-points-ratio">0 / 10 pts</span>
+            <div class="tb-points-stamp-progress">
+              <div class="tb-points-stamp-head">
+                <span>NT$30 Reward</span>
+                <span id="member-points-ratio">0 / 10 pts</span>
+              </div>
+              <div id="member-points-stamps" class="tb-points-stamps" aria-hidden="true"></div>
+              <p id="member-points-progress-copy" class="tb-points-progress-copy">Points never expire.</p>
             </div>
-            <div id="member-points-stamps" class="tb-points-stamps" aria-hidden="true"></div>
-            <div class="tb-points-bar-track" aria-hidden="true">
-              <div id="member-points-bar-fill" class="tb-points-bar-fill" style="width:0%"></div>
-            </div>
-            <p id="member-points-progress-copy" class="tb-points-progress-copy">Collect 10 points to redeem NT$30 off an eligible order. Points never expire!</p>
           </div>
           <details class="tb-rewards-rules-disclosure">
             <summary class="tb-rewards-rules-toggle">
@@ -822,20 +821,19 @@
             </div>
           </details>
         </article>
-      </section>
 
-      <!-- Tab 2: Point History -->
-      <section id="member-tab-points" hidden aria-label="Reward point history">
-        <div class="tb-center-card-head">
-          <h3><i class="fa fa-history" aria-hidden="true"></i> Point History</h3>
-          <span id="member-points-history-badge" class="tb-tide-badge">0 pts available</span>
-        </div>
-        <div id="member-points-history-list" class="tb-points-history-list" aria-live="polite"></div>
-        <nav id="member-points-pagination" class="tb-orders-pagination" aria-label="Point history pages" hidden></nav>
+        <!-- Integrated Point History (P40) -->
+        <article id="member-point-history-card" class="tb-center-card tb-point-history-card" aria-labelledby="member-point-history-title">
+          <div class="tb-center-card-head">
+            <h3 id="member-point-history-title"><i class="fa fa-history" aria-hidden="true"></i> Point History</h3>
+          </div>
+          <div id="member-points-history-list" class="tb-points-history-list" aria-live="polite"></div>
+          <nav id="member-points-pagination" class="tb-orders-pagination" aria-label="Point history pages" hidden></nav>
+        </article>
       </section>
 
       <!-- Tab 2: Personal Order History + Order Detail -->
-      <section id="member-tab-orders" hidden aria-label="Personal order history">
+      <section id="member-tab-orders" role="tabpanel" hidden aria-label="Personal order history">
         <div id="member-orders-list-view">
           <div class="tb-center-card-head">
             <h3><i class="fa fa-list-alt" aria-hidden="true"></i> Personal Order History</h3>

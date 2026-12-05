@@ -8,13 +8,13 @@ TideBites is an ocean-themed campus dining website for students, featuring comfo
 
 ### Customer site (`index.html`)
 
-- Menu loaded from the database (`api/foods/list.php`); only active items are shown (3-column desktop / 2-column tablet / 1-column mobile RWD grid, 4:3 cover photo cards, drinks sorted after non-drinks in `ALL`, up to 6 dishes per page), with optional limited-time campaign badges (`promo_tag`) managed in Admin Food Management and official drink photography (`assets/images/black-tea.png`, `assets/images/fresh-milk-tea.png`).
+- Menu loaded from the database (`api/foods/list.php`); only active items are shown (3-column desktop / 2-column tablet / 1-column mobile RWD grid, 4:3 cover photo cards, all categories use ascending `sort_order`, then ascending item ID, up to 6 dishes per page), with optional limited-time campaign badges (`promo_tag`) managed in Admin Food Management and official drink photography (`assets/images/black-tea.png`, `assets/images/fresh-milk-tea.png`).
 - **Featured Dishes** (`api/foods/recommendations.php`, `config/recommendations.php`, `js/recommendations.js`): hybrid recommendation engine combining 30-day completed pickup order quantities (`orders.order_status = 'completed'`, `orders.completed_at`) with deterministic Asia/Taipei daily rotation — selecting up to 3 unique active non-drink items (**Popular Pick** top-selling meal, **Sweet Favorite** top-selling dessert, and **Daily Pick** daily-rotated meal), automatically falling back to daily rotation with neutral **Daily Pick** badges when a category has no qualifying 30-day sales; clicking any card (**Order Now**) opens the live dish detail modal.
 - Customer Feedback integration (`api/feedback/submit.php`, `js/feedback.js`): accepts guest and signed-in member submissions (optional name/email, required category and 1–1000 char message), binds authenticated `member_id` on the server, auto-fills member contact info, and enforces validation, duplicate-submission prevention, and rate limiting.
 - Floating **Back to Top** button (`#back-to-top`) positioned below the floating cart with smooth scrolling and `prefers-reduced-motion` support.
 - ALL / MEALS / DESSERTS / DRINKS filters, dish details, quantity selection, meal drink selector, subtotals, campaign badges, and full-size click-to-enlarge photo lightbox.
 - Browser-local cart and 3-step checkout with quantity controls, removal, optional utensils, customer name, phone, notes, campus pickup location, split **Pickup Date** + **Pickup Time** selectors, live member discount / reward points preview, **Pay on Pickup** payment notice, and structured 4-section receipt layout in Order Summary and Order Complete.
-- Optional free Member System & Rewards (`api/members/*`, `js/member.js`, `css/member.css`): ocean-themed Guest / Member entry modal on Menu entry (suppressed for the browser session once Guest is chosen, never shown to signed-in members), email + password registration/login/logout, Member Center (profile, live Reward Points balance & ocean stamp card, collapsible **Rewards Rules**, Point History, personal order history with status badges, advance preorder tracking, and self-service cancellation at least 24 hours before pickup), and checkout contact autofill without overwriting member profiles.
+- Optional free Member System & Rewards (`api/members/*`, `js/member.js`, `css/member.css`): ocean-themed Guest / Member entry modal on Menu entry (suppressed for the browser session once Guest is chosen, never shown to signed-in members), email + password registration/login/logout, checkout contact autofill without overwriting member profiles, and a Member Center with **Profile & Rewards** (profile, live points balance, ocean stamp card, collapsible **Rewards Rules**, and **Point History**) and **My Orders** (order history, status badges, advance preorder tracking, and self-service cancellation at least 24 hours before pickup). The Membership Rewards section highlights **Advance Booking** up to 7 days ahead.
 - Order review (`api/orders/quote.php`), then **Place Order** submits to `api/orders/place.php` with an idempotency `request_token`. Inside a single transaction, the server re-checks prices, pickup date/time eligibility, member discounts, and points, locks the member's points account (`FOR UPDATE`) to prevent over-redemption, saves the order and ledger entries, and returns an order number shown on the completion screen.
 - Expandable FAQs (including payment on pickup and reservation cancellation policies), responsive Sidebar navigation (`MENU / FEATURED / ABOUT US / REWARDS / FAQ`) with active section indicator bar, TideBites favicon, and mobile drawer menu.
 - Pure-CSS swimming ocean fish & sea-life animations with `prefers-reduced-motion` support and silent click bubbles (no opening screen, background music, or sound effects).
@@ -22,7 +22,8 @@ TideBites is an ocean-themed campus dining website for students, featuring comfo
 ### Admin Control Deck (`admin/`)
 
 - Sign-in with session, CSRF protection, and login throttling.
-- Food Management: list, search, filter by category and status, add, edit (including image upload and optional limited-time campaign tag such as `Midterm Special`, `Finals Special`, `Limited Edition`), activate / deactivate, and delete.
+- Food Management: list, search, filter by category and status, add, edit (including image upload and optional limited-time campaign tag such as `Midterm Special`, `Finals Special`, `Limited Edition`), activate / deactivate, and delete. The **Order** column supports drag-and-drop and keyboard reordering (Alt + Up/Down). The customer menu follows the saved order and displays active items.
+- Members: read-only management with search by name or email and expandable member information, order history, and point history.
 - Orders: searchable, paginated order list and order detail pages with status filters (`All / Active / Active Preorders / Completed / Cancelled`), clearly distinguishing **Member Order** vs **Guest Order**, **Advance Preorder**, **Completed**, and prominent **`Cancelled · Do not prepare`** warnings, plus CSRF-protected **Confirm Pickup Completed** (`admin/orders/complete.php`) to manually confirm pickup and credit pending preorder points once.
 - Feedback: paginated feedback inbox (`admin/feedback/index.php`) displaying submission time (Asia/Taipei), category, member/guest badge, name, email, escaped message content, and read/unread status, with category/status filters and CSRF-protected Mark as Read / Mark as Unread actions.
 
@@ -94,6 +95,36 @@ Use `-Port <number>` for another port, or `-Php '<full path to php.exe>'` if PHP
 
 Always start the server with `router.php`; it blocks internal folders (`config/`, `database/`, `docs/`, `tests/`, `admin/includes/`). The PHP built-in server is for local development only. `.htaccess` provides equivalent rules for Apache but has not been tested on a real deployment.
 
+## Demo Data (optional)
+
+Pull the version containing `database/demo-data.sql` and open PowerShell in the project folder. Use your usual local MySQL (port 3306) and website (port 8000).
+
+1. **First-time setup only:** run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Install`. Enter your local MySQL root password and choose a new app password when prompted. The installer loads the 22 menu items. `ImportDemo` will create the demo logins.
+2. **Import the demo records:** stop the website if it is running, then run the command below. The importer checks the local website database and shows its target in the result. `imported` means the data was added. `already_imported` means the previous import was kept with its original dates and any later activity.
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action ImportDemo
+   ```
+
+3. **Start the website:** double-click `start.bat`. Open the [customer site](http://127.0.0.1:8000/index.html) or the [admin login](http://127.0.0.1:8000/admin/login.php).
+
+| Demo login | Username or email | Demo-only password |
+| --- | --- | --- |
+| Admin | `demo_admin` | `TideBitesDemoAdmin26!` |
+| Member | `mia.demo@tidebites.example` | `TideBitesDemoMember26!` |
+| Member | `liam.demo@tidebites.example` | `TideBitesDemoMember26!` |
+
+The import is opt-in and preserves existing accounts, orders and points. If the importer reports an outdated schema, follow the migration steps above. If it reports a conflict with the menu, tags, logins or a partial demo import, keep your existing database and run the following in a **new PowerShell window** to use a separate database on the same MySQL server. Close that window after the demo to return to your usual configuration.
+
+```powershell
+$env:TIDEBITES_CONFIG = Join-Path (Get-Location).Path '..\tidebites-local\demo-shared.php'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Install -Database tidebitesdemoshared -AppUser tidebites_demo_shared
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action ImportDemo -Database tidebitesdemoshared
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+**Recording:** pickup hours are Mon–Fri 11:00–21:00, Sat 12:00–21:00, and Sun 12:00–20:00 (Taipei time). Guests can choose only available same-day slots. From 10:00, slots need at least one hour of lead time, and same-day booking stops when the last slot is gone. Members can book up to seven days ahead and cancel a placed order at least 24 hours before pickup. Try the guest checkout earlier in the day. Use a member login to demonstrate advance booking after the same-day cutoff. Demo dates are set on first import, so use a fresh demo database if upcoming sample orders have passed or the sample sales have aged out of the 30-day recommendation window.
+
 ## Structure
 
 - `index.html`: customer page content, dialogs, and resource links.
@@ -106,7 +137,7 @@ Always start the server with `router.php`; it blocks internal folders (`config/`
 - `api/orders/options.php`: pickup locations, session-aware bookable pickup dates/times, drink options, utensil options, and reward rules for the cart (GET, JSON).
 - `api/members/`: member session, register, login, logout, profile, point history (`points.php`), order history, order detail, and self-service order cancellation (`order-cancel.php`) endpoints (JSON, isolated `TIDEBITES_MEMBER` session, CSRF, rate limiting).
 - `config/order-options.php`, `config/ordering.php`, `config/member-auth.php`, `config/recommendations.php`, `config/feedback.php`: shared Asia/Taipei pickup & 24-hour cancellation rules, phone validation, drink/utensil pricing validation, member discount & points calculation engine, transactional order cancellation & admin pickup completion, member auth/session/CSRF/rate-limit helpers, daily recommendation selector, and feedback validator.
-- `admin/`: Control Deck pages (Food Management, Orders including `orders/complete.php`, Feedback), shared includes, and admin CSS / JS.
+- `admin/`: Control Deck pages (Food Management with drag-and-drop `foods/reorder.php`, Orders including `orders/complete.php`, read-only Members `members/index.php`, Feedback), shared includes, and admin CSS / JS.
 - `config/database.php`: shared PDO connection; reads the external local config.
 - `database/`: SQL schema and seed (`tidebites.sql`), B-1 ～ B-5 incremental migrations (`b1.sql`, `b1-seed.sql`, `b1-migration.php`, `b2.sql`, `b2-migration.php`, `b3.sql`, `b3-migration.php`, `b4.sql`, `b4-migration.php`, `b5-migration.php`), seed expectation fixture (`seed-fixture.php`), and install / check / migrate / admin / test tools.
 - `uploads/foods/`: images uploaded from the admin (ignored by Git).
