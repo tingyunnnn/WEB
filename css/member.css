@@ -1172,26 +1172,16 @@
   color: #426877;
 }
 
-.tb-points-history-list {
-  display: grid;
-  gap: 10px;
-}
-
 .tb-point-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 13px 15px;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1.5px solid #d4e8ee;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  padding: 10px 0;
 }
 
-.tb-point-row-main {
-  min-width: 0;
-  flex: 1 1 200px;
+.tb-point-row + .tb-point-row {
+  border-top: 1px solid #d4e8ee;
 }
 
 .tb-point-row-title {
@@ -1199,6 +1189,7 @@
   font-size: 0.94rem;
   font-weight: 800;
   color: var(--tb-ink, #223d4b);
+  overflow-wrap: anywhere;
 }
 
 .tb-point-row-meta {
@@ -1230,6 +1221,14 @@
   background: #ffece8;
   color: #a63a30;
   border: 1px solid #f4beb4;
+}
+
+.tb-point-history-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #d4e8ee;
+  font-size: 0.82rem;
+  color: #547280;
 }
 
 /* ── B-3 Cart & Checkout Rewards Box ── */
@@ -1955,6 +1954,28 @@
 /* ===== B-5.7 P40: Member Center 2-Tab Layout, Unified Hover & Compact My Orders ===== */
 .tb-point-history-card {
   border-top-color: #4aa6c1;
+}
+.tb-point-history-toggle {
+  margin: 0;
+  list-style: none;
+  cursor: pointer;
+}
+.tb-point-history-toggle::-webkit-details-marker {
+  display: none;
+}
+.tb-point-history-toggle:focus-visible {
+  outline: 2px solid var(--tb-ocean, #087da6);
+  outline-offset: 4px;
+}
+.tb-point-history-chevron {
+  color: var(--tb-ocean, #087da6);
+}
+.tb-point-history-card[open] .tb-point-history-chevron {
+  transform: rotate(180deg);
+}
+.tb-point-history-card[open] .tb-point-history-toggle {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #d4e8ee;
 }
 .tb-center-nav-btn,
 .tb-center-logout-btn,

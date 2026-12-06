@@ -822,14 +822,13 @@
           </details>
         </article>
 
-        <!-- Integrated Point History (P40) -->
-        <article id="member-point-history-card" class="tb-center-card tb-point-history-card" aria-labelledby="member-point-history-title">
-          <div class="tb-center-card-head">
+        <details id="member-point-history-card" class="tb-center-card tb-point-history-card">
+          <summary class="tb-center-card-head tb-point-history-toggle">
             <h3 id="member-point-history-title"><i class="fa fa-history" aria-hidden="true"></i> Point History</h3>
-          </div>
+            <i class="fa fa-chevron-down tb-point-history-chevron" aria-hidden="true"></i>
+          </summary>
           <div id="member-points-history-list" class="tb-points-history-list" aria-live="polite"></div>
-          <nav id="member-points-pagination" class="tb-orders-pagination" aria-label="Point history pages" hidden></nav>
-        </article>
+        </details>
       </section>
 
       <!-- Tab 2: Personal Order History + Order Detail -->
