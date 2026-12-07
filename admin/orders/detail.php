@@ -33,6 +33,7 @@ $isPreorder = (int)($order['is_preorder'] ?? 0) === 1;
 $orderStatus = (string)($order['order_status'] ?? 'placed');
 $isCancelled = $orderStatus === 'cancelled';
 $isCompleted = $orderStatus === 'completed';
+$isNoShow = $orderStatus === 'no_show';
 $isLegacyDiscount = $hasDiscount && $order['discount_type'] === 'legacy';
 
 $flashError = $_SESSION['flash_error'] ?? null;
@@ -63,15 +64,14 @@ require dirname(__DIR__) . '/includes/header.php';
   <div class="order-detail-actions">
     <?php if ($isCancelled): ?>
       <span class="order-status-badge is-cancelled">Cancelled</span>
+    <?php elseif ($isNoShow): ?>
+      <span class="order-status-badge is-no-show">No Show</span>
     <?php elseif ($isCompleted): ?>
       <span class="order-status-badge is-completed">Completed<?= !empty($order['completed_at']) ? ' · ' . e(admin_order_time((string)$order['completed_at'])) : '' ?></span>
-    <?php else: ?>
-      <form method="post" action="<?= e(admin_url('orders/complete.php')) ?>" class="order-complete-form" onsubmit="return confirm(<?= e(json_encode($confirmMessage)) ?>);">
-        <?php admin_csrf_field(); ?>
-        <input type="hidden" name="order_id" value="<?= e($id) ?>">
-        <button type="submit" class="button primary">Confirm Pickup Completed</button>
-      </form>
-    <?php endif; ?>
+    <?php elseif ($orderStatus === 'placed'):
+        $returnFields = [];
+        require dirname(__DIR__) . '/includes/order-actions.php';
+    endif; ?>
   </div>
 </div>
 <div class="order-detail-grid">
@@ -83,6 +83,8 @@ require dirname(__DIR__) . '/includes/header.php';
         <dd class="order-badges">
           <?php if ($isCancelled): ?>
             <span class="order-status-badge is-cancelled">Cancelled · Do not prepare</span>
+          <?php elseif ($isNoShow): ?>
+            <span class="order-status-badge is-no-show">No Show</span>
           <?php elseif ($isCompleted): ?>
             <span class="order-status-badge is-completed">Completed</span>
           <?php else: ?>
@@ -103,6 +105,9 @@ require dirname(__DIR__) . '/includes/header.php';
       <div><dt>Pickup Date &amp; Time · Taipei</dt><dd><strong><?= e(admin_pickup_time($order['pickup_time'])) ?></strong></dd></div>
       <?php if ($isCompleted && !empty($order['completed_at'])): ?>
       <div><dt>Completed At · Taipei</dt><dd><?= e(admin_order_time((string)$order['completed_at'])) ?></dd></div>
+      <?php endif; ?>
+      <?php if ($isNoShow && !empty($order['no_show_at'])): ?>
+      <div><dt>No Show At (Taipei)</dt><dd><?= e(admin_order_time((string)$order['no_show_at'])) ?></dd></div>
       <?php endif; ?>
       <?php if ($isCancelled && !empty($order['cancelled_at'])): ?>
       <div><dt>Cancelled At · Taipei</dt><dd><?= e(admin_order_time((string)$order['cancelled_at'])) ?></dd></div>
@@ -137,7 +142,7 @@ require dirname(__DIR__) . '/includes/header.php';
           <div><dt>Member Discount (10%)</dt><dd>−<?= e(admin_money($memberDiscountCents)) ?></dd></div>
         <?php endif; ?>
         <?php if ($pointsDiscountCents > 0): ?>
-          <div><dt>Points Redeemed (<?= e($pointsSpent) ?> pts<?= $isCancelled ? ' · Refunded' : '' ?>)</dt><dd>−<?= e(admin_money($pointsDiscountCents)) ?></dd></div>
+          <div><dt>Points Redeemed (<?= e($pointsSpent) ?> pts<?= ($isCancelled || $isNoShow) ? ' · Refunded' : '' ?>)</dt><dd>−<?= e(admin_money($pointsDiscountCents)) ?></dd></div>
         <?php endif; ?>
         <?php if ($hasDiscount && $memberDiscountCents === 0 && $pointsDiscountCents === 0): ?>
           <div><dt>Discount (<?= e($order['discount_type']) ?>)</dt><dd>−<?= e(admin_money(admin_cents($order['discount_amount']))) ?></dd></div>
@@ -150,6 +155,8 @@ require dirname(__DIR__) . '/includes/header.php';
         <dd>
           <?php if ($isCancelled): ?>
             Not earned (order cancelled)
+          <?php elseif ($isNoShow): ?>
+            <?= $pointsCredited && $pointsEarned > 0 ? 'Awarded points adjusted (No Show)' : 'Not awarded (No Show)' ?>
           <?php elseif (!$pointsCredited): ?>
             +<?= e($pointsEarned) ?> <?= $pointsEarned === 1 ? 'pt' : 'pts' ?> (Pending pickup confirmation)
           <?php else: ?>

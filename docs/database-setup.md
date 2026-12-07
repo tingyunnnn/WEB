@@ -109,6 +109,8 @@ mysqldump --host=127.0.0.1 --port=3306 --user=root --password --single-transacti
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\manage.ps1 -Action Migrate -Database tidebites
 ```
 
+**P46（No Show）**：既有資料庫在開啟新版網站前，先停止網站、備份，並執行上述 `Migrate`。自訂環境請指定正確的 `-Port`、`-Database` 與 `-AppUser`。增量腳本 `database/p46-migration.php` 會擴充狀態與點數流水的 CHECK 約束，新增 UTC 的 `orders.no_show_at`、`member_points_ledger.unrecovered_points` 與應用帳號的 `UPDATE (no_show_at)` 欄位權限。每張表的結構更新可獨立完成，若中途失敗可重跑；既有訂單、金額、帳戶餘額與展示資料不會因遷移改變。全新資料庫使用 `Install`，展示資料仍可選擇用 `ImportDemo` 匯入。
+
 `Migrate` 會逐項檢查並冪等執行 B-1 ～ B-5 升級，並自動為既有應用帳號（預設 `tidebites_app@localhost`，可透過 `-AppUser` 指定）補上 B-5 所需的 `orders` 欄位級 `UPDATE` 權限。若是由 B-4 以前版本升級，請一併確認補齊 B-1 ～ B-4 新增資料表的最小權限，再執行連線檢查：
 
 ```powershell

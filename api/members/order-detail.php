@@ -21,7 +21,7 @@ try {
     $stmt = $pdo->prepare(
         'SELECT id, customer_name, phone, delivery_location, notes, pickup_time,
                 is_preorder, order_status, points_credited,
-                cancelled_at, completed_at, points_credited_at,
+                cancelled_at, completed_at, no_show_at, points_credited_at,
                 eligible_subtotal, subtotal, member_discount_amount, points_discount_amount,
                 points_spent, points_earned, discount_amount, discount_type, total_amount,
                 drink_upgrade_amount, utensil_amount, pricing_version, created_at
@@ -91,6 +91,7 @@ try {
             'points_credited' => (int)($order['points_credited'] ?? 1) === 1,
             'cancelled_at' => member_format_taipei($order['cancelled_at'] ?? null),
             'completed_at' => member_format_taipei($order['completed_at'] ?? null),
+            'no_show_at' => member_format_taipei($order['no_show_at'] ?? null),
             'points_credited_at' => member_format_taipei($order['points_credited_at'] ?? null),
             'can_cancel' => $cancelMeta['can_cancel'],
             'cancel_deadline' => $cancelMeta['cancel_deadline'],
