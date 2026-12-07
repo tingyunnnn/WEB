@@ -402,6 +402,7 @@
   const tabProfilePanel = document.getElementById('member-tab-profile');
   const tabPointsPanel = document.getElementById('member-tab-points');
   const tabOrdersPanel = document.getElementById('member-tab-orders');
+  const pointHistory = document.getElementById('member-point-history-card');
   const ordersListView = document.getElementById('member-orders-list-view');
   const orderDetailView = document.getElementById('member-order-detail-view');
 
@@ -468,10 +469,10 @@
       loadMemberOrders(state.ordersPage);
     } else {
       loadMemberProfile();
-      loadMemberPoints(1);
-      if (requestedPoints) {
-        const histCard = document.getElementById('member-point-history-card');
-        if (histCard) histCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      loadMemberPoints();
+      if (requestedPoints && pointHistory) {
+        pointHistory.open = true;
+        pointHistory.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   }
@@ -545,9 +546,8 @@
     }
   }
 
-  async function loadMemberPoints(page) {
+  async function loadMemberPoints() {
     const container = document.getElementById('member-points-history-list');
-    const pagination = document.getElementById('member-points-pagination');
     if (!container) return;
     showCenterAlert('');
     container.replaceChildren();
@@ -555,11 +555,8 @@
     loading.className = 'tb-muted';
     loading.textContent = 'Loading your point history…';
     container.appendChild(loading);
-    if (pagination) pagination.hidden = true;
-
     try {
-      const targetPage = Math.max(1, Number(page || 1));
-      const res = await apiRequest('api/members/points.php?page=' + targetPage);
+      const res = await apiRequest('api/members/points.php?page=1');
       if (res.status === 401) {
         handleSessionExpired();
         return;
@@ -573,16 +570,15 @@
         state.member.points_balance = Number(res.data.rewards.points_balance || 0);
         renderRewardsSummary(state.member.points_balance, res.data.rewards);
       }
-      renderPointsHistory(res.data.history, res.data.page, res.data.pages);
+      renderPointsHistory(res.data.history, res.data.total);
     } catch (err) {
       container.replaceChildren();
       showCenterAlert('Network error while loading your point history.');
     }
   }
 
-  function renderPointsHistory(history, page, pages) {
+  function renderPointsHistory(history, total) {
     const container = document.getElementById('member-points-history-list');
-    const pagination = document.getElementById('member-points-pagination');
     if (!container) return;
     container.replaceChildren();
 
@@ -607,11 +603,11 @@
       });
       empty.append(img, heading, desc, browseBtn);
       container.appendChild(empty);
-      if (pagination) pagination.hidden = true;
       return;
     }
 
-    history.forEach(function (entry) {
+    const limit = 5;
+    history.slice(0, limit).forEach(function (entry) {
       const row = document.createElement('article');
       row.className = 'tb-point-row';
 
@@ -653,27 +649,11 @@
       container.appendChild(row);
     });
 
-    if (pagination) {
-      pagination.hidden = pages <= 1;
-      if (pages > 1) {
-        pagination.replaceChildren();
-        const prev = document.createElement('button');
-        prev.type = 'button';
-        prev.textContent = '← Previous';
-        prev.disabled = page <= 1;
-        prev.addEventListener('click', function () { loadMemberPoints(page - 1); });
-
-        const info = document.createElement('span');
-        info.textContent = 'Page ' + page + ' of ' + pages;
-
-        const next = document.createElement('button');
-        next.type = 'button';
-        next.textContent = 'Next →';
-        next.disabled = page >= pages;
-        next.addEventListener('click', function () { loadMemberPoints(page + 1); });
-
-        pagination.append(prev, info, next);
-      }
+    if (total > limit || history.length > limit) {
+      const note = document.createElement('p');
+      note.className = 'tb-point-history-note';
+      note.textContent = 'For earlier point records, please contact our support team.';
+      container.appendChild(note);
     }
   }
 
@@ -912,7 +892,7 @@
       } else {
         await loadMemberOrders(state.ordersPage);
       }
-      loadMemberPoints(1);
+      loadMemberPoints();
     } catch (err) {
       showCenterAlert('Network error while cancelling your order. Please try again.');
       if (triggerBtn) {
@@ -1249,6 +1229,7 @@
     if (state.member) renderProfile(state.member, state.ordersTotal);
     closeDialog(choiceDialog);
     closeDialog(authDialog);
+    if (pointHistory && !centerDialog.open) pointHistory.open = false;
     openDialog(centerDialog);
     setCenterTab(tab || 'profile');
   }
