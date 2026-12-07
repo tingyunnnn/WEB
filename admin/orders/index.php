@@ -8,7 +8,7 @@ require dirname(__DIR__) . '/includes/orders.php';
 
 $search = is_string($_GET['q'] ?? null) ? trim(mb_substr($_GET['q'], 0, 150)) : '';
 $statusFilter = is_string($_GET['status'] ?? null) ? trim($_GET['status']) : '';
-if (!in_array($statusFilter, ['', 'placed', 'preorder', 'completed', 'cancelled'], true)) {
+if (!in_array($statusFilter, ['', 'placed', 'preorder', 'completed', 'cancelled', 'no_show'], true)) {
     $statusFilter = '';
 }
 $pageInput = $_GET['page'] ?? '1';
@@ -33,12 +33,14 @@ $pdo = tidebites_pdo();
 $statsRow = $pdo->query(
     "SELECT COUNT(*) AS total,
             COALESCE(SUM(order_status = 'placed'), 0) AS active_count,
-            COALESCE(SUM(order_status = 'completed'), 0) AS completed_count
+            COALESCE(SUM(order_status = 'completed'), 0) AS completed_count,
+            COALESCE(SUM(order_status = 'no_show'), 0) AS no_show_count
      FROM orders"
 )->fetch();
 $totalAll = (int)($statsRow['total'] ?? 0);
 $activeAll = (int)($statsRow['active_count'] ?? 0);
 $completedAll = (int)($statsRow['completed_count'] ?? 0);
+$noShowAll = (int)($statsRow['no_show_count'] ?? 0);
 
 $count = $pdo->prepare('SELECT COUNT(*) FROM orders' . $where);
 $count->execute($params);
@@ -53,7 +55,7 @@ $query = $pdo->prepare(
             drink_upgrade_amount, utensil_amount, total_amount,
             points_spent, points_earned, points_credited,
             discount_type, pricing_version,
-            created_at, cancelled_at, completed_at
+            created_at, cancelled_at, completed_at, no_show_at
      FROM orders' . $where . ' ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET ' . (($page - 1) * 20)
 );
 $query->execute($params);
@@ -102,10 +104,11 @@ require dirname(__DIR__) . '/includes/header.php';
   </div>
 </div>
 
-<section class="stats" aria-label="Order statistics">
+<section class="stats order-stats" aria-label="Order statistics">
   <div><span>Total Orders</span><strong><?= e((string)$totalAll) ?></strong></div>
   <div class="stat-order-active"><span><i class="dot pending" aria-hidden="true"></i> Active</span><strong><?= e((string)$activeAll) ?></strong></div>
   <div class="stat-order-completed"><span><i class="dot active" aria-hidden="true"></i> Completed</span><strong><?= e((string)$completedAll) ?></strong></div>
+  <div class="stat-order-no-show"><span><i class="dot no-show" aria-hidden="true"></i> No Show</span><strong><?= e((string)$noShowAll) ?></strong></div>
 </section>
 
 <section class="menu-panel orders-panel" aria-label="Orders list">
@@ -122,6 +125,7 @@ require dirname(__DIR__) . '/includes/header.php';
         <option value="preorder"<?= $statusFilter === 'preorder' ? ' selected' : '' ?>>Active Preorders</option>
         <option value="completed"<?= $statusFilter === 'completed' ? ' selected' : '' ?>>Completed</option>
         <option value="cancelled"<?= $statusFilter === 'cancelled' ? ' selected' : '' ?>>Cancelled</option>
+        <option value="no_show"<?= $statusFilter === 'no_show' ? ' selected' : '' ?>>No Show</option>
       </select>
     </div>
     <button type="submit" class="button">Apply Filters</button>
@@ -159,6 +163,7 @@ $isPreorder = (int)($order['is_preorder'] ?? 0) === 1;
 $orderStatus = (string)($order['order_status'] ?? 'placed');
 $isCancelled = $orderStatus === 'cancelled';
 $isCompleted = $orderStatus === 'completed';
+$isNoShow = $orderStatus === 'no_show';
 $items = $itemsByOrder[$oid] ?? [];
 $utensils = $utensilsByOrder[$oid] ?? [];
 
@@ -169,6 +174,7 @@ $confirmMessage = $isMemberOrder && !$pointsCredited && $pointsEarned > 0
 $rowClasses = 'deck-list-item order-item';
 if ($isCancelled) $rowClasses .= ' is-cancelled';
 elseif ($isCompleted) $rowClasses .= ' is-completed';
+elseif ($isNoShow) $rowClasses .= ' is-no-show';
 elseif ($isPreorder) $rowClasses .= ' is-preorder';
 if ($isLegacyDiscount && !$isCancelled) $rowClasses .= ' needs-id-check';
 $detailId = 'order-detail-' . $oid;
@@ -197,6 +203,8 @@ $detailId = 'order-detail-' . $oid;
           <div class="row-status-stack">
             <?php if ($isCancelled): ?>
               <span class="order-status-badge is-cancelled">Cancelled</span>
+            <?php elseif ($isNoShow): ?>
+              <span class="order-status-badge is-no-show">No Show</span>
             <?php elseif ($isCompleted): ?>
               <span class="order-status-badge is-completed">Completed</span>
             <?php else: ?>
@@ -231,6 +239,8 @@ $detailId = 'order-detail-' . $oid;
                 <dd class="order-badges">
                   <?php if ($isCancelled): ?>
                     <span class="order-status-badge is-cancelled">Cancelled · Do not prepare</span>
+                  <?php elseif ($isNoShow): ?>
+                    <span class="order-status-badge is-no-show">No Show</span>
                   <?php elseif ($isCompleted): ?>
                     <span class="order-status-badge is-completed">Completed</span>
                   <?php else: ?>
@@ -249,6 +259,9 @@ $detailId = 'order-detail-' . $oid;
               <div><dt>Ordered At (Taipei)</dt><dd><?= e(admin_order_time($order['created_at'])) ?></dd></div>
               <?php if ($isCompleted && !empty($order['completed_at'])): ?>
               <div><dt>Completed At (Taipei)</dt><dd><?= e(admin_order_time((string)$order['completed_at'])) ?></dd></div>
+              <?php endif; ?>
+              <?php if ($isNoShow && !empty($order['no_show_at'])): ?>
+              <div><dt>No Show At (Taipei)</dt><dd><?= e(admin_order_time((string)$order['no_show_at'])) ?></dd></div>
               <?php endif; ?>
               <?php if ($isCancelled && !empty($order['cancelled_at'])): ?>
               <div><dt>Cancelled At (Taipei)</dt><dd><?= e(admin_order_time((string)$order['cancelled_at'])) ?></dd></div>
@@ -289,7 +302,7 @@ $detailId = 'order-detail-' . $oid;
                   <div><dt>Member Discount (10%)</dt><dd>−<?= e(admin_money($memberDiscountCents)) ?></dd></div>
                 <?php endif; ?>
                 <?php if ($pointsDiscountCents > 0): ?>
-                  <div><dt>Points Redeemed (<?= e((string)$pointsSpent) ?> pts<?= $isCancelled ? ' · Refunded' : '' ?>)</dt><dd>−<?= e(admin_money($pointsDiscountCents)) ?></dd></div>
+                  <div><dt>Points Redeemed (<?= e((string)$pointsSpent) ?> pts<?= ($isCancelled || $isNoShow) ? ' · Refunded' : '' ?>)</dt><dd>−<?= e(admin_money($pointsDiscountCents)) ?></dd></div>
                 <?php endif; ?>
                 <?php if ($hasDiscount && $memberDiscountCents === 0 && $pointsDiscountCents === 0): ?>
                   <div><dt>Discount (<?= e($order['discount_type']) ?>)</dt><dd>−<?= e(admin_money(admin_cents($order['discount_amount']))) ?></dd></div>
@@ -302,6 +315,8 @@ $detailId = 'order-detail-' . $oid;
                 <dd>
                   <?php if ($isCancelled): ?>
                     Not earned (cancelled)
+                  <?php elseif ($isNoShow): ?>
+                    <?= $pointsCredited && $pointsEarned > 0 ? 'Awarded points adjusted (No Show)' : 'Not awarded (No Show)' ?>
                   <?php elseif (!$pointsCredited): ?>
                     +<?= e((string)$pointsEarned) ?> <?= $pointsEarned === 1 ? 'pt' : 'pts' ?> (Pending pickup confirmation)
                   <?php else: ?>
@@ -315,17 +330,10 @@ $detailId = 'order-detail-' . $oid;
         </div>
 
         <div class="inline-detail-actions">
-          <?php if (!$isCancelled && !$isCompleted): ?>
-          <form method="post" action="<?= e(admin_url('orders/complete.php')) ?>" class="order-complete-form" onsubmit="return confirm(<?= e(json_encode($confirmMessage)) ?>);">
-            <?php admin_csrf_field(); ?>
-            <input type="hidden" name="order_id" value="<?= e((string)$oid) ?>">
-            <input type="hidden" name="return_to" value="list">
-            <input type="hidden" name="return_q" value="<?= e($search) ?>">
-            <input type="hidden" name="return_status" value="<?= e($statusFilter) ?>">
-            <input type="hidden" name="return_page" value="<?= e((string)$page) ?>">
-            <button type="submit" class="button primary compact">Confirm Pickup Completed</button>
-          </form>
-          <?php endif; ?>
+          <?php if ($orderStatus === 'placed'):
+              $returnFields = ['return_to' => 'list', 'return_q' => $search, 'return_status' => $statusFilter, 'return_page' => $page];
+              require dirname(__DIR__) . '/includes/order-actions.php';
+          endif; ?>
           <a class="button compact quiet" href="<?= e(admin_url('orders/detail.php?id=' . $oid)) ?>">Open Full Page →</a>
         </div>
       </div>

@@ -273,6 +273,8 @@ function tidebites_order_cancel_meta(array $order, ?DateTimeImmutable $now = nul
         $reason = 'This order has already been cancelled.';
     } elseif ($status === 'completed') {
         $reason = 'Completed orders cannot be cancelled.';
+    } elseif ($status === 'no_show') {
+        $reason = 'No Show orders cannot be cancelled.';
     } elseif ($status !== 'placed') {
         $reason = 'This order is no longer eligible for cancellation.';
     } elseif ($deadlineUtc === null) {
@@ -290,6 +292,15 @@ function tidebites_order_cancel_meta(array $order, ?DateTimeImmutable $now = nul
         'cancel_deadline' => $deadlineTaipei,
         'cancel_reason' => $reason,
     ];
+}
+
+/** Pickup timestamps are stored in UTC to the second. */
+function tidebites_order_can_mark_no_show(array $order, ?DateTimeImmutable $now = null): bool
+{
+    if (($order['order_status'] ?? '') !== 'placed' || empty($order['pickup_time'])) return false;
+    $utc = new DateTimeZone('UTC');
+    return (new DateTimeImmutable($order['pickup_time'], $utc))->getTimestamp()
+        < ($now ?? new DateTimeImmutable('now', $utc))->getTimestamp();
 }
 
 /** Phone: digits with optional leading +, spaces, hyphens or parentheses; 8-15 digits in total. */

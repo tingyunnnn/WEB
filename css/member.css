@@ -1652,6 +1652,12 @@
   color: #9c3024;
   border: 1px solid #f4b2a7;
 }
+
+.tb-order-status-pill.is-no-show {
+  background: #fff0eb;
+  color: #8e392b;
+  border: 1px solid #e8a796;
+}
 .tb-order-card.is-cancelled {
   background: #fff9f8;
   border-color: #f0cbc4;

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 if (!defined('TB_ADMIN_ENTRY')) { http_response_code(404); exit; }
+require_once dirname(__DIR__, 2) . '/config/order-options.php';
 function admin_order_id(mixed $id): int
 {
     if (!is_string($id) || !preg_match('/\A[1-9][0-9]{0,9}\z/', $id) || (int)$id > 4294967295) admin_fail(404, 'This order could not be found.');
