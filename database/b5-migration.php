@@ -49,6 +49,13 @@ function tb_b5_migrate(PDO $pdo, string $database, ?string $appUser = null): arr
         'SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema = ? AND table_name = ? AND constraint_name = ?'
     );
     foreach ($checks as $name => $expr) {
+        if ($name === 'chk_order_status') {
+            $chkQuery->execute([$db, 'orders', 'chk_order_status_p46']);
+            if ((int)$chkQuery->fetchColumn() > 0) {
+                $status['orders.chk_order_status'] = 'SUPERSEDED';
+                continue;
+            }
+        }
         $chkQuery->execute([$db, 'orders', $name]);
         if ((int)$chkQuery->fetchColumn() === 0) {
             $pdo->exec("ALTER TABLE `orders` ADD CONSTRAINT `$name` $expr");

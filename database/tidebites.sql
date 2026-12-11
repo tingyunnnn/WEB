@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS orders (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     cancelled_at DATETIME NULL DEFAULT NULL,
     completed_at DATETIME NULL DEFAULT NULL,
+    no_show_at DATETIME NULL DEFAULT NULL,
     points_credited_at DATETIME NULL DEFAULT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_orders_request_token (request_token),
@@ -98,7 +99,7 @@ CREATE TABLE IF NOT EXISTS orders (
     CONSTRAINT fk_orders_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL,
     CONSTRAINT chk_order_location CHECK (CHAR_LENGTH(TRIM(delivery_location)) > 0),
     CONSTRAINT chk_order_preorder CHECK (is_preorder IN (0, 1)),
-    CONSTRAINT chk_order_status CHECK (order_status COLLATE utf8mb4_0900_as_cs IN ('placed', 'completed', 'cancelled')),
+    CONSTRAINT chk_order_status_p46 CHECK (order_status COLLATE utf8mb4_0900_as_cs IN ('placed', 'completed', 'cancelled', 'no_show')),
     CONSTRAINT chk_order_points_credited CHECK (points_credited IN (0, 1)),
     CONSTRAINT chk_order_subtotal CHECK (subtotal >= 0),
     CONSTRAINT chk_order_discount CHECK (discount_amount >= 0 AND discount_amount <= subtotal),
@@ -212,6 +213,7 @@ CREATE TABLE IF NOT EXISTS member_points_ledger (
     member_id INT UNSIGNED NOT NULL,
     order_id INT UNSIGNED NOT NULL,
     event_type VARCHAR(20) NOT NULL,
+    unrecovered_points INT UNSIGNED NOT NULL DEFAULT 0,
     points_delta INT NOT NULL,
     balance_after INT UNSIGNED NOT NULL,
     note VARCHAR(255) NULL,
@@ -221,8 +223,11 @@ CREATE TABLE IF NOT EXISTS member_points_ledger (
     KEY idx_points_ledger_member (member_id, created_at, id),
     CONSTRAINT fk_points_ledger_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT,
     CONSTRAINT fk_points_ledger_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT,
-    CONSTRAINT chk_points_event_type CHECK (event_type COLLATE utf8mb4_0900_as_cs IN ('earn', 'redeem', 'reversal')),
-    CONSTRAINT chk_points_delta_nonzero CHECK (points_delta <> 0)
+    CONSTRAINT chk_points_event_type_p46 CHECK (event_type COLLATE utf8mb4_0900_as_cs IN ('earn', 'redeem', 'reversal', 'clawback')),
+    CONSTRAINT chk_points_delta_p46 CHECK (
+        (event_type = 'clawback' AND points_delta <= 0 AND (points_delta < 0 OR unrecovered_points > 0))
+        OR (event_type <> 'clawback' AND points_delta <> 0 AND unrecovered_points = 0)
+    )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 -- statement
 CREATE TABLE IF NOT EXISTS feedback (

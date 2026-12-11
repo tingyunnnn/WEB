@@ -615,11 +615,8 @@
       main.className = 'tb-point-row-main';
       const title = document.createElement('span');
       title.className = 'tb-point-row-title';
-      title.textContent = entry.note || (
-        entry.event_type === 'redeem'
-          ? 'Points Redeemed'
-          : (entry.event_type === 'reversal' ? 'Points Refunded' : 'Points Earned')
-      );
+      const labels = {redeem: 'Points Redeemed', reversal: 'Points Refunded', clawback: 'Awarded Points Recovered'};
+      title.textContent = entry.note || labels[entry.event_type] || 'Points Earned';
 
       const meta = document.createElement('div');
       meta.className = 'tb-point-row-meta';
@@ -734,6 +731,9 @@
       if (status === 'cancelled') {
         st.className = 'tb-order-status-pill is-cancelled';
         st.textContent = 'Cancelled';
+      } else if (status === 'no_show') {
+        st.className = 'tb-order-status-pill is-no-show';
+        st.textContent = 'No Show';
       } else if (status === 'completed') {
         st.className = 'tb-order-status-pill is-completed';
         st.textContent = 'Completed';
@@ -939,6 +939,7 @@
 
     const orderStatus = order.order_status || 'placed';
     const isCancelled = orderStatus === 'cancelled';
+    const isNoShow = orderStatus === 'no_show';
     const isCompleted = orderStatus === 'completed';
     const isPreorder = Boolean(order.is_preorder);
     const pointsCredited = order.points_credited !== false;
@@ -957,6 +958,9 @@
     if (isCancelled) {
       statusPill.className = 'tb-order-status-pill is-cancelled';
       statusPill.textContent = 'Cancelled';
+    } else if (isNoShow) {
+      statusPill.className = 'tb-order-status-pill is-no-show';
+      statusPill.textContent = 'No Show';
     } else if (isCompleted) {
       statusPill.className = 'tb-order-status-pill is-completed';
       statusPill.textContent = 'Completed';
@@ -997,6 +1001,9 @@
     if (isCancelled && order.cancelled_at) {
       pickupFacts.push(['Cancelled At (Taipei)', order.cancelled_at]);
     }
+    if (isNoShow && order.no_show_at) {
+      pickupFacts.push(['No Show At (Taipei)', order.no_show_at]);
+    }
     pickupFacts.forEach(function ([label, value]) {
       const box = document.createElement('div');
       box.className = 'tb-profile-item';
@@ -1020,7 +1027,7 @@
 
     // Cancellation Policy / Action Box (P20)
     const cancelBox = document.createElement('div');
-    cancelBox.className = 'tb-order-cancel-box' + (isCancelled ? ' is-cancelled' : '');
+    cancelBox.className = 'tb-order-cancel-box' + (isCancelled || isNoShow ? ' is-cancelled' : '');
     const cancelCopy = document.createElement('div');
     cancelCopy.className = 'tb-order-cancel-copy';
     const cancelTitle = document.createElement('strong');
@@ -1041,9 +1048,9 @@
     } else {
       cancelTitle.textContent = isCancelled
         ? 'Order Cancelled'
-        : (isCompleted ? 'Order Completed' : 'Cancellation Unavailable');
+        : (isNoShow ? 'No Show' : (isCompleted ? 'Order Completed' : 'Cancellation Unavailable'));
       let reasonText = order.cancel_reason || 'This order cannot be cancelled.';
-      if (!isCancelled && !isCompleted && order.cancel_deadline) {
+      if (orderStatus === 'placed' && order.cancel_deadline) {
         reasonText += ' (Deadline was ' + order.cancel_deadline + ' Taipei.)';
       }
       cancelDesc.textContent = reasonText;
@@ -1136,7 +1143,7 @@
     }
     if (Number(order.points_discount_amount || 0) > 0) {
       rows.push([
-        'Points Redeemed (' + Number(order.points_spent || 0) + ' pts' + (isCancelled ? ' · Refunded' : '') + ')',
+        'Points Redeemed (' + Number(order.points_spent || 0) + ' pts' + (isCancelled || isNoShow ? ' · Refunded' : '') + ')',
         '−' + money(order.points_discount_amount),
       ]);
     }
@@ -1174,6 +1181,10 @@
         earnRow.style.color = '#8a4a42';
         el.textContent = 'Reward Points';
         ev.textContent = 'Not earned (cancelled)';
+      } else if (isNoShow) {
+        earnRow.style.color = '#8a4a42';
+        el.textContent = 'Reward Points';
+        ev.textContent = pointsCredited && pts > 0 ? 'See Point History' : 'Not awarded (No Show)';
       } else if (!pointsCredited) {
         earnRow.style.color = '#0b5d78';
         el.textContent = 'Expected Points (Pending pickup)';
@@ -1186,7 +1197,7 @@
       earnRow.append(el, ev);
       totals.appendChild(earnRow);
     }
-    if (isCancelled && Number(order.points_spent || 0) > 0) {
+    if ((isCancelled || isNoShow) && Number(order.points_spent || 0) > 0) {
       const refRow = document.createElement('div');
       refRow.className = 'tb-detail-total-row';
       refRow.style.color = '#137455';

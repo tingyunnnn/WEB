@@ -1165,6 +1165,19 @@ body.admin-page .main-shell {
   border:1px solid #c9e6d6;
   border-top:5px solid #78cba8;
 }
+.stats.order-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.stats>div.stat-order-no-show {
+  background:#fff0eb;
+  border:1px solid #f0c1b4;
+  border-top:5px solid #c86a59;
+}
+.stat-order-no-show .dot { background:#c86a59; }
+.order-status-badge.is-no-show { background:#fff0eb; color:#8e392b; border:1px solid #e8a796; }
+.button.danger.secondary { background:#fff4f1; color:#922f2a; border-color:#da9b91; }
+.button.danger.secondary:hover { background:#ffe4df; }
+@media (max-width:720px) {
+  .stats.order-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 
 /* Remove permanent red left bar on Feedback rows */
 .deck-list-item.feedback-item.is-unread,

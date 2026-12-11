@@ -17,6 +17,7 @@ function admin_point_event_label(string $eventType): string
         'earn' => 'Points Earned',
         'redeem' => 'Points Redeemed',
         'reversal' => 'Points Refunded',
+        'clawback' => 'Awarded Points Recovered',
         default => ucfirst($eventType),
     };
 }
@@ -220,6 +221,8 @@ require dirname(__DIR__) . '/includes/header.php';
                       <div class="row-status-stack">
                         <?php if ($ordStatus === 'cancelled'): ?>
                           <span class="order-status-badge is-cancelled is-compact">Cancelled</span>
+                        <?php elseif ($ordStatus === 'no_show'): ?>
+                          <span class="order-status-badge is-no-show is-compact">No Show</span>
                         <?php elseif ($ordStatus === 'completed'): ?>
                           <span class="order-status-badge is-completed is-compact">Completed</span>
                         <?php else: ?>
@@ -250,12 +253,15 @@ require dirname(__DIR__) . '/includes/header.php';
                   $balanceAfter = (int)$pt['balance_after'];
                   $isPositive = $delta > 0;
                   $absDelta = abs($delta);
-                  $deltaText = ($isPositive ? '+' : '−') . $absDelta . ($absDelta === 1 ? ' pt' : ' pts');
+                  $deltaText = ($isPositive ? '+' : ($delta < 0 ? '−' : '')) . $absDelta . ($absDelta === 1 ? ' pt' : ' pts');
                 ?>
                 <div class="member-history-row member-point-history-row">
                   <div class="member-history-main">
                     <strong class="member-point-type"><?= e(admin_point_event_label((string)$pt['event_type'])) ?><?php if ((int)$pt['order_id'] > 0): ?> · Order #<?= e((string)$pt['order_id']) ?><?php endif; ?></strong>
                     <small class="member-history-sub"><?= e(admin_order_time((string)$pt['created_at'])) ?></small>
+                    <?php if ($pt['event_type'] === 'clawback' || ($pt['event_type'] === 'reversal' && str_contains((string)$pt['note'], 'No Show Order'))): ?>
+                      <small class="member-history-sub"><?= e((string)$pt['note']) ?></small>
+                    <?php endif; ?>
                   </div>
                   <div class="member-point-metrics">
                     <span class="member-point-delta <?= $isPositive ? 'is-positive' : 'is-negative' ?>"><?= e($deltaText) ?></span>

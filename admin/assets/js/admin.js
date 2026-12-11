@@ -66,7 +66,11 @@ if (imageInput) {
 }
 // A successful POST redirects; do not retain a disabled button after back navigation.
 document.querySelectorAll('form[method="post"]').forEach(form => {
-  form.addEventListener('submit', () => {
+  form.addEventListener('submit', event => {
+    if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+      event.preventDefault();
+      return;
+    }
     const submit = form.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
   });
@@ -146,7 +150,8 @@ document.querySelectorAll('[data-admin-toggle-password]').forEach(btn => {
   } catch {}
 
   document.querySelectorAll('.status-switch-form, .feedback-toggle-form, .order-complete-form').forEach(form => {
-    form.addEventListener('submit', () => {
+    form.addEventListener('submit', event => {
+      if (event.defaultPrevented) return;
       try {
         sessionStorage.setItem(KEY, JSON.stringify({
           path: location.pathname,

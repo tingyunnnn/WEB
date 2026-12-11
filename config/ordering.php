@@ -414,6 +414,9 @@ function tb_cancel_member_order(PDO $pdo, int $memberId, int $orderId, ?DateTime
         if ($status === 'completed') {
             throw new TbOrderError('Completed orders cannot be cancelled.', 'ORDER_ALREADY_COMPLETED', 409);
         }
+        if ($status === 'no_show') {
+            throw new TbOrderError('No Show orders cannot be cancelled.', 'ORDER_NO_SHOW', 409);
+        }
 
         $cancelMeta = tidebites_order_cancel_meta($order, $now);
         if (!$cancelMeta['can_cancel']) {
@@ -479,6 +482,76 @@ function tb_cancel_member_order(PDO $pdo, int $memberId, int $orderId, ?DateTime
     }
 }
 
+/** Lock the points account before the order, matching the member cancellation path. */
+function tb_admin_lock_order(PDO $pdo, int $orderId): array
+{
+    $peek = $pdo->prepare('SELECT member_id FROM orders WHERE id = ?');
+    $peek->execute([$orderId]);
+    $row = $peek->fetch();
+    if (!$row) throw new TbOrderError('Order not found.', 'ORDER_NOT_FOUND', 404);
+
+    $memberId = $row['member_id'] === null ? null : (int)$row['member_id'];
+    $balance = $memberId !== null ? tb_member_points_balance($pdo, $memberId, true) : null;
+    $stmt = $pdo->prepare('SELECT * FROM orders WHERE id = ? FOR UPDATE');
+    $stmt->execute([$orderId]);
+    $order = $stmt->fetch();
+    if (!$order) throw new TbOrderError('Order not found.', 'ORDER_NOT_FOUND', 404);
+    if ($order['member_id'] !== $row['member_id']) {
+        throw new TbOrderError('Order changed concurrently. Please refresh and try again.', 'ORDER_STATUS_CONFLICT', 409);
+    }
+    return [$order, $memberId, $balance];
+}
+
+function tb_admin_mark_no_show(PDO $pdo, int $orderId): array
+{
+    $pdo->beginTransaction();
+    try {
+        [$order, $memberId, $balance] = tb_admin_lock_order($pdo, $orderId);
+        if ($order['order_status'] !== 'placed') {
+            throw new TbOrderError('Only Placed orders can be marked as No Show.', 'ORDER_STATUS_CONFLICT', 409);
+        }
+
+        $update = $pdo->prepare("UPDATE orders SET order_status = 'no_show', no_show_at = UTC_TIMESTAMP()
+            WHERE id = ? AND order_status = 'placed' AND pickup_time < UTC_TIMESTAMP()");
+        $update->execute([$orderId]);
+        if ($update->rowCount() !== 1) {
+            throw new TbOrderError('The scheduled pickup time must have passed before marking No Show.', 'PICKUP_NOT_PASSED', 422);
+        }
+
+        $refunded = $recovered = $shortfall = 0;
+        if ($memberId !== null) {
+            $refunded = (int)$order['points_spent'];
+            $credited = (int)$order['points_credited'] === 1 ? (int)$order['points_earned'] : 0;
+            $ledger = $pdo->prepare('INSERT INTO member_points_ledger
+                (member_id, order_id, event_type, points_delta, balance_after, note, unrecovered_points)
+                VALUES (?, ?, ?, ?, ?, ?, ?)');
+            if ($refunded > 0) {
+                $balance += $refunded;
+                $ledger->execute([$memberId, $orderId, 'reversal', $refunded, $balance,
+                    "Refunded $refunded redeemed pts from No Show Order #$orderId", 0]);
+            }
+            if ($credited > 0) {
+                $recovered = min($credited, $balance);
+                $shortfall = $credited - $recovered;
+                $balance -= $recovered;
+                $note = "Recovered $recovered of $credited awarded pts from No Show Order #$orderId";
+                if ($shortfall > 0) $note .= " ($shortfall pts could not be recovered)";
+                $ledger->execute([$memberId, $orderId, 'clawback', -$recovered, $balance, $note, $shortfall]);
+            }
+            if ($refunded > 0 || $recovered > 0) {
+                $points = $pdo->prepare('UPDATE member_points_accounts SET balance = ? WHERE member_id = ?');
+                $points->execute([$balance, $memberId]);
+            }
+        }
+
+        $pdo->commit();
+        return ['points_refunded' => $refunded, 'points_recovered' => $recovered, 'points_unrecovered' => $shortfall];
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+}
+
 /**
  * Atomically mark an order as manually completed by an admin (P20 & P21 addendum):
  * - Never completes a cancelled order.
@@ -490,26 +563,14 @@ function tb_admin_complete_order(PDO $pdo, int $orderId): array
 {
     $pdo->beginTransaction();
     try {
-        // Peek member_id first so we lock member_points_accounts before orders (deadlock-free lock order).
-        $peek = $pdo->prepare('SELECT member_id FROM orders WHERE id = ?');
-        $peek->execute([$orderId]);
-        $peekRow = $peek->fetch();
-        if (!$peekRow) {
-            throw new TbOrderError('Order not found.', 'ORDER_NOT_FOUND', 404);
-        }
-        $memberId = $peekRow['member_id'] !== null ? (int)$peekRow['member_id'] : null;
-        $currentBalance = $memberId !== null ? tb_member_points_balance($pdo, $memberId, true) : null;
-
-        $stmt = $pdo->prepare('SELECT * FROM orders WHERE id = ? FOR UPDATE');
-        $stmt->execute([$orderId]);
-        $order = $stmt->fetch();
-        if (!$order) {
-            throw new TbOrderError('Order not found.', 'ORDER_NOT_FOUND', 404);
-        }
+        [$order, $memberId, $currentBalance] = tb_admin_lock_order($pdo, $orderId);
 
         $status = (string)($order['order_status'] ?? 'placed');
         if ($status === 'cancelled') {
             throw new TbOrderError('Cancelled orders cannot be marked as completed.', 'ORDER_CANCELLED', 409);
+        }
+        if ($status === 'no_show') {
+            throw new TbOrderError('No Show orders cannot be marked as completed.', 'ORDER_NO_SHOW', 409);
         }
         if ($status === 'completed') {
             $pdo->commit();

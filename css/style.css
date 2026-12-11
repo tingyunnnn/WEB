@@ -3912,6 +3912,16 @@ footer.tb-footer { display:grid; column-gap:24px; grid-template-columns:repeat(a
 }
 #todays-recommendations .favorite-slide-media {
   aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+}
+#todays-recommendations .favorite-slide-copy {
+  flex: 1 0 auto;
+  justify-content: flex-start;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+#todays-recommendations .favorite-price {
+  margin-top: auto;
 }
 #todays-recommendations .favorite-label.is-popular {
   color: #b44335;
